@@ -789,6 +789,16 @@
     "fecha": "2026-11-28",
     "quien": "Gulkysimba",
     "cliente": ""
+   },
+   {
+    "id": "vmx0ye3du257",
+    "producto": "pmw16d1f1744",
+    "unidades": 2,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-11-28",
+    "quien": "Gulkysimba",
+    "cliente": ""
    }
   ]
  },

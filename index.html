@@ -1963,6 +1963,8 @@ $('#dpl-borrar').onclick = async () => {
 // ------------------------------------------------------------------ VA · bebidas energéticas
 // registro.va = { productos: [{id, nombre, foto, pvp, nota}], cajas: [{id, producto, cajas, precio, unidades, total, fecha, quien}],
 //                 ventas: [{id, producto, unidades, precio, estado: 'vendido'|'reservado', fecha, quien, cliente}] }
+// momento en que se apuntó: el guardado, o el que va dentro del id (p + Date.now() en base 36 + 3 letras)
+const vaHora = x => x?.ms || parseInt(String(x?.id || '').slice(1, -3), 36) || 0;
 const vaId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 const vaFoto = f => !f ? '' : /^(https?:|data:)/.test(f) ? f : `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/main/${f}`;
 function vaCuentas() {
@@ -2021,13 +2023,13 @@ function renderVA() {
   else $('#va-graf').innerHTML = '<div class="empty">La gráfica sale cuando apuntéis la primera caja.</div>';
   // reservas y movimientos
   const nom = id => c.por[id]?.p.nombre || '¿?';
-  const res = (V.ventas || []).filter(x => x.estado === 'reservado').sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''));
+  const res = (V.ventas || []).filter(x => x.estado === 'reservado').sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '') || vaHora(a) - vaHora(b));
   $('#va-reservas').innerHTML = res.length ? res.map(x => `<div class="venta-row"><div><b>${x.unidades} × ${esc(nom(x.producto))}</b> <span class="va-pill res">reservado</span>
       <div class="d">${esc(fecha(x.fecha))}${x.cliente ? ' · ' + esc(x.cliente) : ''}${x.quien ? ' · ' + esc(x.quien) : ''} · ${eur2(x.unidades * num(x.precio))}</div></div>
       <div style="display:flex;gap:6px"><button class="btn verde" type="button" data-va-cobrar="${esc(x.id)}" style="min-height:34px">✅ Cobrado</button><button class="btn" type="button" data-va-venta="${esc(x.id)}" style="min-height:34px">✏️</button></div></div>`).join('')
     : '<div class="empty">No hay nada reservado.</div>';
   const movs = [...(V.ventas || []).filter(x => x.estado === 'vendido').map(x => ({ t: 'v', x, f: x.fecha })), ...(V.cajas || []).map(k => ({ t: 'c', x: k, f: k.fecha }))]
-    .sort((a, b) => (b.f || '').localeCompare(a.f || '')).slice(0, 60);
+    .sort((a, b) => (b.f || '').localeCompare(a.f || '') || vaHora(b.x) - vaHora(a.x)).slice(0, 60);
   $('#va-movs').innerHTML = movs.length ? movs.map(m => m.t === 'v'
       ? `<div class="venta-row" data-va-venta="${esc(m.x.id)}" style="cursor:pointer"><div><b>${m.x.unidades} × ${esc(nom(m.x.producto))}</b> <span class="va-pill ven">vendido</span><div class="d">${esc(fecha(m.x.fecha))}${m.x.cliente ? ' · ' + esc(m.x.cliente) : ''}${m.x.quien ? ' · ' + esc(m.x.quien) : ''} · ${eur2(num(m.x.precio))}/ud</div></div><div class="p" style="color:var(--bueno)">+${eur2(m.x.unidades * num(m.x.precio))}</div></div>`
       : `<div class="venta-row" data-va-borrar-caja="${esc(m.x.id)}" style="cursor:pointer"><div><b>📦 ${m.x.cajas} caja${m.x.cajas > 1 ? 's' : ''} de ${esc(nom(m.x.producto))}</b><div class="d">${esc(fecha(m.x.fecha))} · ${m.x.cajas * m.x.unidades} uds. · ${eur2(num(m.x.precio))}/caja${m.x.quien ? ' · ' + esc(m.x.quien) : ''}</div></div><div class="p" style="color:var(--ofrece)">−${eur2(num(m.x.total))}</div></div>`).join('')
@@ -2114,7 +2116,7 @@ function vaResVenta() {
 $('#f-va-venta').producto.onchange = () => { const p = (registro.va?.productos || []).find(y => y.id === $('#f-va-venta').producto.value); if (p?.pvp && !$('#f-va-venta').precio.value) $('#f-va-venta').precio.value = p.pvp; vaResVenta(); };
 $('#f-va-venta').addEventListener('submit', async e => {
   if (e.submitter?.value !== 'ok') return; e.preventDefault();
-  const f = e.target, x = { id: vaVentaEdit?.id || vaId('v'), producto: f.producto.value, unidades: +f.unidades.value || 1, precio: num(f.precio.value), estado: f.estado.value, fecha: f.fecha.value, quien: f.quien.value, cliente: f.cliente.value.trim() };
+  const f = e.target, x = { id: vaVentaEdit?.id || vaId('v'), ms: vaVentaEdit?.ms || vaHora(vaVentaEdit) || Date.now(), producto: f.producto.value, unidades: +f.unidades.value || 1, precio: num(f.precio.value), estado: f.estado.value, fecha: f.fecha.value, quien: f.quien.value, cliente: f.cliente.value.trim() };
   if (x.precio == null || isNaN(x.precio)) { toast('Pon el precio por unidad', true); return; }
   const o = vaCuentas().por[x.producto], libres = o.libre + (vaVentaEdit?.producto === x.producto ? vaVentaEdit.unidades : 0);
   if (x.unidades > libres && !confirm(`Solo quedan ${libres} libres. ¿Apuntarlo igualmente?`)) return;

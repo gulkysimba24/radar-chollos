@@ -820,6 +820,16 @@
     "fecha": "2026-11-30",
     "quien": "Gulkysimba",
     "cliente": ""
+   },
+   {
+    "id": "vmx3o9zr2rzk",
+    "producto": "pmw15cfhwjxo",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-11-30",
+    "quien": "Striker",
+    "cliente": "Nico"
    }
   ]
  },

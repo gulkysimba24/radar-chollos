@@ -809,6 +809,17 @@
     "fecha": "2026-11-28",
     "quien": "Gulkysimba",
     "cliente": ""
+   },
+   {
+    "id": "vmx3klz0gwcw",
+    "ms": 1796061443200,
+    "producto": "pmw16ey3e6cd",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-11-30",
+    "quien": "Gulkysimba",
+    "cliente": ""
    }
   ]
  },

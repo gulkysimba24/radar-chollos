@@ -830,6 +830,16 @@
     "fecha": "2026-11-30",
     "quien": "Striker",
     "cliente": "Nico"
+   },
+   {
+    "id": "vmx3oaj9ye8j",
+    "producto": "pmw16d1f1744",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-11-30",
+    "quien": "Striker",
+    "cliente": "Nico"
    }
   ]
  },

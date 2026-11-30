@@ -910,6 +910,16 @@
     "fecha": "2026-11-30",
     "quien": "Striker",
     "cliente": "Mynol"
+   },
+   {
+    "id": "vmx3oj6ar2rj",
+    "producto": "pmw16ey3e6cd",
+    "unidades": 1,
+    "precio": 11,
+    "estado": "reservado",
+    "fecha": "2026-11-30",
+    "quien": "Striker",
+    "cliente": "Eloy"
    }
   ]
  },

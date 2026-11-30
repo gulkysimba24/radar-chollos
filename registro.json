@@ -920,6 +920,16 @@
     "fecha": "2026-11-30",
     "quien": "Striker",
     "cliente": "Eloy"
+   },
+   {
+    "id": "vmx3olpr5xqq",
+    "producto": "pmw16a3find4",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-11-30",
+    "quien": "Striker",
+    "cliente": "Nico"
    }
   ]
  },

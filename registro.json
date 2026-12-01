@@ -277,16 +277,6 @@
    "negocio": "moviles"
   },
   {
-   "id": "g1796039464320",
-   "quien": "Conjunta",
-   "importe": 575,
-   "concepto": "Prestamo",
-   "categoria": "Accesorios (fundas, cables…)",
-   "fecha": "2026-11-30",
-   "pagado": "caja",
-   "negocio": "moviles"
-  },
-  {
    "id": "g1796111183296",
    "quien": "Conjunta",
    "importe": 2,
@@ -295,6 +285,16 @@
    "fecha": "2026-11-28",
    "pagado": "caja",
    "negocio": "va"
+  },
+  {
+   "id": "g1796039464320",
+   "quien": "Conjunta",
+   "importe": 587.5,
+   "concepto": "Prestamo",
+   "categoria": "Accesorios (fundas, cables…)",
+   "fecha": "2026-11-30",
+   "pagado": "caja",
+   "negocio": "moviles"
   }
  ],
  "va": {

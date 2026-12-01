@@ -958,8 +958,8 @@
     "producto": "pmw16a3find4",
     "unidades": 1,
     "precio": 10,
-    "estado": "reservado",
-    "fecha": "2026-11-30",
+    "estado": "vendido",
+    "fecha": "2026-12-01",
     "quien": "Striker",
     "cliente": "Eloy"
    },

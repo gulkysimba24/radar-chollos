@@ -964,17 +964,6 @@
     "cliente": "Eloy"
    },
    {
-    "id": "vmx3wlwr5sim",
-    "ms": 1796081595665,
-    "producto": "pmw16cmgy6nc",
-    "unidades": 2,
-    "precio": 10,
-    "estado": "vendido",
-    "fecha": "2026-12-01",
-    "quien": "Gulkysimba",
-    "cliente": ""
-   },
-   {
     "id": "vmx4su0hj0ts",
     "ms": 1796135721463,
     "producto": "pmw15cfhwjxo",
@@ -1006,6 +995,17 @@
     "fecha": "2026-12-01",
     "quien": "Gulkysimba",
     "cliente": ""
+   },
+   {
+    "id": "vmx3wlwr5sim",
+    "ms": 1796081595665,
+    "producto": "pmw16cmgy6nc",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-12-01",
+    "quien": "Gulkysimba",
+    "cliente": "Salma"
    }
   ]
  },

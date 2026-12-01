@@ -1017,6 +1017,17 @@
     "fecha": "2026-12-01",
     "quien": "Gulkysimba",
     "cliente": ""
+   },
+   {
+    "id": "vmx548civ02s",
+    "ms": 1796154866023,
+    "producto": "pmw16fmudq16",
+    "unidades": 3,
+    "precio": 10,
+    "estado": "reservado",
+    "fecha": "2026-12-01",
+    "quien": "Gulkysimba",
+    "cliente": "Caro"
    }
   ]
  },

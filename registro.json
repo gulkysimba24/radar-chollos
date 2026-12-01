@@ -1006,6 +1006,17 @@
     "fecha": "2026-12-01",
     "quien": "Gulkysimba",
     "cliente": "Salma"
+   },
+   {
+    "id": "vmx4tbkoyc6u",
+    "ms": 1796136540802,
+    "producto": "pmw16egkrkyv",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-12-01",
+    "quien": "Gulkysimba",
+    "cliente": ""
    }
   ]
  },

@@ -1083,6 +1083,17 @@
     "fecha": "2026-12-02",
     "quien": "Gulkysimba",
     "cliente": "Turke"
+   },
+   {
+    "id": "vmx6go8xff80",
+    "ms": 1796236229427,
+    "producto": "pmw16d1f1744",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "reservado",
+    "fecha": "2026-12-02",
+    "quien": "Striker",
+    "cliente": "Izan"
    }
   ]
  },

@@ -1050,6 +1050,17 @@
     "fecha": "2026-12-02",
     "quien": "Gulkysimba",
     "cliente": "Adam"
+   },
+   {
+    "id": "vmx6bre9kyft",
+    "ms": 1796227978232,
+    "producto": "pmw16egkrkyv",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "reservado",
+    "fecha": "2026-12-02",
+    "quien": "Gulkysimba",
+    "cliente": "Wael"
    }
   ]
  },

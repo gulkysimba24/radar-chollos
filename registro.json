@@ -1028,6 +1028,17 @@
     "fecha": "2026-12-01",
     "quien": "Gulkysimba",
     "cliente": "Caro"
+   },
+   {
+    "id": "vmx5yfaryt89",
+    "ms": 1796205578830,
+    "producto": "pmw16a3find4",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-12-02",
+    "quien": "Gulkysimba",
+    "cliente": ""
    }
   ]
  },

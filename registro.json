@@ -1173,17 +1173,6 @@
     "cliente": "Moha fresa"
    },
    {
-    "id": "vmx7y5b3udc2",
-    "ms": 1796326045050,
-    "producto": "pmw16ec8u6js",
-    "unidades": 1,
-    "precio": 10,
-    "estado": "reservado",
-    "fecha": "2026-12-03",
-    "quien": "Gulkysimba",
-    "cliente": "Turke"
-   },
-   {
     "id": "vmx7y50jvhk2",
     "ms": 1796326031371,
     "producto": "pmw16a3find4",
@@ -1226,6 +1215,17 @@
     "fecha": "2026-12-04",
     "quien": "Striker",
     "cliente": "Turkesa"
+   },
+   {
+    "id": "vmx7y5b3udc2",
+    "ms": 1796326045050,
+    "producto": "pmw16ec8u6js",
+    "unidades": 1,
+    "precio": 9,
+    "estado": "reservado",
+    "fecha": "2026-12-03",
+    "quien": "Gulkysimba",
+    "cliente": "Turke"
    }
   ]
  },

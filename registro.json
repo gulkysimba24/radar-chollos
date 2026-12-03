@@ -1138,6 +1138,17 @@
     "fecha": "2026-12-03",
     "quien": "Striker",
     "cliente": "Farid"
+   },
+   {
+    "id": "vmx7kwwhumuf",
+    "ms": 1796303817858,
+    "producto": "pmw16a3find4",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-12-03",
+    "quien": "Striker",
+    "cliente": "Clase"
    }
   ]
  },

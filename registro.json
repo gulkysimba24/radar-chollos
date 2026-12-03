@@ -1244,6 +1244,21 @@
      "importe": 193
     }
    ]
+  },
+  {
+   "id": "pl1796340044457",
+   "concepto": "Caja de vapers 40K superpro",
+   "fecha": "2026-12-04",
+   "pagos": [
+    {
+     "fecha": "2027-01-03",
+     "importe": 104.6
+    },
+    {
+     "fecha": "2027-02-03",
+     "importe": 104.6
+    }
+   ]
   }
  ]
 }

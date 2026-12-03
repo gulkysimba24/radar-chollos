@@ -1149,6 +1149,17 @@
     "fecha": "2026-12-03",
     "quien": "Striker",
     "cliente": "Clase"
+   },
+   {
+    "id": "vmx7kxykr1en",
+    "ms": 1796303867211,
+    "producto": "pmw16cmgy6nc",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-12-03",
+    "quien": "Striker",
+    "cliente": "Clase"
    }
   ]
  },

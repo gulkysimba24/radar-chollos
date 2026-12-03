@@ -1171,6 +1171,17 @@
     "fecha": "2026-12-03",
     "quien": "Gulkysimba",
     "cliente": "Moha fresa"
+   },
+   {
+    "id": "vmx7y50jvhk2",
+    "ms": 1796326031371,
+    "producto": "pmw16a3find4",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-12-03",
+    "quien": "Gulkysimba",
+    "cliente": "Turke"
    }
   ]
  },

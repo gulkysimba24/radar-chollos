@@ -43,7 +43,7 @@ def resumen(registro):
     stock = [c for c in compras if not vendida(c)]
     v = va(registro)
     hoy = date.today().isoformat()
-    deuda = sum(_n(x.get('importe')) for pl in registro.get('plazos') or [] for x in pl.get('pagos') or [] if (x.get('fecha') or '') > hoy)
+    deuda = sum(_n(x.get('importe')) for pl in registro.get('plazos') or [] for x in pl.get('pagos') or [] if not x.get('pagado'))   # sale de la caja al marcarlo cobrado
     caja = aportado - gastado + ingresado - v['invertido'] + v['ingresado'] + deuda     # lo que falta por pagar a plazos sigue en la caja
     en_stock = sum(coste(c) for c in stock) + v['valor_stock']
     extra = _n((registro.get('ajustes') or {}).get('extra'))

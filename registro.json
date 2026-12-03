@@ -1160,6 +1160,17 @@
     "fecha": "2026-12-03",
     "quien": "Striker",
     "cliente": "Clase"
+   },
+   {
+    "id": "vmx7qttd4u4s",
+    "ms": 1796313751528,
+    "producto": "pmw15cfhwjxo",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-12-03",
+    "quien": "Gulkysimba",
+    "cliente": "Moha fresa"
    }
   ]
  },

@@ -1644,7 +1644,7 @@ function serieDinero() {
   (VA.cajas || []).forEach(k => { if (k.fecha) ev.push({ f: k.fecha, caja: -(num(k.total) || 0), ap: 0, st: num(k.total) || 0 }); });
   (VA.ventas || []).filter(x => x.estado === 'vendido').forEach(x => { if (x.fecha) ev.push({ f: x.fecha, caja: x.unidades * num(x.precio), ap: 0, st: -x.unidades * (cu[x.producto] || 0) }); });
   (registro.plazos || []).forEach(pl => { const pag = pl.pagos || [], tot = pag.reduce((s, x) => s + (num(x.importe) || 0), 0);
-    if (pl.fecha) ev.push({ f: pl.fecha, caja: tot, ap: 0, st: -tot }); pag.forEach(x => x.fecha && ev.push({ f: x.fecha, caja: -(num(x.importe) || 0), ap: 0, st: num(x.importe) || 0 })); });
+    if (pl.fecha) ev.push({ f: pl.fecha, caja: tot, ap: 0, st: -tot }); pag.forEach(x => x.pagado && ev.push({ f: x.pagado_fecha || x.fecha, caja: -(num(x.importe) || 0), ap: 0, st: num(x.importe) || 0 })); });
   if (!ev.length) return [];
   ev.sort((a, b) => a.f.localeCompare(b.f));
   const out = []; let caja = 0, ap = 0, st = 0, i = 0;
@@ -1922,21 +1922,26 @@ $('#dg-borrar').onclick = async () => {
 
 // ------------------------------------------------------------------ pagos a plazos
 // registro.plazos = [{id, concepto, fecha, pagos: [{fecha, importe}]}]: los plazos con fecha futura aún están en la caja
-function plazosPendiente() { const h = hoyISO(); return (registro.plazos || []).reduce((s, pl) => s + (pl.pagos || []).filter(x => x.fecha > h).reduce((a, x) => a + (num(x.importe) || 0), 0), 0); }
+// un plazo solo sale de la caja cuando lo marcáis como cobrado (Klarna a veces cobra días después)
+function plazosPendiente() { return (registro.plazos || []).reduce((s, pl) => s + (pl.pagos || []).filter(x => !x.pagado).reduce((a, x) => a + (num(x.importe) || 0), 0), 0); }
 function renderPlazos() {
   const h = hoyISO(), ps = (registro.plazos || []).slice().sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
-  const prox = ps.flatMap(pl => (pl.pagos || []).filter(x => x.fecha > h).map(x => ({ ...x, c: pl.concepto }))).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const prox = ps.flatMap(pl => (pl.pagos || []).filter(x => !x.pagado).map(x => ({ ...x, c: pl.concepto }))).sort((a, b) => a.fecha.localeCompare(b.fecha));
   const deuda = plazosPendiente();
   $('#plazos-res').innerHTML = deuda ? `<div class="tiles t2"><div class="tile azul"><b>${eur2(deuda)}</b><span>Falta por pagar</span></div><div class="tile ambar"><b>${eur2(num(prox[0].importe))}</b><span>Próximo: ${esc(fecha(prox[0].fecha))}</span></div></div>` : '';
-  $('#l-plazos').innerHTML = ps.length ? ps.map(pl => { const pend = (pl.pagos || []).filter(x => x.fecha > h);
-    return `<div class="venta-row" data-plazo="${esc(pl.id)}" style="cursor:pointer"><div><b>${esc(pl.concepto)}</b><div class="d">${pend.length ? `Quedan ${pend.length} plazo${pend.length > 1 ? 's' : ''}: ${pend.map(x => esc(fecha(x.fecha)) + ' ' + eur2(num(x.importe))).join(' · ')}` : '✅ Pagado del todo'}</div></div>
+  $('#l-plazos').innerHTML = ps.length ? ps.map(pl => { const pend = (pl.pagos || []).filter(x => !x.pagado);
+    const venc = (pl.pagos || []).map((x, i) => ({ x, i })).filter(o => !o.x.pagado && o.x.fecha <= h);
+    return `<div class="venta-row"><div data-plazo="${esc(pl.id)}" style="cursor:pointer;flex:1"><b>${esc(pl.concepto)}</b><div class="d">${pend.length ? `Quedan ${pend.length} plazo${pend.length > 1 ? 's' : ''}: ${pend.map(x => esc(fecha(x.fecha)) + ' ' + eur2(num(x.importe)) + (x.fecha <= h ? ' ⚠️' : '')).join(' · ')}` : '✅ Pagado del todo'}</div>
+        ${venc.map(o => `<button class="btn verde" type="button" data-cobrado="${esc(pl.id)}|${o.i}" style="min-height:32px;font-size:12.5px;margin-top:6px">✅ Ya se cobró el de ${esc(fecha(o.x.fecha))} (${eur2(num(o.x.importe))})</button>`).join(' ')}</div>
       <div class="p">${eur2(pend.reduce((s, x) => s + (num(x.importe) || 0), 0))}</div></div>`; }).join('')
     : '<div class="empty">No tenéis nada a plazos.</div>';
   $$('[data-plazo]').forEach(el => el.onclick = () => abrirPlazos(ps.find(x => x.id === el.dataset.plazo)));
+  $$('[data-cobrado]').forEach(b => b.onclick = async () => { const [id, i] = b.dataset.cobrado.split('|');
+    await guardarReg(j => { const x = ((j.plazos || []).find(p => p.id === id)?.pagos || [])[+i]; if (x) { x.pagado = true; x.pagado_fecha = hoyISO(); } }, 'Plazo cobrado', '✅ Plazo marcado como cobrado'); });
 }
 let plazoEdit = null;
 function abrirPlazos(pl) {
-  plazoEdit = pl || null; const f = $('#f-plazos'); f.reset(); const h = hoyISO(), pend = (pl?.pagos || []).filter(x => x.fecha > h);
+  plazoEdit = pl || null; const f = $('#f-plazos'); f.reset(); const h = hoyISO(), pend = (pl?.pagos || []).filter(x => !x.pagado);
   f.concepto.value = pl?.concepto || ''; f.n.value = pl ? pend.length || 1 : 2; f.importe.value = pend[0]?.importe ?? '';
   const d = new Date(); d.setMonth(d.getMonth() + 1); f.primero.value = pend[0]?.fecha || d.toISOString().slice(0, 10);
   $('#dpl-borrar').hidden = !pl; resPlazos(); $('#d-plazos').showModal();
@@ -1950,7 +1955,7 @@ $('#f-plazos').addEventListener('submit', async e => {
   if (e.submitter?.value !== 'ok') return; e.preventDefault();
   const f = e.target, im = num(f.importe.value), h = hoyISO();
   if (!im) { toast('Pon el importe de cada plazo', true); return; }
-  const ya = (plazoEdit?.pagos || []).filter(x => x.fecha <= h);   // los ya cobrados se quedan como estaban
+  const ya = (plazoEdit?.pagos || []).filter(x => x.pagado);   // los ya cobrados se quedan como estaban
   const pl = { id: plazoEdit?.id || 'pl' + Date.now(), concepto: f.concepto.value.trim(), fecha: plazoEdit?.fecha || h,
     pagos: [...ya, ...fechasPlazos(f.primero.value, +f.n.value || 1, +f.cada.value).map(x => ({ fecha: x, importe: im }))] };
   if (await guardarReg(j => { j.plazos = (j.plazos || []).filter(x => x.id !== pl.id); j.plazos.push(pl); }, `Plazos: ${pl.concepto}`, '💳 Plazos apuntados')) $('#d-plazos').close();

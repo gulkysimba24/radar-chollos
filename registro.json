@@ -1204,6 +1204,17 @@
     "fecha": "2026-12-03",
     "quien": "Gulkysimba",
     "cliente": "Dani electro"
+   },
+   {
+    "id": "vmx84mddgdm1",
+    "ms": 1796336918836,
+    "producto": "pmw16ec8u6js",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "reservado",
+    "fecha": "2026-12-03",
+    "quien": "Gulkysimba",
+    "cliente": "Jhon"
    }
   ]
  },

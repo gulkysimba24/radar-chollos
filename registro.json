@@ -1123,8 +1123,8 @@
     "producto": "pmw16cmgy6nc",
     "unidades": 1,
     "precio": 10,
-    "estado": "reservado",
-    "fecha": "2026-12-02",
+    "estado": "vendido",
+    "fecha": "2026-12-03",
     "quien": "Gulkysimba",
     "cliente": "Negro jhon"
    },

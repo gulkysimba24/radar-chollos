@@ -22,7 +22,7 @@ main { max-width: 900px; margin: 0 auto; padding: 12px 16px 40px; }
 .p .i { padding: 10px 12px 12px; }
 .p b { display: block; font-size: 16px; margin-bottom: 6px; }
 .e { display: inline-block; font-size: 12.5px; font-weight: 700; border-radius: 99px; padding: 3px 10px; border: 1px solid; }
-.e.ok { color: var(--ok); } .e.poco { color: var(--poco); } .e.no { color: var(--no); }
+.e.res { color: #7aa7ff; } .e.ok { color: var(--ok); } .e.poco { color: var(--poco); } .e.no { color: var(--no); }
 .pie { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 22px; }
 .vacio { text-align: center; color: var(--muted); padding: 40px 0; }
 </style>
@@ -38,8 +38,10 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 fetch('stock_va.json?t=' + Date.now()).then(r => r.ok ? r.json() : { productos: [] }).catch(() => ({ productos: [] })).then(d => {
   const ps = (d.productos || []).slice().sort((a, b) => (b.libres > 0) - (a.libres > 0) || a.nombre.localeCompare(b.nombre));
   document.getElementById('grid').innerHTML = ps.length ? ps.map(p => {
-    const e = p.libres <= 0 ? ['no', 'Agotado'] : p.libres < 5 ? ['poco', `Quedan ${p.libres}`] : ['ok', `${p.libres} disponibles`];
-    return `<div class="p ${p.libres <= 0 ? 'agotado' : ''}"><div class="f">${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">` : '🥤'}</div>
+    const hoy = new Date().toISOString().slice(0, 10), llega = p.llega && p.llega > hoy;
+    const e = llega ? ['res', '⏳ Solo reserva · llega ' + new Date(p.llega + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })]
+      : p.libres <= 0 ? ['no', 'Agotado'] : p.libres < 5 ? ['poco', `Quedan ${p.libres}`] : ['ok', `${p.libres} disponibles`];
+    return `<div class="p ${p.libres <= 0 && !llega ? 'agotado' : ''}"><div class="f">${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">` : '🥤'}</div>
       <div class="i"><b>${esc(p.nombre)}</b><span class="e ${e[0]}">${e[1]}</span></div></div>`;
   }).join('') : '<div class="vacio">Pronto habrá stock.</div>';
   if (d.actualizado_ms) document.getElementById('pie').textContent = 'Actualizado ' + new Date(d.actualizado_ms).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

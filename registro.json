@@ -1316,6 +1316,17 @@
     "fecha": "2026-12-04",
     "quien": "Striker",
     "cliente": "Turkesa"
+   },
+   {
+    "id": "vmx9habx0tgs",
+    "ms": 1796418658260,
+    "producto": "pmw16ec8u6js",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "reservado",
+    "fecha": "2026-12-04",
+    "quien": "Gulkysimba",
+    "cliente": "Alex"
    }
   ]
  },

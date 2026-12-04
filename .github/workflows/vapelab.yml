@@ -1,0 +1,52 @@
+name: Catálogo VapeLab
+
+# Cada vez que apuntáis una venta, reserva o compra de VA en la web, publica el
+# catálogo (sabores, fotos y stock, sin precios) en el repo aparte «vapelab».
+# Necesita el secreto VAPELAB_TOKEN (clave con permiso de escritura solo en ese repo).
+on:
+  push:
+    branches: [main]
+    paths:
+      - registro.json
+      - stock.html
+  workflow_dispatch: {}
+
+concurrency:
+  group: vapelab
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publicar catálogo
+        env:
+          VAPELAB_TOKEN: ${{ secrets.VAPELAB_TOKEN }}
+        run: |
+          if [ -z "$VAPELAB_TOKEN" ]; then echo "Falta el secreto VAPELAB_TOKEN"; exit 0; fi
+          python3 -c "import main; main.exportar_stock_va()"
+          git clone -q --depth 1 "https://x-access-token:${VAPELAB_TOKEN}@github.com/${{ github.repository_owner }}/vapelab.git" /tmp/vl
+          cd /tmp/vl
+          git checkout -q -B main
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp "$GITHUB_WORKSPACE/stock.html" index.html
+          python3 - "$GITHUB_WORKSPACE" <<'PY'
+          import json, os, shutil, sys
+          raiz = sys.argv[1]
+          d = json.load(open(os.path.join(raiz, 'stock_va.json')))
+          os.makedirs('va', exist_ok=True)
+          for p in d.get('productos', []):
+              f = p.get('foto') or ''
+              if f.startswith('va/') and os.path.exists(os.path.join(raiz, f)):
+                  shutil.copy(os.path.join(raiz, f), f)
+          json.dump(d, open('stock_va.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+          PY
+          git config user.name "vapelab-bot"
+          git config user.email "vapelab-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -qm "Catálogo $(date -u +%d/%m\ %H:%M)"
+          git push -q origin main

@@ -1296,17 +1296,6 @@
     "cliente": "Jhon"
    },
    {
-    "id": "vmx86a3hsgrv",
-    "ms": 1796339705392,
-    "producto": "pmw16gqxxezl",
-    "unidades": 1,
-    "precio": 9,
-    "estado": "reservado",
-    "fecha": "2026-12-04",
-    "quien": "Striker",
-    "cliente": "Turkesa"
-   },
-   {
     "id": "vmx7y5b3udc2",
     "ms": 1796326045050,
     "producto": "pmw16ec8u6js",
@@ -1327,6 +1316,17 @@
     "fecha": "2026-12-04",
     "quien": "Gulkysimba",
     "cliente": "David"
+   },
+   {
+    "id": "vmx86a3hsgrv",
+    "ms": 1796339705392,
+    "producto": "pmw16gqxxezl",
+    "unidades": 2,
+    "precio": 9,
+    "estado": "reservado",
+    "fecha": "2026-12-04",
+    "quien": "Striker",
+    "cliente": "Turkesa"
    }
   ]
  },

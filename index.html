@@ -688,6 +688,7 @@ dialog .df .btn { flex: 1; }
       <label>Foto del producto<input type="file" name="foto" accept="image/*"></label>
       <div id="dvp-prev" style="max-width:160px"></div>
       <label>Precio de venta habitual por unidad (€)<input type="number" name="pvp" min="0" step="0.01" inputmode="decimal" placeholder="Opcional"></label>
+      <label>Llega el (si aún no lo tenéis: los clientes lo ven como «Solo reserva»)<input type="date" name="llega"></label>
       <label>Nota<input type="text" name="nota" maxlength="80" placeholder="Opcional"></label>
     </div>
     <div class="df"><button type="button" class="btn peligro" id="dvp-borrar" hidden>Borrar</button><button type="submit" class="btn verde" value="ok">Guardar</button></div>
@@ -2002,7 +2003,7 @@ function renderVA() {
   const ps = Object.values(c.por);
   $('#va-prods').innerHTML = ps.length ? ps.map(o => `<div class="va-prod">
       <div class="va-foto">${o.p.foto ? `<img src="${esc(vaFoto(o.p.foto))}" alt="${esc(o.p.nombre)}" loading="lazy">` : '🥤'}</div>
-      <div class="in"><b class="n">${esc(o.p.nombre)}</b>
+      <div class="in"><b class="n">${esc(o.p.nombre)}</b>${o.p.llega && o.p.llega > hoyISO() ? `<span class="va-pill res">⏳ Llega ${esc(fecha(o.p.llega))} · solo reserva</span>` : ''}
         <div><span class="stock ${o.libre <= 0 ? 'cero' : o.libre < 5 ? 'poco' : ''}">${o.libre}</span> libres${o.res ? ` · <span class="va-pill res">${o.res} reserv.</span>` : ''}</div>
         <div>Coste ${o.cu ? eur2(o.cu) : '—'}/ud · vendes ${o.pm ? eur2(o.pm) : (o.p.pvp ? eur2(num(o.p.pvp)) : '—')}</div>
         <div>${o.vend} vendidas · <b style="color:${o.ben >= 0 ? 'var(--bueno)' : 'var(--chollazo)'}">${signo(Math.round(o.ben))}</b></div>
@@ -2064,7 +2065,7 @@ let vaProdEdit = null;
 function vaAbrirProd(p) {
   if (!AJ.token) { abrirAjustes('Para guardar desde la web hace falta la clave de GitHub.'); return; }
   vaProdEdit = p || null; const f = $('#f-va-prod'); f.reset();
-  f.nombre.value = p?.nombre || ''; f.pvp.value = p?.pvp ?? ''; f.nota.value = p?.nota || '';
+  f.nombre.value = p?.nombre || ''; f.pvp.value = p?.pvp ?? ''; f.nota.value = p?.nota || ''; f.llega.value = p?.llega || '';
   $('#dvp-prev').innerHTML = p?.foto ? `<img src="${esc(vaFoto(p.foto))}" style="width:100%;border-radius:10px">` : '';
   $('#dvp-t').textContent = p ? 'Editar sabor' : 'Nuevo sabor'; $('#dvp-borrar').hidden = !p;
   $('#d-va-prod').showModal();
@@ -2075,7 +2076,7 @@ $('#f-va-prod').addEventListener('submit', async e => {
   const f = e.target, id = vaProdEdit?.id || vaId('p'), fl = f.foto.files[0];
   let foto = vaProdEdit?.foto || '';
   try { if (fl) { toast('Subiendo la foto…'); foto = await vaSubirFoto(fl, id); } } catch (err) { toast(err.message, true); return; }
-  const p = { id, nombre: f.nombre.value.trim(), foto, pvp: num(f.pvp.value) || null, nota: f.nota.value.trim() };
+  const p = { id, nombre: f.nombre.value.trim(), foto, pvp: num(f.pvp.value) || null, nota: f.nota.value.trim(), llega: f.llega.value || '' };
   if (await guardarReg(j => { const v = vaVa(j); v.productos = v.productos.filter(x => x.id !== id); v.productos.push(p); }, `VA: sabor ${p.nombre}`, '🥤 Sabor guardado')) $('#d-va-prod').close();
 });
 $('#dvp-borrar').onclick = async () => {

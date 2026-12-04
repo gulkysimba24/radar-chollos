@@ -1128,7 +1128,8 @@ def exportar_stock_va():
             uds[k.get('producto')] = uds.get(k.get('producto'), 0) + int(k.get('cajas') or 0) * int(k.get('unidades') or 0)
         for x in va.get('ventas') or []:              # vendidas y reservadas ya no están libres
             uds[x.get('producto')] = uds.get(x.get('producto'), 0) - int(x.get('unidades') or 0)
-        prods = [{'nombre': p.get('nombre'), 'foto': p.get('foto') or '', 'libres': max(0, uds.get(p.get('id'), 0))}
+        prods = [{'nombre': p.get('nombre'), 'foto': p.get('foto') or '', 'libres': max(0, uds.get(p.get('id'), 0)),
+                  'llega': p.get('llega') or ''}
                  for p in va.get('productos') or []]
         guardar('stock_va.json', {'actualizado_ms': ahora_ms(), 'productos': prods}, carpeta=WEB)
     except Exception as e:

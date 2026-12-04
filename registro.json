@@ -375,13 +375,6 @@
     "foto": "va/pmw16fey9xbm-mw16feyr.jpg",
     "pvp": 11,
     "nota": ""
-   },
-   {
-    "id": "p40k59b729",
-    "nombre": "Vaper 40K Superpro",
-    "foto": "",
-    "pvp": null,
-    "nota": "Comprado con Klarna en 3 plazos de 104,60 €"
    }
   ],
   "cajas": [
@@ -484,16 +477,6 @@
     "fecha": "2026-11-03",
     "quien": "Conjunta",
     "total": 70
-   },
-   {
-    "id": "k40k59b729",
-    "producto": "p40k59b729",
-    "cajas": 1,
-    "precio": 313.8,
-    "unidades": 10,
-    "total": 313.8,
-    "fecha": "2026-12-04",
-    "quien": "Conjunta"
    }
   ],
   "ventas": [

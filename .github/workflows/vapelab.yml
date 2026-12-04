@@ -32,17 +32,19 @@ jobs:
           cd /tmp/vl
           git checkout -q -B main
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp "$GITHUB_WORKSPACE/stock.html" index.html
+          mkdir -p public
+          cp "$GITHUB_WORKSPACE/stock.html" public/index.html
+          printf '{\n  "name": "vapelab",\n  "compatibility_date": "2026-11-01",\n  "assets": { "directory": "./public" }\n}\n' > wrangler.jsonc
           python3 - "$GITHUB_WORKSPACE" <<'PY'
           import json, os, shutil, sys
           raiz = sys.argv[1]
           d = json.load(open(os.path.join(raiz, 'stock_va.json')))
-          os.makedirs('va', exist_ok=True)
+          os.makedirs('public/va', exist_ok=True)
           for p in d.get('productos', []):
               f = p.get('foto') or ''
               if f.startswith('va/') and os.path.exists(os.path.join(raiz, f)):
-                  shutil.copy(os.path.join(raiz, f), f)
-          json.dump(d, open('stock_va.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+                  shutil.copy(os.path.join(raiz, f), 'public/' + f)
+          json.dump(d, open('public/stock_va.json', 'w'), ensure_ascii=False, separators=(',', ':'))
           PY
           git config user.name "vapelab-bot"
           git config user.email "vapelab-bot@users.noreply.github.com"

@@ -295,6 +295,16 @@
    "fecha": "2026-11-28",
    "pagado": "caja",
    "negocio": "va"
+  },
+  {
+   "id": "g1796442187511",
+   "quien": "Conjunta",
+   "importe": 193.14,
+   "concepto": "Pago klarna 65k",
+   "categoria": "Accesorios (fundas, cables…)",
+   "fecha": "2026-12-05",
+   "pagado": "caja",
+   "negocio": "moviles"
   }
  ],
  "va": {

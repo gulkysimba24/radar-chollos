@@ -297,16 +297,6 @@
    "negocio": "va"
   },
   {
-   "id": "g1796442187511",
-   "quien": "Conjunta",
-   "importe": 193.14,
-   "concepto": "Pago klarna 65k",
-   "categoria": "Accesorios (fundas, cables…)",
-   "fecha": "2026-12-05",
-   "pagado": "caja",
-   "negocio": "moviles"
-  },
-  {
    "id": "g1796442364283",
    "quien": "Gulkysimba",
    "importe": 5.6,
@@ -1428,7 +1418,9 @@
    "pagos": [
     {
      "fecha": "2026-12-03",
-     "importe": 193.14
+     "importe": 193.14,
+     "pagado": true,
+     "pagado_fecha": "2026-12-05"
     },
     {
      "fecha": "2027-01-03",

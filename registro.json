@@ -305,6 +305,16 @@
    "fecha": "2026-12-05",
    "pagado": "caja",
    "negocio": "moviles"
+  },
+  {
+   "id": "g1796442364283",
+   "quien": "Gulkysimba",
+   "importe": 5.6,
+   "concepto": "Comida trabajo",
+   "categoria": "Accesorios (fundas, cables…)",
+   "fecha": "2026-12-05",
+   "pagado": "caja",
+   "negocio": "moviles"
   }
  ],
  "va": {

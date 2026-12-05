@@ -1402,6 +1402,17 @@
     "fecha": "2026-12-05",
     "quien": "Striker",
     "cliente": "Turkesa"
+   },
+   {
+    "id": "vmxb0f53tmj1",
+    "ms": 1796511261593,
+    "producto": "pmw16a3find4",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-12-05",
+    "quien": "Gulkysimba",
+    "cliente": "Turke"
    }
   ]
  },

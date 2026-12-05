@@ -1369,6 +1369,17 @@
     "fecha": "2026-12-05",
     "quien": "Gulkysimba",
     "cliente": "Wiwi"
+   },
+   {
+    "id": "vmxafsjspbt7",
+    "ms": 1796476615225,
+    "producto": "pmw16ec8u6js",
+    "unidades": 1,
+    "precio": 9,
+    "estado": "reservado",
+    "fecha": "2026-12-05",
+    "quien": "Striker",
+    "cliente": "Turkesa"
    }
   ]
  },

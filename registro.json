@@ -297,21 +297,21 @@
    "negocio": "va"
   },
   {
-   "id": "g1796442364283",
-   "quien": "Gulkysimba",
-   "importe": 5.6,
-   "concepto": "Comida trabajo",
-   "categoria": "Accesorios (fundas, cables…)",
-   "fecha": "2026-12-05",
-   "pagado": "caja",
-   "negocio": "moviles"
-  },
-  {
    "id": "g1796479576840",
    "quien": "Conjunta",
    "importe": 20,
    "concepto": "Cumple Fati",
    "categoria": "Otros",
+   "fecha": "2026-12-05",
+   "pagado": "caja",
+   "negocio": "moviles"
+  },
+  {
+   "id": "g1796442364283",
+   "quien": "Conjunta",
+   "importe": 5.6,
+   "concepto": "Comida trabajo",
+   "categoria": "Accesorios (fundas, cables…)",
    "fecha": "2026-12-05",
    "pagado": "caja",
    "negocio": "moviles"

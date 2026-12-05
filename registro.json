@@ -1349,7 +1349,9 @@
    "pagos": [
     {
      "fecha": "2026-12-03",
-     "importe": 193
+     "importe": 193,
+     "pagado": true,
+     "pagado_fecha": "2026-12-05"
     },
     {
      "fecha": "2027-01-03",

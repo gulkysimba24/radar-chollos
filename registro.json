@@ -305,6 +305,16 @@
    "fecha": "2026-12-05",
    "pagado": "caja",
    "negocio": "moviles"
+  },
+  {
+   "id": "g1796479576840",
+   "quien": "Conjunta",
+   "importe": 20,
+   "concepto": "Cumple Fati",
+   "categoria": "Otros",
+   "fecha": "2026-12-05",
+   "pagado": "caja",
+   "negocio": "moviles"
   }
  ],
  "va": {

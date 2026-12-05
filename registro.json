@@ -1343,23 +1343,6 @@
  },
  "plazos": [
   {
-   "id": "pl1793740833058",
-   "concepto": "10 Cajas Vapers",
-   "fecha": "2026-11-03",
-   "pagos": [
-    {
-     "fecha": "2026-12-03",
-     "importe": 193,
-     "pagado": true,
-     "pagado_fecha": "2026-12-05"
-    },
-    {
-     "fecha": "2027-01-03",
-     "importe": 193
-    }
-   ]
-  },
-  {
    "id": "pl1796340044457",
    "concepto": "Caja de vapers 40K superpro",
    "fecha": "2026-12-04",
@@ -1371,6 +1354,21 @@
     {
      "fecha": "2027-02-03",
      "importe": 104.6
+    }
+   ]
+  },
+  {
+   "id": "pl1793740833058",
+   "concepto": "10 Cajas Vapers",
+   "fecha": "2026-11-03",
+   "pagos": [
+    {
+     "fecha": "2026-12-03",
+     "importe": 193.14
+    },
+    {
+     "fecha": "2027-01-03",
+     "importe": 193.14
     }
    ]
   }

@@ -1435,6 +1435,17 @@
     "fecha": "2026-12-06",
     "quien": "Striker",
     "cliente": "Turkesa"
+   },
+   {
+    "id": "vmxbs7q6p6we",
+    "ms": 1796557944913,
+    "producto": "pmw16ec8u6js",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-12-06",
+    "quien": "Striker",
+    "cliente": "Zaka"
    }
   ]
  },

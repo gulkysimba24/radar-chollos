@@ -1398,8 +1398,8 @@
     "producto": "pmw15cfhwjxo",
     "unidades": 1,
     "precio": 9,
-    "estado": "reservado",
-    "fecha": "2026-12-05",
+    "estado": "vendido",
+    "fecha": "2026-12-06",
     "quien": "Striker",
     "cliente": "Turkesa"
    },

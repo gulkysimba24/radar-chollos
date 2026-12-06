@@ -1387,8 +1387,8 @@
     "producto": "pmw16cmgy6nc",
     "unidades": 1,
     "precio": 9,
-    "estado": "reservado",
-    "fecha": "2026-12-05",
+    "estado": "vendido",
+    "fecha": "2026-12-06",
     "quien": "Striker",
     "cliente": "Turkesa"
    },

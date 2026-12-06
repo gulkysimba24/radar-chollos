@@ -1446,6 +1446,17 @@
     "fecha": "2026-12-06",
     "quien": "Striker",
     "cliente": "Zaka"
+   },
+   {
+    "id": "vmxbxhjo1fu8",
+    "ms": 1796566801105,
+    "producto": "pmw16cmgy6nc",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-12-06",
+    "quien": "Gulkysimba",
+    "cliente": "Jhon"
    }
   ]
  },

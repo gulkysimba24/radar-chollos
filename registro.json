@@ -1459,17 +1459,6 @@
     "cliente": "Jhon"
    },
    {
-    "id": "vmxf6r0sxov4",
-    "ms": 1796763758289,
-    "producto": "pmw15cfhwjxo",
-    "unidades": 1,
-    "precio": 10,
-    "estado": "reservado",
-    "fecha": "2026-12-08",
-    "quien": "Striker",
-    "cliente": "Paula"
-   },
-   {
     "id": "vmxf6rgc2n66",
     "ms": 1796763778418,
     "producto": "pmw16cmgy6nc",
@@ -1485,6 +1474,17 @@
     "ms": 1796763794117,
     "producto": "pmw16gqxxezl",
     "unidades": 1,
+    "precio": 10,
+    "estado": "reservado",
+    "fecha": "2026-12-08",
+    "quien": "Striker",
+    "cliente": "Paula"
+   },
+   {
+    "id": "vmxf6r0sxov4",
+    "ms": 1796763758289,
+    "producto": "pmw15cfhwjxo",
+    "unidades": 2,
     "precio": 10,
     "estado": "reservado",
     "fecha": "2026-12-08",

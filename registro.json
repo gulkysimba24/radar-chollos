@@ -1468,6 +1468,17 @@
     "fecha": "2026-12-08",
     "quien": "Striker",
     "cliente": "Paula"
+   },
+   {
+    "id": "vmxf6rgc2n66",
+    "ms": 1796763778418,
+    "producto": "pmw16cmgy6nc",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "reservado",
+    "fecha": "2026-12-08",
+    "quien": "Striker",
+    "cliente": "Paula"
    }
   ]
  },

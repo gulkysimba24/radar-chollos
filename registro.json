@@ -1501,6 +1501,17 @@
     "fecha": "2026-12-10",
     "quien": "Striker",
     "cliente": "Cesar"
+   },
+   {
+    "id": "vmxhwzmt612d",
+    "ms": 1796928762426,
+    "producto": "pmw16gqxxezl",
+    "unidades": 1,
+    "precio": 12,
+    "estado": "reservado",
+    "fecha": "2026-12-10",
+    "quien": "Striker",
+    "cliente": "Adri P"
    }
   ]
  },

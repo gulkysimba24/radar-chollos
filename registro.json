@@ -1497,8 +1497,8 @@
     "producto": "pmw16cmgy6nc",
     "unidades": 2,
     "precio": 10,
-    "estado": "reservado",
-    "fecha": "2026-12-10",
+    "estado": "vendido",
+    "fecha": "2026-12-11",
     "quien": "Striker",
     "cliente": "Cesar"
    },

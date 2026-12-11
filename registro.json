@@ -1512,6 +1512,17 @@
     "fecha": "2026-12-10",
     "quien": "Striker",
     "cliente": "Adri P"
+   },
+   {
+    "id": "vmxj7dy2i8jj",
+    "ms": 1797006692538,
+    "producto": "pmw15cfhwjxo",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "reservado",
+    "fecha": "2026-12-11",
+    "quien": "Striker",
+    "cliente": "Wael"
    }
   ]
  },

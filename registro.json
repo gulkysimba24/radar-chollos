@@ -666,6 +666,16 @@
     "fecha": "2026-12-12",
     "quien": "Conjunta",
     "total": 70
+   },
+   {
+    "id": "kmxkge2r5nrl",
+    "producto": "pmxkgbt80xtl",
+    "cajas": 1,
+    "precio": 70,
+    "unidades": 10,
+    "fecha": "2026-12-11",
+    "quien": "Conjunta",
+    "total": 70
    }
   ],
   "ventas": [

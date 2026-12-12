@@ -1503,17 +1503,6 @@
     "cliente": "Cesar"
    },
    {
-    "id": "vmxj7dy2i8jj",
-    "ms": 1797006692538,
-    "producto": "pmw15cfhwjxo",
-    "unidades": 1,
-    "precio": 10,
-    "estado": "reservado",
-    "fecha": "2026-12-11",
-    "quien": "Striker",
-    "cliente": "Wael"
-   },
-   {
     "id": "vmxjfyz5oq7l",
     "ms": 1797021110652,
     "producto": "pmw16gqxxezl",
@@ -1534,6 +1523,17 @@
     "fecha": "2026-12-12",
     "quien": "Striker",
     "cliente": "Turkesa"
+   },
+   {
+    "id": "vmxj7dy2i8jj",
+    "ms": 1797006692538,
+    "producto": "pmw15cfhwjxo",
+    "unidades": 1,
+    "precio": 12,
+    "estado": "reservado",
+    "fecha": "2026-12-11",
+    "quien": "Striker",
+    "cliente": "Wael"
    }
   ]
  },

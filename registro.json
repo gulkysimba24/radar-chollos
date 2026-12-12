@@ -702,6 +702,16 @@
     "fecha": "2026-12-12",
     "quien": "Conjunta",
     "total": 70
+   },
+   {
+    "id": "kmxkgh97cjcd",
+    "producto": "pmxkgh1apkwm",
+    "cajas": 1,
+    "precio": 70,
+    "unidades": 10,
+    "fecha": "2026-12-12",
+    "quien": "Striker",
+    "total": 70
    }
   ],
   "ventas": [

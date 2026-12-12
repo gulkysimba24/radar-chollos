@@ -399,13 +399,6 @@
     "nota": ""
    },
    {
-    "id": "pmw16lxbjn6o",
-    "nombre": "Vaper Strawberry Mango",
-    "foto": "va/pmw16lxbjn6o-mw16lxc2.jpg",
-    "pvp": 11,
-    "nota": ""
-   },
-   {
     "id": "pmw16fey9xbm",
     "nombre": "Vaper Love 66",
     "foto": "va/pmw16fey9xbm-mw16feyr.jpg",
@@ -451,6 +444,14 @@
     "pvp": 10,
     "nota": "2x9ud",
     "llega": "2026-12-12"
+   },
+   {
+    "id": "pmw16lxbjn6o",
+    "nombre": "Vaper Strawberry Mango",
+    "foto": "va/pmw16lxbjn6o-mw16lxc2.jpg",
+    "pvp": 11,
+    "nota": "",
+    "llega": "2026-12-21"
    }
   ],
   "cajas": [

@@ -413,14 +413,6 @@
     "llega": "2026-12-14"
    },
    {
-    "id": "pmx888uh19x7",
-    "nombre": "Vaper Peach Mango Pinneaple 40k",
-    "foto": "va/pmx888uh19x7-mx888uh6.jpg",
-    "pvp": 10,
-    "nota": "2x9ud",
-    "llega": "2026-12-14"
-   },
-   {
     "id": "pmx88fgglwdg",
     "nombre": "Vaper Blueberry Ice 40k",
     "foto": "va/pmx88fgglwdg-mx88fghh.jpg",
@@ -432,6 +424,14 @@
     "id": "pmx887ihegtl",
     "nombre": "Vaper Lemon Lime 40k",
     "foto": "va/pmx887ihegtl-mx887iik.jpg",
+    "pvp": 10,
+    "nota": "2x9ud",
+    "llega": "2026-12-12"
+   },
+   {
+    "id": "pmx888uh19x7",
+    "nombre": "Vaper Peach Mango Pinneaple 40k",
+    "foto": "va/pmx888uh19x7-mx888uh6.jpg",
     "pvp": 10,
     "nota": "2x9ud",
     "llega": "2026-12-12"

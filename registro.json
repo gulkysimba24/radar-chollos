@@ -626,6 +626,16 @@
     "fecha": "2026-12-12",
     "quien": "Conjunta",
     "total": 70
+   },
+   {
+    "id": "kmxkg1gc2lcf",
+    "producto": "pmw16egkrkyv",
+    "cajas": 1,
+    "precio": 70,
+    "unidades": 10,
+    "fecha": "2026-12-12",
+    "quien": "Conjunta",
+    "total": 70
    }
   ],
   "ventas": [

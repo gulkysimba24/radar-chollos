@@ -385,13 +385,6 @@
     "nota": ""
    },
    {
-    "id": "pmw16fmudq16",
-    "nombre": "Vaper Watermelon Ice",
-    "foto": "va/pmw16fmudq16-mw16fmuu.jpg",
-    "pvp": 11,
-    "nota": ""
-   },
-   {
     "id": "pmw16gqxxezl",
     "nombre": "Vaper Cherry Cola",
     "foto": "va/pmw16gqxxezl-mw16gqyg.jpg",
@@ -449,6 +442,14 @@
     "id": "pmw16lxbjn6o",
     "nombre": "Vaper Strawberry Mango",
     "foto": "va/pmw16lxbjn6o-mw16lxc2.jpg",
+    "pvp": 11,
+    "nota": "",
+    "llega": "2026-12-21"
+   },
+   {
+    "id": "pmw16fmudq16",
+    "nombre": "Vaper Watermelon Ice",
+    "foto": "va/pmw16fmudq16-mw16fmuu.jpg",
     "pvp": 11,
     "nota": "",
     "llega": "2026-12-21"

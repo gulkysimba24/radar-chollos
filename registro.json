@@ -1688,6 +1688,17 @@
     "fecha": "2026-12-12",
     "quien": "Striker",
     "cliente": "Chakiri"
+   },
+   {
+    "id": "vmxl0lms939o",
+    "ms": 1797116226201,
+    "producto": "pmw16gqxxezl",
+    "unidades": 1,
+    "precio": 12,
+    "estado": "vendido",
+    "fecha": "2026-12-12",
+    "quien": "Gulkysimba",
+    "cliente": "Wael"
    }
   ]
  },

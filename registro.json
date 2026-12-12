@@ -1523,6 +1523,17 @@
     "fecha": "2026-12-11",
     "quien": "Striker",
     "cliente": "Turkesa"
+   },
+   {
+    "id": "vmxkf5759zj3",
+    "ms": 1797080187501,
+    "producto": "pmx88cwkq1ne",
+    "unidades": 1,
+    "precio": 9,
+    "estado": "reservado",
+    "fecha": "2026-12-12",
+    "quien": "Striker",
+    "cliente": "Turkesa"
    }
   ]
  },

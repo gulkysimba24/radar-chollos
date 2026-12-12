@@ -397,14 +397,6 @@
     "nota": ""
    },
    {
-    "id": "pmx88eafha6w",
-    "nombre": "Vaper Strawberry Ice 40k",
-    "foto": "va/pmx88eafha6w-mx88eafz.jpg",
-    "pvp": 10,
-    "nota": "2x9ud",
-    "llega": "2026-12-14"
-   },
-   {
     "id": "pmx88fgglwdg",
     "nombre": "Vaper Blueberry Ice 40k",
     "foto": "va/pmx88fgglwdg-mx88fghh.jpg",
@@ -432,6 +424,14 @@
     "id": "pmx88cwkq1ne",
     "nombre": "Vaper Triple Melón 40k",
     "foto": "va/pmx88cwkq1ne-mx88cwlo.jpg",
+    "pvp": 10,
+    "nota": "2x9ud",
+    "llega": "2026-12-12"
+   },
+   {
+    "id": "pmx88eafha6w",
+    "nombre": "Vaper Strawberry Ice 40k",
+    "foto": "va/pmx88eafha6w-mx88eafz.jpg",
     "pvp": 10,
     "nota": "2x9ud",
     "llega": "2026-12-12"

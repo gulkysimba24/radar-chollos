@@ -1530,8 +1530,8 @@
     "producto": "pmw15cfhwjxo",
     "unidades": 1,
     "precio": 12,
-    "estado": "reservado",
-    "fecha": "2026-12-11",
+    "estado": "vendido",
+    "fecha": "2026-12-12",
     "quien": "Gulkysimba",
     "cliente": "Wael"
    }

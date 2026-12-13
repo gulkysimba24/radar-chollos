@@ -1710,6 +1710,17 @@
     "fecha": "2026-12-13",
     "quien": "Striker",
     "cliente": "Marcos"
+   },
+   {
+    "id": "vmxm6472yvn1",
+    "ms": 1797185956570,
+    "producto": "pmx88cwkq1ne",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-12-13",
+    "quien": "Striker",
+    "cliente": "Marcos"
    }
   ]
  },

@@ -1721,6 +1721,17 @@
     "fecha": "2026-12-13",
     "quien": "Striker",
     "cliente": "Marcos"
+   },
+   {
+    "id": "vmxm67bo135z",
+    "ms": 1797186102481,
+    "producto": "pmw15cfhwjxo",
+    "unidades": 1,
+    "precio": 9,
+    "estado": "vendido",
+    "fecha": "2026-12-13",
+    "quien": "Gulkysimba",
+    "cliente": "Turke"
    }
   ]
  },

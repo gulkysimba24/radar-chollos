@@ -1699,6 +1699,17 @@
     "fecha": "2026-12-12",
     "quien": "Gulkysimba",
     "cliente": "Wael"
+   },
+   {
+    "id": "vmxm63xwfstb",
+    "ms": 1797185944671,
+    "producto": "pmx887ihegtl",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "vendido",
+    "fecha": "2026-12-13",
+    "quien": "Striker",
+    "cliente": "Marcos"
    }
   ]
  },

@@ -331,6 +331,16 @@
    "fecha": "2026-12-05",
    "pagado": "caja",
    "negocio": "moviles"
+  },
+  {
+   "id": "g1797322046027",
+   "quien": "Conjunta",
+   "importe": 680,
+   "concepto": "Préstamo",
+   "categoria": "Accesorios (fundas, cables…)",
+   "fecha": "2026-12-15",
+   "pagado": "caja",
+   "negocio": "moviles"
   }
  ],
  "va": {

@@ -39,7 +39,7 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 fetch('stock_va.json?t=' + Date.now()).then(r => r.ok ? r.json() : { productos: [] }).catch(() => ({ productos: [] })).then(d => {
   const ps = (d.productos || []).slice().sort((a, b) => (b.libres > 0) - (a.libres > 0) || a.nombre.localeCompare(b.nombre));
   document.getElementById('grid').innerHTML = ps.length ? ps.map(p => {
-    const hoy = new Date().toISOString().slice(0, 10), llega = p.llega && p.llega > hoy;
+    const llega = false;   // «Solo reserva» desactivado
     const e = llega ? ['res', '⏳ Solo reserva · llega ' + new Date(p.llega + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })]
       : p.libres <= 0 ? ['no', 'Agotado'] : p.libres < 5 ? ['poco', `Quedan ${p.libres}`] : ['ok', `${p.libres} disponibles`];
     return `<div class="p ${p.libres <= 0 && !llega ? 'agotado' : ''}"><div class="f">${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">` : '🥤'}</div>

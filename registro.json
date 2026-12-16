@@ -1852,6 +1852,17 @@
     "fecha": "2026-12-16",
     "quien": "Gulkysimba",
     "cliente": "Adam"
+   },
+   {
+    "id": "vmxq9k5mhbin",
+    "ms": 1797433604729,
+    "producto": "pmw16lxbjn6o",
+    "unidades": 1,
+    "precio": 12,
+    "estado": "reservado",
+    "fecha": "2026-12-16",
+    "quien": "Striker",
+    "cliente": "Omar"
    }
   ]
  },

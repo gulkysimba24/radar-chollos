@@ -484,17 +484,17 @@
     "llega": "2026-12-21"
    },
    {
-    "id": "pmxkgivkgwkp",
-    "nombre": "Vaper Coco Loco",
-    "foto": "va/pmxkgivkgwkp-mxkgivkx.jpg",
-    "pvp": 11,
-    "nota": "",
-    "llega": "2026-12-21"
-   },
-   {
     "id": "pmw16egkrkyv",
     "nombre": "Vaper Fresa y Platano",
     "foto": "va/pmw16egkrkyv-mw16eglb.jpg",
+    "pvp": 11,
+    "nota": "",
+    "llega": "2026-12-16"
+   },
+   {
+    "id": "pmxkgivkgwkp",
+    "nombre": "Vaper Coco Loco",
+    "foto": "va/pmxkgivkgwkp-mxkgivkx.jpg",
     "pvp": 11,
     "nota": "",
     "llega": "2026-12-16"

@@ -1830,6 +1830,17 @@
     "fecha": "2026-12-16",
     "quien": "Striker",
     "cliente": "Omar"
+   },
+   {
+    "id": "vmxq6orj35jy",
+    "ms": 1797428780895,
+    "producto": "pmw16cmgy6nc",
+    "unidades": 1,
+    "precio": 9,
+    "estado": "vendido",
+    "fecha": "2026-12-09",
+    "quien": "Striker",
+    "cliente": "Turkesa"
    }
   ]
  },

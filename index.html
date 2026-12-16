@@ -2133,7 +2133,7 @@ $('#dvv-borrar').onclick = async () => {
   if (await guardarReg(j => { vaVa(j).ventas = j.va.ventas.filter(y => y.id !== id); }, 'VA: borrar venta', 'Borrado')) $('#d-va-venta').close();
 };
 $('#va-btn-prod').onclick = () => vaAbrirProd();
-$('#va-btn-link').onclick = async () => { const u = "https://vapelabshop.netlify.app/";
+$('#va-btn-link').onclick = async () => { const u = "https://vapelab.vapelabshop.workers.dev/";
   try { await navigator.clipboard.writeText(u); toast('🔗 Enlace copiado: mándaselo a los clientes'); } catch { prompt('Copia este enlace:', u); } };
 $('#va-btn-gasto').onclick = () => { gastoNegocio = 'va'; abrirGasto(); };
 $('#va-btn-caja').onclick = () => vaAbrirCaja();

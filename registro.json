@@ -444,14 +444,6 @@
     "llega": "2026-12-21"
    },
    {
-    "id": "pmw16egkrkyv",
-    "nombre": "Vaper Fresa y Platano",
-    "foto": "va/pmw16egkrkyv-mw16eglb.jpg",
-    "pvp": 11,
-    "nota": "",
-    "llega": "2026-12-21"
-   },
-   {
     "id": "pmw16d1f1744",
     "nombre": "Vaper Monster Mango",
     "foto": "va/pmw16d1f1744-mw16d1fk.jpg",
@@ -498,6 +490,14 @@
     "pvp": 11,
     "nota": "",
     "llega": "2026-12-21"
+   },
+   {
+    "id": "pmw16egkrkyv",
+    "nombre": "Vaper Fresa y Platano",
+    "foto": "va/pmw16egkrkyv-mw16eglb.jpg",
+    "pvp": 11,
+    "nota": "",
+    "llega": "2026-12-16"
    }
   ],
   "cajas": [

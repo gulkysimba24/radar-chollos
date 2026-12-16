@@ -1874,6 +1874,17 @@
     "fecha": "2026-12-16",
     "quien": "Striker",
     "cliente": "Nico"
+   },
+   {
+    "id": "vmxqk6u4s0a8",
+    "ms": 1797451459084,
+    "producto": "pmw16fmudq16",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "reservado",
+    "fecha": "2026-12-16",
+    "quien": "Gulkysimba",
+    "cliente": "Marcos"
    }
   ]
  },

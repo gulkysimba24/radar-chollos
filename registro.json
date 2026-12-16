@@ -1819,6 +1819,17 @@
     "fecha": "2026-12-16",
     "quien": "Striker",
     "cliente": "Omar"
+   },
+   {
+    "id": "vmxq6hw0yzpy",
+    "ms": 1797428460130,
+    "producto": "pmw16d1f1744",
+    "unidades": 1,
+    "precio": 12,
+    "estado": "reservado",
+    "fecha": "2026-12-16",
+    "quien": "Striker",
+    "cliente": "Omar"
    }
   ]
  },

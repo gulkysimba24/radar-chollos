@@ -468,14 +468,6 @@
     "llega": "2026-12-21"
    },
    {
-    "id": "pmxkgfj88zeg",
-    "nombre": "Vaper Strawberry Watermelon",
-    "foto": "va/pmxkgfj88zeg-mxkgfj8u.jpg",
-    "pvp": 11,
-    "nota": "",
-    "llega": "2026-12-21"
-   },
-   {
     "id": "pmw16egkrkyv",
     "nombre": "Vaper Fresa y Platano",
     "foto": "va/pmw16egkrkyv-mw16eglb.jpg",
@@ -495,6 +487,14 @@
     "id": "pmxkgh1apkwm",
     "nombre": "Vaper Piña Colada",
     "foto": "va/pmxkgh1apkwm-mxkgh1b9.jpg",
+    "pvp": 11,
+    "nota": "",
+    "llega": "2026-12-16"
+   },
+   {
+    "id": "pmxkgfj88zeg",
+    "nombre": "Vaper Strawberry Watermelon",
+    "foto": "va/pmxkgfj88zeg-mxkgfj8u.jpg",
     "pvp": 11,
     "nota": "",
     "llega": "2026-12-16"

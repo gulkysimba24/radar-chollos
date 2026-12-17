@@ -1881,8 +1881,8 @@
     "producto": "pmw16fmudq16",
     "unidades": 1,
     "precio": 10,
-    "estado": "reservado",
-    "fecha": "2026-12-16",
+    "estado": "vendido",
+    "fecha": "2026-12-17",
     "quien": "Gulkysimba",
     "cliente": "Marcos"
    },

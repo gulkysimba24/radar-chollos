@@ -1887,17 +1887,6 @@
     "cliente": "Marcos"
    },
    {
-    "id": "vmxqk807rn49",
-    "ms": 1797451513623,
-    "producto": "pmxkgh1apkwm",
-    "unidades": 2,
-    "precio": 10,
-    "estado": "reservado",
-    "fecha": "2026-12-16",
-    "quien": "Gulkysimba",
-    "cliente": "Saleman"
-   },
-   {
     "id": "vmxqk995rez9",
     "ms": 1797451571871,
     "producto": "pmxkgbt80xtl",
@@ -2094,6 +2083,17 @@
     "fecha": "2026-12-17",
     "quien": "Gulkysimba",
     "cliente": "Turke"
+   },
+   {
+    "id": "vmxqk807rn49",
+    "ms": 1797451513623,
+    "producto": "pmxkgh1apkwm",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "reservado",
+    "fecha": "2026-12-16",
+    "quien": "Gulkysimba",
+    "cliente": "Saleman"
    }
   ]
  },

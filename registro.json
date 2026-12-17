@@ -1973,6 +1973,17 @@
     "fecha": "2026-12-17",
     "quien": "Striker",
     "cliente": "Dua"
+   },
+   {
+    "id": "vmxrx3fq0pm0",
+    "ms": 1797533601624,
+    "producto": "pmw16d1f1744",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "reservado",
+    "fecha": "2026-12-17",
+    "quien": "Gulkysimba",
+    "cliente": "Randy"
    }
   ]
  },

@@ -2072,6 +2072,17 @@
     "fecha": "2026-12-17",
     "quien": "Striker",
     "cliente": "Nico"
+   },
+   {
+    "id": "vmxrzgpltawm",
+    "ms": 1797537580193,
+    "producto": "pmw16d1f1744",
+    "unidades": 1,
+    "precio": 9,
+    "estado": "vendido",
+    "fecha": "2026-12-17",
+    "quien": "Gulkysimba",
+    "cliente": "Turke"
    }
   ]
  },

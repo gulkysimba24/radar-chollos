@@ -2008,17 +2008,6 @@
     "cliente": "Lucia"
    },
    {
-    "id": "vmxrz8yx2hpn",
-    "ms": 1797537219014,
-    "producto": "pmxkgh1apkwm",
-    "unidades": 1,
-    "precio": 9,
-    "estado": "reservado",
-    "fecha": "2026-12-17",
-    "quien": "Gulkysimba",
-    "cliente": "Turke"
-   },
-   {
     "id": "vmxrz9966g4m",
     "ms": 1797537232302,
     "producto": "pmw16fmudq16",
@@ -2116,6 +2105,17 @@
     "fecha": "2026-12-18",
     "quien": "Gulkysimba",
     "cliente": "Lucia"
+   },
+   {
+    "id": "vmxrz8yx2hpn",
+    "ms": 1797537219014,
+    "producto": "pmxkgh1apkwm",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "reservado",
+    "fecha": "2026-12-17",
+    "quien": "Gulkysimba",
+    "cliente": "Turke"
    }
   ]
  },

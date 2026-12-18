@@ -2107,17 +2107,6 @@
     "cliente": "Turke"
    },
    {
-    "id": "vmxrza94aaf6",
-    "ms": 1797537278890,
-    "producto": "pmw16ey3e6cd",
-    "unidades": 1,
-    "precio": 10,
-    "estado": "reservado",
-    "fecha": "2026-12-17",
-    "quien": "Gulkysimba",
-    "cliente": ""
-   },
-   {
     "id": "vmxt16ghqi3j",
     "ms": 1797600927230,
     "producto": "pmxkgivkgwkp",
@@ -2160,6 +2149,17 @@
     "fecha": "2026-12-18",
     "quien": "Gulkysimba",
     "cliente": "Ayman"
+   },
+   {
+    "id": "vmxrza94aaf6",
+    "ms": 1797537278890,
+    "producto": "pmw16ey3e6cd",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "reservado",
+    "fecha": "2026-12-17",
+    "quien": "Gulkysimba",
+    "cliente": "Turke"
    }
   ]
  },

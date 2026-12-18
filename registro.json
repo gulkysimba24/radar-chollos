@@ -2105,6 +2105,17 @@
     "fecha": "2026-12-17",
     "quien": "Gulkysimba",
     "cliente": "Saleman"
+   },
+   {
+    "id": "vmxsqf0i4lm2",
+    "ms": 1797582850636,
+    "producto": "pmw16fmudq16",
+    "unidades": 1,
+    "precio": 12,
+    "estado": "reservado",
+    "fecha": "2026-12-18",
+    "quien": "Gulkysimba",
+    "cliente": "Lucia"
    }
   ]
  },

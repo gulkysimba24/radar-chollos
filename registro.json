@@ -2063,17 +2063,6 @@
     "cliente": "Lucia"
    },
    {
-    "id": "vmxt1h6ehbo0",
-    "ms": 1797601427369,
-    "producto": "pmw16ey3e6cd",
-    "unidades": 1,
-    "precio": 10,
-    "estado": "reservado",
-    "fecha": "2026-12-18",
-    "quien": "Gulkysimba",
-    "cliente": "Ayman"
-   },
-   {
     "id": "vmxrza94aaf6",
     "ms": 1797537278890,
     "producto": "pmw16ey3e6cd",
@@ -2127,6 +2116,17 @@
     "fecha": "2026-12-18",
     "quien": "Striker",
     "cliente": "Alba"
+   },
+   {
+    "id": "vmxt1h6ehbo0",
+    "ms": 1797601427369,
+    "producto": "pmw16ey3e6cd",
+    "unidades": 1,
+    "precio": 10,
+    "estado": "reservado",
+    "fecha": "2026-12-18",
+    "quien": "Gulkysimba",
+    "cliente": "Ayman (No pagado)"
    }
   ]
  },

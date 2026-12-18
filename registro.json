@@ -2116,6 +2116,17 @@
     "fecha": "2026-12-18",
     "quien": "Striker",
     "cliente": "Humanes"
+   },
+   {
+    "id": "vmxtlp6tze9d",
+    "ms": 1797635393495,
+    "producto": "pmxkgivkgwkp",
+    "unidades": 1,
+    "precio": 12,
+    "estado": "vendido",
+    "fecha": "2026-12-19",
+    "quien": "Gulkysimba",
+    "cliente": "Mohi"
    }
   ]
  },

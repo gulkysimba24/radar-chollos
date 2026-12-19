@@ -2139,7 +2139,13 @@
     "quien": "Striker",
     "cliente": "Omar"
    }
-  ]
+  ],
+  "clientes": {
+   "selaman": {
+    "mayor": true,
+    "fecha": "2026-12-19"
+   }
+  }
  },
  "plazos": [
   {

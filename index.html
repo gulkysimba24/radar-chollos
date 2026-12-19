@@ -41,6 +41,7 @@ a { color: inherit; }
 
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 h1 { margin: 0; font: 800 28px/1 "Barlow Condensed", Figtree, sans-serif; letter-spacing: .5px; text-transform: uppercase; }
+h1.lab { text-transform: none; font-size: 30px; letter-spacing: 0; color: var(--ink); } h1.lab b { color: var(--lab); font-weight: 800; }
 h1 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--chollazo); margin: 0 8px 4px 0; vertical-align: middle; animation: latido 2s infinite; }
 h2 { font: 800 24px/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .4px; margin: 4px 0 10px; }
 h3 { font-size: 16px; margin: 18px 0 8px; }
@@ -136,6 +137,12 @@ input[type=checkbox] { accent-color: var(--chollazo); width: 16px; height: 16px;
 
 /* fichas */
 .list { display: flex; flex-direction: column; gap: 12px; }
+:root { --lab: #A6FF3C; --lab2: #2EE6C5; }
+nav.tabs button[aria-current="page"] { color: var(--lab) !important; } nav.tabs button[aria-current="page"]::before { background: var(--lab) !important; }
+.chart, .chart *, .gw, .gw * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.chart svg, .gw svg { touch-action: pan-y; }
+.ev h2 { color: var(--lab); }
+details.como { margin: 6px 0 10px; font-size: 13px; color: var(--muted); } details.como summary { cursor: pointer; color: var(--lab); font-weight: 700; } details.como p { margin: 6px 0; }
 .mas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
 .mas-grid .btn { flex-direction: column; gap: 4px; min-height: 64px; position: relative; } .mas-grid svg { width: 22px; height: 22px; fill: currentColor; }
 .ev h3 { margin: 22px 0 8px; font-size: 17px; } .ev .sub { margin: 0 0 8px; }
@@ -373,7 +380,7 @@ dialog .df .btn { flex: 1; }
 <div class="wrap">
   <header>
     <div>
-      <h1><span class="dot" aria-hidden="true"></span>Radar de chollos</h1>
+      <h1 class="lab"><span aria-hidden="true">👨‍🔬</span> Vape<b>Lab</b></h1>
       <span class="updated" id="updated">Cargando…</span>
     </div>
     <button type="button" class="icon-btn" id="btn-ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
@@ -519,6 +526,7 @@ dialog .df .btn { flex: 1; }
     <button class="btn" type="button" id="va-btn-gasto" style="width:100%;margin:-6px 0 14px;border-color:var(--ofrece);color:var(--ofrece)">🧾 Apuntar otro gasto de VA (envíos, bolsas, hielo…)</button>
     <h2>Sabores y stock</h2>
     <div class="va-grid" id="va-prods"></div>
+    <details id="va-agot" style="margin-top:12px" hidden><summary style="cursor:pointer;font-weight:700;color:var(--muted)">Agotados (<span id="va-agot-n"></span>)</summary><div class="va-grid" id="va-agot-g" style="margin-top:10px;opacity:.75"></div></details>
     <h2 style="margin-top:22px">Cómo nos va</h2>
     <div class="chart" id="va-graf" style="position:relative"></div>
     <div class="leyenda" style="font-size:12px;color:var(--muted);margin:4px 0 10px"><span style="color:#1BA673">━</span> Beneficio acumulado · <span style="color:#3987E5">━</span> Ventas acumuladas · <span style="color:var(--faint)">┅</span> Invertido en cajas</div>
@@ -540,12 +548,15 @@ dialog .df .btn { flex: 1; }
       <form id="f-metas" class="dos" style="margin-top:8px"><label>Unidades por semana<input type="number" name="semana" min="1" step="1" inputmode="numeric"></label><label>Beneficio al mes (€)<input type="number" name="mes" min="1" step="1" inputmode="numeric"></label><button class="btn verde" type="submit" style="grid-column:1/-1">Guardar metas</button></form></details>
     <h3>Ventas de los últimos 30 días</h3>
     <div class="gw"><svg class="g" id="ev-g1" role="img" aria-label="Unidades vendidas por día y media de 7 días"></svg><div class="tt" id="ev-t1" hidden></div></div>
-    <p class="sub" style="font-size:12px"><span class="sw" style="background:var(--normal)"></span>Unidades vendidas ese día · <span class="sw" style="background:var(--chollazo);height:3px"></span>Media de los últimos 7 días (para ver si subís o bajáis). Toca una barra para ver el detalle.</p>
+    <p class="sub" style="font-size:12px"><span class="sw" style="background:var(--lab)"></span>Unidades vendidas ese día · <span class="sw" style="background:#FF5C8A;height:3px"></span>Media de los últimos 7 días (para ver si subís o bajáis). Toca una barra para ver el detalle.</p>
     <h3>Beneficio de este mes</h3>
     <div class="gw"><svg class="g" id="ev-g2" role="img" aria-label="Beneficio acumulado del mes frente a la meta"></svg><div class="tt" id="ev-t2" hidden></div></div>
     <p class="sub" style="font-size:12px" id="ev-g2t"></p>
     <h3>Qué pedir y qué está parado</h3>
-    <p class="sub">«Días por caja» = lo que tarda de verdad en venderse una caja de 10, contando solo los días en que había stock. «Rebajado»: parte se liquidó por debajo del precio medio (esas ventas no cuentan para medir). Buen sabor = una caja en 35 días o menos.</p>
+    <details class="como"><summary>¿Cómo se calcula?</summary>
+      <p><b>Días por caja</b>: cuántos días tardaría en venderse una caja de 10 a precio normal. Se cuentan solo los días en que ese sabor tenía stock: si estuvo agotado esperando pedido, esos días no cuentan.</p>
+      <p><b>Tuvo rebajas</b>: alguna venta de ese sabor se hizo más de 50 céntimos por debajo de vuestro precio medio (por ejemplo, cuando se liquidaron baratos a un cliente). Esas ventas no cuentan para medir, porque si no, un sabor lento parecería rápido.</p>
+      <p><b>Estado</b>: 35 días o menos por caja = se vende bien (o «reponer» si está agotado); hasta 45 = normal / reponer poco; más = lento / no repetir. «Pedir ya» = se vende bien y le quedan menos de 10 días.</p></details>
     <div class="scroll"><table id="ev-stock"></table></div>
     <h3>Clientes</h3>
     <p class="sub" id="ev-cli-res"></p>
@@ -1736,7 +1747,8 @@ function graficoLineas(el, puntos, series, fmtY = v => eur(v)) {
   for (let v = Math.ceil(lo / tick) * tick; v <= hi; v += tick) grid += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--faint)">${fmtY(v)}</text>`;
   const fx = [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i);
   const xl = fx.map(i => `<text x="${X(i)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" font-size="11" fill="var(--faint)">${fecha(puntos[i].f)}</text>`).join('');
-  const lineas = series.map(s => `<polyline fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="5 4"' : ''} points="${puntos.map((p, i) => X(i) + ',' + Y(p[s.k])).join(' ')}"/>`).join('');
+  const area = `<defs><linearGradient id="gl-${el.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${series[0].c}" stop-opacity=".35"/><stop offset="1" stop-color="${series[0].c}" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#gl-${el.id})" points="${X(0)},${Y(Math.max(lo, 0))} ${puntos.map((p, i) => X(i) + ',' + Y(p[series[0].k])).join(' ')} ${X(n - 1)},${Y(Math.max(lo, 0))}"/>`;
+  const lineas = area + series.map(s => `<polyline fill="none" stroke="${s.c}" stroke-width="${s.dash ? 2 : 3}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="5 4"' : ''} points="${puntos.map((p, i) => X(i) + ',' + Y(p[s.k])).join(' ')}"/>`).join('');
   const fin = series.filter(s => !s.dash).map(s => `<circle cx="${X(n - 1)}" cy="${Y(puntos[n - 1][s.k])}" r="4" fill="${s.c}" stroke="var(--surface)" stroke-width="2"/>`).join('');
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(series.map(s => s.n).join(', '))}">${grid}${xl}${lineas}${fin}<line class="cur" x1="0" x2="0" y1="${mt}" y2="${H - mb}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/><rect x="${ml}" y="0" width="${W - ml - mr}" height="${H}" fill="transparent"/></svg><div class="tt" hidden></div>`;
   const svg = el.querySelector('svg'), tt = el.querySelector('.tt'), cur = el.querySelector('.cur');
@@ -1748,7 +1760,8 @@ function graficoLineas(el, puntos, series, fmtY = v => eur(v)) {
     const px = X(i) * r.width / W; tt.style.left = Math.min(Math.max(0, px - 70), r.width - tt.offsetWidth) + 'px'; tt.style.top = '0px';
   };
   svg.addEventListener('pointermove', mover); svg.addEventListener('pointerdown', mover);
-  svg.addEventListener('pointerleave', () => { tt.hidden = true; cur.setAttribute('visibility', 'hidden'); });
+  svg.addEventListener('pointerleave', () => { tt.hidden = true; cur.setAttribute('visibility', 'hidden'); }); svg.addEventListener('pointercancel', () => { tt.hidden = true; cur.setAttribute('visibility', 'hidden'); });
+  svg.addEventListener('contextmenu', e => e.preventDefault());
 }
 function graficoBarras(el, datos, color) {
   if (!datos.length) { el.innerHTML = ''; return; }
@@ -1776,14 +1789,16 @@ function renderCaja() {
   (registro.gastos || []).filter(g => g.pagado === 'bolsillo').forEach(g => { porSocio[g.quien] = (porSocio[g.quien] || 0) + (num(g.importe) || 0); });
   const totalAp = Object.values(porSocio).reduce((a, b) => a + Math.max(0, b), 0) || 1;
   const ob = finObjetivo(mes);
-  const gastosMes = (registro.gastos || []).filter(g => (g.fecha || '').startsWith(mes)).reduce((s, g) => s + (num(g.importe) || 0), 0);
-  const hecho = (registro.compras || []).filter(c => vendida(c) && (c.fecha_venta || '').startsWith(mes)).reduce((s, c) => s + beneficio(c), 0) - gastosMes;
+  const gastosMes = (registro.gastos || []).filter(g => g.categoria !== 'Klarna' && (g.fecha || '').startsWith(mes)).reduce((s, g) => s + (num(g.importe) || 0), 0), cuVA = vaCuentas().cu;
+  const hecho = (registro.compras || []).filter(c => vendida(c) && (c.fecha_venta || '').startsWith(mes)).reduce((s, c) => s + beneficio(c), 0) - gastosMes
+    + (registro.va?.ventas || []).filter(x => x.estado === 'vendido' && (x.fecha || '').startsWith(mes)).reduce((s, x) => s + x.unidades * (num(x.precio) - (cuVA[x.producto] || 7)), 0);
   const [y, m] = mes.split('-').map(Number), diasMes = new Date(y, m, 0).getDate(), hoyD = +hoyISO().slice(8, 10), quedan = diasMes - hoyD;
   const escala = Math.max(ob.ambicioso * 1.08, hecho, 10), pct = v => Math.max(0, Math.min(100, v / escala * 100));
   const falta = Math.max(0, ob.realista - hecho);
   const meses = {};
   (registro.compras || []).filter(vendida).forEach(c => { const k = (c.fecha_venta || '').slice(0, 7); if (k) meses[k] = (meses[k] || 0) + beneficio(c); });
-  (registro.gastos || []).forEach(g => { const k = (g.fecha || '').slice(0, 7); if (k) meses[k] = (meses[k] || 0) - (num(g.importe) || 0); });
+  (registro.gastos || []).filter(g => g.categoria !== 'Klarna').forEach(g => { const k = (g.fecha || '').slice(0, 7); if (k) meses[k] = (meses[k] || 0) - (num(g.importe) || 0); });
+  { const cu = vaCuentas().cu; (registro.va?.ventas || []).filter(x => x.estado === 'vendido').forEach(x => { const k = (x.fecha || '').slice(0, 7); if (k) meses[k] = (meses[k] || 0) + x.unidades * (num(x.precio) - (cu[x.producto] || 7)); }); }
   const mesesL = Object.keys(meses).sort().slice(-6).map(k => ({ l: MESES[+k.slice(5) - 1].slice(0, 3), v: Math.round(meses[k]) }));
   const pctObj = Math.round(hecho / Math.max(ob.realista, 1) * 100);
   $('#caja').innerHTML = `
@@ -1792,7 +1807,7 @@ function renderCaja() {
       <div class="tile azul"><b>${eur(r.total)}</b><span>Dinero total (caja + stock a ~${eur(r.pm)})</span></div>
       <div class="tile"><b>${eur(r.stockVA)}</b><span>Stock VA (${r.va.uds} uds)</span></div>
       <div class="tile ambar"><b>${eur(r.stockMov)}</b><span>Metido en móviles</span></div>
-      ${r.deuda ? `<div class="tile rojo"><b>${eur(r.total - r.deuda)}</b><span>Total después de Klarna (−${eur(r.deuda)})</span></div>` : ''}
+      ${r.deuda ? `<div class="tile ambar"><b>${eur(r.total - r.deuda)}</b><span>Total después de Klarna (−${eur(r.deuda)})</span></div>` : ''}
       <div class="tile ${r.beneficio >= 0 ? 'verde' : 'rojo'}"><b>${signo(r.beneficio)}</b><span>Beneficio neto${r.gastos ? ' (con gastos)' : ''} · empezasteis con ${eur(r.aportado)}</span></div>
     </div>
     <div class="panel objetivo">
@@ -1812,7 +1827,7 @@ function renderCaja() {
     </div>
     <div class="panel">
       <p style="margin-bottom:4px"><b style="color:var(--ink)">Evolución del dinero</b></p>
-      <div class="leyenda"><span><i style="background:#1BA673"></i>Dinero total</span><span><i style="background:#3987E5"></i>Caja disponible</span><span><i class="dash"></i>Aportado</span></div>
+      <div class="leyenda"><span><i style="background:#A6FF3C"></i>Dinero total</span><span><i style="background:#3987E5"></i>Caja disponible</span><span><i class="dash"></i>Aportado</span></div>
       <div class="chart" id="g-dinero"></div>
     </div>
     ${mesesL.length ? `<div class="panel"><p style="margin-bottom:4px"><b style="color:var(--ink)">Beneficio por mes</b></p><div class="chart" id="g-meses"></div></div>` : ''}
@@ -1828,8 +1843,8 @@ function renderCaja() {
       <div class="actions" style="margin-top:10px"><button type="button" class="btn verde" id="btn-mov">＋ Meter o sacar dinero</button></div>
     </div>`;
   const pts = serieDinero();
-  graficoLineas($('#g-dinero'), pts, [{ k: 'total', n: 'Dinero total', c: '#1BA673' }, { k: 'caja', n: 'Caja disponible', c: '#3987E5' }, { k: 'ap', n: 'Aportado', c: '#92A0B0', dash: true }]);
-  if (mesesL.length) graficoBarras($('#g-meses'), mesesL, '#1BA673');
+  graficoLineas($('#g-dinero'), pts, [{ k: 'total', n: 'Dinero total', c: '#A6FF3C' }, { k: 'caja', n: 'Caja disponible', c: '#3987E5' }, { k: 'ap', n: 'Aportado', c: '#92A0B0', dash: true }]);
+  if (mesesL.length) graficoBarras($('#g-meses'), mesesL, '#A6FF3C');
   $('#btn-mov').onclick = () => abrirMov();
   $('#pres-ok').onclick = async () => { const v = num($('#pres-mes').value); await guardarReg(j => { j.meses = j.meses || {}; j.meses[mes] = { ...(j.meses[mes] || {}), presupuesto: v }; }, `Presupuesto de ${MESES[m - 1]}`, 'Presupuesto guardado'); };
   $('#extra-ok').onclick = async () => { const v = num($('#extra').value) || 0; await guardarReg(j => { j.ajustes = { ...(j.ajustes || {}), extra: v }; }, 'Extra para chollos', 'Guardado: el radar lo tendrá en cuenta en la próxima pasada'); };
@@ -2091,7 +2106,7 @@ function renderVA() {
     <div class="tile ambar"><b>${eur(c.reservado)}</b><span>Reservado sin cobrar</span></div>
     <div class="tile"><b>${fin ? eur(fin.caja) : '—'}</b><span>Caja común (móviles + VA)</span></div>`;
   const ps = Object.values(c.por);
-  $('#va-prods').innerHTML = ps.length ? ps.map(o => `<div class="va-prod">
+  $('#va-prods').innerHTML = ps.length ? ps.map(o => `<div class="va-prod" data-agot="${o.libre <= 0 && !(o.p.llega && o.p.llega > hoyISO()) ? 1 : ''}">
       <div class="va-foto">${o.p.foto ? `<img src="${esc(vaFoto(o.p.foto))}" alt="${esc(o.p.nombre)}" loading="lazy">` : '🥤'}</div>
       <div class="in"><b class="n">${esc(o.p.nombre)}</b>${o.p.llega && o.p.llega > hoyISO() ? `<span class="va-pill res">⏳ Llega ${esc(fecha(o.p.llega))} · solo reserva</span>` : ''}
         <div><span class="stock ${o.libre <= 0 ? 'cero' : o.libre < 5 ? 'poco' : ''}">${o.libre}</span> libres${o.res ? ` · <span class="va-pill res">${o.res} reserv.</span>` : ''}</div>
@@ -2130,6 +2145,7 @@ function renderVA() {
       ? `<div class="venta-row" data-va-venta="${esc(m.x.id)}" style="cursor:pointer"><div><b>${m.x.unidades} × ${esc(nom(m.x.producto))}</b> <span class="va-pill ven">vendido</span>${m.x.cobro ? ` <span class="va-pill">${m.x.cobro === 'bizum' ? '📱 Bizum' : '💵 Efectivo'}</span>` : ''}<div class="d">🕒 ${vaCuando(m.x)}${m.x.cliente ? ' · ' + esc(m.x.cliente) : ''}${m.x.quien ? ' · ' + esc(m.x.quien) : ''} · ${eur2(num(m.x.precio))}/ud</div></div><div class="p" style="color:var(--bueno)">+${eur2(m.x.unidades * num(m.x.precio))}</div></div>`
       : `<div class="venta-row" data-va-borrar-caja="${esc(m.x.id)}" style="cursor:pointer"><div><b>📦 ${m.x.cajas} caja${m.x.cajas > 1 ? 's' : ''} de ${esc(nom(m.x.producto))}</b><div class="d">${esc(fecha(m.x.fecha))} · ${m.x.cajas * m.x.unidades} uds. · ${eur2(num(m.x.precio))}/caja${m.x.quien ? ' · ' + esc(m.x.quien) : ''}</div></div><div class="p" style="color:var(--ofrece)">−${eur2(num(m.x.total))}</div></div>`).join('')
     : '<div class="empty">Aún no hay ventas ni compras.</div>';
+  { const ag = $$('#va-prods [data-agot="1"]'); $('#va-agot-g').replaceChildren(...ag); $('#va-agot-n').textContent = ag.length; $('#va-agot').hidden = !ag.length; }
   $$('[data-va-vender]').forEach(b => b.onclick = () => vaAbrirVenta(null, b.dataset.vaVender));
   $$('[data-va-caja]').forEach(b => b.onclick = () => vaAbrirCaja(b.dataset.vaCaja));
   $$('[data-va-edit]').forEach(b => b.onclick = () => vaAbrirProd((V.productos || []).find(p => p.id === b.dataset.vaEdit)));
@@ -2246,7 +2262,7 @@ function renderEstVA() {
   vend.forEach(x => { dia[x.fecha] = (dia[x.fecha] || 0) + x.unidades; ben[x.fecha] = (ben[x.fecha] || 0) + x.unidades * (num(x.precio) - (c.cu[x.producto] || 7)); });
   const ult = n => { let s = 0; for (let i = 0; i < n; i++) s += dia[isoDe(t0 - i * D)] || 0; return s; };
   const r7 = ult(7) / 7, r14 = ult(14) / 14, prev7 = (ult(14) - ult(7)) / 7;
-  const metas = Object.assign({ semana: 35, mes: 480 }, V.metas || {});
+  const metas = Object.assign({ semana: 28, mes: 380 }, V.metas || {});
   // semana (lunes a domingo) y mes en curso
   const lun = new Date(t0); lun.setDate(lun.getDate() - ((lun.getDay() + 6) % 7)); const lunI = isoDe(lun), mesI = hoy.slice(0, 7);
   const udsSem = vend.filter(x => x.fecha >= lunI).reduce((s, x) => s + x.unidades, 0);
@@ -2265,17 +2281,20 @@ function renderEstVA() {
     const av = v.map((_, i) => { const a = v.slice(Math.max(0, i - 6), i + 1); return a.reduce((x, y) => x + y, 0) / a.length; });
     const eu = ds.map(d => vend.filter(x => x.fecha === d).reduce((a, x) => a + x.unidades * num(x.precio), 0)), be = ds.map(d => ben[d] || 0);
     const Y = u => H - pb - (H - pt - pb) * u / mx, grid = [0, Math.round(mx / 2), mx];
-    s.innerHTML = grid.map(g => `<line x1="${pl}" x2="${W - pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/><text x="${pl - 5}" y="${Y(g) + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${g}</text>`).join('')
-      + v.map((u, i) => `<rect x="${pl + i * bw + 1}" y="${Y(u)}" width="${Math.max(1, bw - 2)}" height="${H - pb - Y(u)}" rx="2" fill="var(--normal)" opacity="${ds[i] === hoy ? 1 : .8}"/>` + (u && bw >= 9 ? `<text x="${pl + i * bw + bw / 2}" y="${Y(u) - 3}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">${u}</text>` : '')).join('')
-      + `<polyline fill="none" stroke="var(--chollazo)" stroke-width="2.5" stroke-linejoin="round" points="${av.map((a, i) => `${pl + i * bw + bw / 2},${Y(a)}`).join(' ')}"/>`
-      + `<text x="${W - pr}" y="${Y(av[29]) - 6}" text-anchor="end" font-size="11" font-weight="800" fill="var(--chollazo)">media ${av[29].toFixed(1).replace('.', ',')}/día</text>`
+    const curva = pts => pts.map((q, i) => i ? `C${(pts[i - 1][0] + q[0]) / 2},${pts[i - 1][1]} ${(pts[i - 1][0] + q[0]) / 2},${q[1]} ${q[0]},${q[1]}` : `M${q[0]},${q[1]}`).join(' ');
+    const pm = av.map((a, i) => [pl + i * bw + bw / 2, Y(a)]);
+    s.innerHTML = `<defs><linearGradient id="gb1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lab)"/><stop offset="1" stop-color="var(--lab2)" stop-opacity=".55"/></linearGradient></defs>`
+      + grid.map(g => `<line x1="${pl}" x2="${W - pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${pl - 6}" y="${Y(g) + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${g}</text>`).join('')
+      + v.map((u, i) => (u ? `<rect x="${pl + i * bw + 1.5}" y="${Y(u)}" width="${Math.max(1, bw - 3)}" height="${H - pb - Y(u)}" rx="${Math.min(4, bw / 3)}" fill="url(#gb1)" opacity="${ds[i] === hoy ? 1 : .85}"/>` : '') + (u && bw >= 9 ? `<text x="${pl + i * bw + bw / 2}" y="${Y(u) - 4}" text-anchor="middle" font-size="10" font-weight="800" fill="var(--ink)">${u}</text>` : '')).join('')
+      + `<path d="${curva(pm)}" fill="none" stroke="#FF5C8A" stroke-width="3" stroke-linecap="round"/>`
+      + `<circle cx="${pm[29][0]}" cy="${pm[29][1]}" r="4.5" fill="#FF5C8A" stroke="var(--bg)" stroke-width="2"/><text x="${W - pr}" y="${pt - 6}" text-anchor="end" font-size="11.5" font-weight="800" fill="#FF5C8A">media 7 días: ${av[29].toFixed(1).replace('.', ',')}/día</text>`
       + [0, 10, 20, 29].map(i => `<text x="${pl + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${new Date(ds[i] + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</text>`).join('')
       + `<line id="ev-c1" y1="${pt}" y2="${H - pb}" stroke="var(--ink)" stroke-dasharray="3 3" opacity="0"/>`;
     const mover = e => { const r = s.getBoundingClientRect(), i = Math.max(0, Math.min(29, Math.floor((e.clientX - r.left - pl) / bw))), x = pl + i * bw + bw / 2, c = $('#ev-c1');
       c.setAttribute('x1', x); c.setAttribute('x2', x); c.setAttribute('opacity', .6);
-      tt.hidden = false; tt.innerHTML = `<b>${new Date(ds[i] + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' })}</b><br>${v[i]} uds · ${eur(eu[i])}<br>Beneficio: ${eur(be[i])}<br><span style="color:var(--chollazo)">Media 7 días: ${av[i].toFixed(1).replace('.', ',')}/día</span>`;
+      tt.hidden = false; tt.innerHTML = `<b>${new Date(ds[i] + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' })}</b><br><span style="color:var(--lab)">${v[i]} uds</span> · ${eur(eu[i])}<br>Beneficio: ${eur(be[i])}<br><span style="color:#FF5C8A">Media 7 días: ${av[i].toFixed(1).replace('.', ',')}/día</span>`;
       tt.style.left = Math.min(W - tt.offsetWidth - 4, Math.max(0, x - tt.offsetWidth / 2)) + 'px'; };
-    s.onpointermove = s.onpointerdown = mover; s.onpointerleave = () => { tt.hidden = true; $('#ev-c1')?.setAttribute('opacity', 0); }; }
+    s.onpointermove = s.onpointerdown = e => { mover(e); }; s.onpointerleave = s.onpointercancel = () => { tt.hidden = true; $('#ev-c1')?.setAttribute('opacity', 0); }; s.oncontextmenu = e => e.preventDefault(); }
   // gráfica 2: beneficio acumulado del mes, meta y previsión
   { const s = $('#ev-g2'), tt = $('#ev-t2'), W = s.clientWidth || 340, H = 240, pl = 38, pr = 56, pt = 16, pb = 24, mx = Math.max(metas.mes, proyMes, benMes) * 1.12, X = d => pl + (W - pl - pr) * (d - 1) / (finM - 1), Y = v => H - pb - (H - pt - pb) * v / mx;
     let a = 0; const pts = [], dd = []; for (let d = 1; d <= dM; d++) { const b = ben[mesI + '-' + String(d).padStart(2, '0')] || 0; a += b; pts.push([d, a]); dd.push(b); }
@@ -2283,18 +2302,19 @@ function renderEstVA() {
     s.innerHTML = grid.map(g => `<line x1="${pl}" x2="${W - pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/><text x="${pl - 5}" y="${Y(g) + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${g} €</text>`).join('')
       + `<line x1="${X(1)}" y1="${Y(0)}" x2="${X(finM)}" y2="${Y(metas.mes)}" stroke="var(--muted)" stroke-dasharray="5 5"/><text x="${X(finM) + 5}" y="${Y(metas.mes) + 4}" font-size="11" fill="var(--muted)">Meta ${eur(metas.mes)}</text>`
       + `<line x1="${X(dM)}" y1="${Y(benMes)}" x2="${X(finM)}" y2="${Y(proyMes)}" stroke="var(--ofrece)" stroke-width="2.5" stroke-dasharray="4 4"/><circle cx="${X(finM)}" cy="${Y(proyMes)}" r="4" fill="var(--ofrece)"/><text x="${X(finM) + 5}" y="${Y(proyMes) + (Math.abs(Y(proyMes) - Y(metas.mes)) < 14 ? 16 : 4)}" font-size="11" font-weight="800" fill="var(--ofrece)">≈${eur(proyMes)}</text>`
-      + `<polygon fill="var(--bueno)" opacity=".15" points="${X(1)},${Y(0)} ${pts.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')} ${X(dM)},${Y(0)}"/><polyline fill="none" stroke="var(--bueno)" stroke-width="3" points="${pts.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}"/>`
-      + `<circle cx="${X(dM)}" cy="${Y(benMes)}" r="5" fill="var(--bueno)"/><text x="${X(dM) - 6}" y="${Y(benMes) - 9}" text-anchor="end" font-size="12" font-weight="800" fill="var(--bueno)">Hoy ${eur(benMes)}</text>`
+      + `<defs><linearGradient id="gb2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lab)" stop-opacity=".45"/><stop offset="1" stop-color="var(--lab)" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#gb2)" points="${X(1)},${Y(0)} ${pts.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')} ${X(dM)},${Y(0)}"/><polyline fill="none" stroke="var(--lab)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}"/>`
+      + `<circle cx="${X(dM)}" cy="${Y(benMes)}" r="6" fill="var(--lab)" stroke="var(--bg)" stroke-width="2"/><text x="${X(dM) - 8}" y="${Y(benMes) - 10}" text-anchor="end" font-size="12.5" font-weight="800" fill="var(--lab)">Hoy ${eur(benMes)}</text>`
       + `<text x="${X(1)}" y="${H - 6}" font-size="10.5" fill="var(--muted)">día 1</text><text x="${X(dM)}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="var(--muted)">hoy</text><text x="${X(finM)}" y="${H - 6}" text-anchor="end" font-size="10.5" fill="var(--muted)">día ${finM}</text>`
       + `<line id="ev-c2" y1="${pt}" y2="${H - pb}" stroke="var(--ink)" stroke-dasharray="3 3" opacity="0"/>`;
+    s.oncontextmenu = e => e.preventDefault();
     s.onpointermove = s.onpointerdown = e => { const r = s.getBoundingClientRect(), d = Math.max(1, Math.min(finM, Math.round(1 + (e.clientX - r.left - pl) / (W - pl - pr) * (finM - 1)))), x = X(d), c = $('#ev-c2');
       c.setAttribute('x1', x); c.setAttribute('x2', x); c.setAttribute('opacity', .6); tt.hidden = false;
       const meta = metas.mes * (d - 1) / (finM - 1);
-      tt.innerHTML = d <= dM ? `<b>Día ${d}</b><br>Ese día: ${eur(dd[d - 1])}<br>Acumulado: <b style="color:var(--bueno)">${eur(pts[d - 1][1])}</b><br>Meta a esa fecha: ${eur(meta)}`
+      tt.innerHTML = d <= dM ? `<b>Día ${d}</b><br>Ese día: ${eur(dd[d - 1])}<br>Acumulado: <b style="color:var(--lab)">${eur(pts[d - 1][1])}</b><br>Meta a esa fecha: ${eur(meta)}`
         : `<b>Día ${d} (previsión)</b><br>Acumulado: <b style="color:var(--ofrece)">≈${eur(benMes + benDia14 * (d - dM))}</b><br>Meta a esa fecha: ${eur(meta)}`;
       tt.style.left = Math.min(W - tt.offsetWidth - 4, Math.max(0, x - tt.offsetWidth / 2)) + 'px'; };
-    s.onpointerleave = () => { tt.hidden = true; $('#ev-c2')?.setAttribute('opacity', 0); };
-    $('#ev-g2t').innerHTML = `<span class="sw" style="background:var(--bueno)"></span>Beneficio real acumulado · <span class="sw" style="background:var(--ofrece)"></span>Previsión al ritmo de 14 días · <span class="sw" style="background:var(--muted)"></span>Camino a la meta. Si la línea verde va por encima de la gris, vais bien. Toca la gráfica para ver cada día.`; }
+    s.onpointerleave = s.onpointercancel = () => { tt.hidden = true; $('#ev-c2')?.setAttribute('opacity', 0); };
+    $('#ev-g2t').innerHTML = `<span class="sw" style="background:var(--lab)"></span>Beneficio real acumulado · <span class="sw" style="background:var(--ofrece)"></span>Previsión al ritmo de 14 días · <span class="sw" style="background:var(--muted)"></span>Camino a la meta. Si la línea verde va por encima de la gris, vais bien. Toca la gráfica para ver cada día.`; }
   // stock: cuánto tarda de verdad cada sabor en venderse (desde que llegó la caja hasta la última venta)
   { const D0 = f => new Date(f + 'T12:00'), primCaja = {}, ultV = {}, pmP = {};
     (V.cajas || []).forEach(k => { if (!primCaja[k.producto] || k.fecha < primCaja[k.producto]) primCaja[k.producto] = k.fecha; });
@@ -2317,7 +2337,7 @@ function renderEstVA() {
       f.est = f.llega ? ['📦 Llegando (os lo piden)', 0] : f.o.libre <= 0 ? (r <= 1 ? ['🔴 Agotado · reponer', 1] : r <= 1.3 ? ['🟠 Agotado · reponer poco', 2] : ['⚫ Agotado · no repetir', 6])
         : f.vel === 0 ? ['⚪ Parado', 5.5] : r <= 1 ? (f.o.libre / f.vel < 10 ? ['🟠 Pedir ya', 1.5] : ['🟢 Se vende bien', 3]) : r <= 1.4 ? ['🟡 Normal', 4] : ['⚪ Lento', 5]; });
     fil.sort((a, b) => a.est[1] - b.est[1] || a.porCaja - b.porCaja);
-    $('#ev-stock').innerHTML = '<tr><th>Sabor</th><th>Libres</th><th>Uds/sem</th><th>Días por caja</th><th>Estado</th></tr>' + fil.map(f => `<tr><td>${esc(f.o.p.nombre.replace(/^Vaper /, ''))}${f.barato ? ' <span class="tag" style="color:var(--ofrece)">rebajado</span>' : ''}</td><td>${f.llega ? '—' : f.o.libre}</td><td>${f.llega ? '—' : (f.vel * 7).toFixed(1).replace('.', ',')}</td><td>${f.llega || f.porCaja === Infinity ? '—' : Math.round(f.porCaja)}</td><td>${f.est[0]}</td></tr>`).join(''); }
+    $('#ev-stock').innerHTML = '<tr><th>Sabor</th><th>Libres</th><th>Uds/sem</th><th>Días por caja</th><th>Estado</th></tr>' + fil.map(f => `<tr><td>${esc(f.o.p.nombre.replace(/^Vaper /, ''))}${f.barato ? ' <span class="tag" style="color:var(--ofrece)">tuvo rebajas</span>' : ''}</td><td>${f.llega ? '—' : f.o.libre}</td><td>${f.llega ? '—' : (f.vel * 7).toFixed(1).replace('.', ',')}</td><td>${f.llega || f.porCaja === Infinity ? '—' : Math.round(f.porCaja)}</td><td>${f.est[0]}</td></tr>`).join(''); }
   // clientes
   { const cl = Object.entries(vaClientes()), ok = V.clientes || {}, tot = cl.length, rep = cl.filter(([, o]) => o.compras > 1).length;
     const sinNombre = vend.filter(x => !vaNorm(x.cliente)).reduce((s, x) => s + x.unidades, 0), dsd = f => Math.round((t0 - new Date(f + 'T12:00')) / D);
@@ -2337,7 +2357,7 @@ function renderEstVA() {
   { const cm = { efectivo: 0, bizum: 0, '': 0 }; vend.filter(x => x.fecha.startsWith(mesI)).forEach(x => cm[x.cobro || ''] += x.unidades * num(x.precio));
     $('#ev-cobros').innerHTML = `<div class="tiles t2"><div class="tile verde"><b>${eur(cm.efectivo)}</b><span>💵 Efectivo</span></div><div class="tile azul"><b>${eur(cm.bizum)}</b><span>📱 Bizum</span></div></div>${cm[''] ? `<p class="sub" style="font-size:12px">${eur(cm[''])} de ventas sin indicar cómo se cobraron.</p>` : ''}`; }
 }
-$('#f-metas').addEventListener('submit', async e => { e.preventDefault(); const f = e.target, m = { semana: +f.semana.value || 35, mes: +f.mes.value || 480 };
+$('#f-metas').addEventListener('submit', async e => { e.preventDefault(); const f = e.target, m = { semana: +f.semana.value || 28, mes: +f.mes.value || 380 };
   await guardarReg(j => { vaVa(j).metas = m; }, 'VA: metas', '🎯 Metas guardadas'); });
 new ResizeObserver(() => { if (S.tab === 'estva') try { renderEstVA(); } catch (e) {} }).observe($('#ev-g1'));
 

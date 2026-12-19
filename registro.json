@@ -2106,8 +2106,8 @@
     "producto": "pmxkgivkgwkp",
     "unidades": 1,
     "precio": 10,
-    "estado": "reservado",
-    "fecha": "2026-12-18",
+    "estado": "vendido",
+    "fecha": "2026-12-19",
     "quien": "Striker",
     "cliente": "Alba"
    },

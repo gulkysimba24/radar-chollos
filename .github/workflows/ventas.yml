@@ -1,0 +1,39 @@
+name: Ventas VA a Discord
+
+# Cada vez que se apunta una venta de VA en la web, la manda a Discord con la foto del vaper.
+on:
+  push:
+    branches: [main]
+    paths:
+      - registro.json
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ventas-discord
+  cancel-in-progress: false
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Avisar de las ventas nuevas
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: python3 ventas_discord.py
+      - name: Guardar qué ventas se han avisado
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add ventas_avisadas.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Ventas avisadas en Discord"
+          for i in 1 2 3 4; do
+            git pull -q --rebase -X theirs && git push -q && exit 0
+            git rebase --abort 2>/dev/null; sleep 5
+          done
+          exit 1

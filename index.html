@@ -374,6 +374,7 @@ dialog .df .btn { flex: 1; }
   .nums b { font-size: 19px; }
   .foto { width: 56px; height: 56px; }
 }
+.plan-b{position:relative;height:14px;border-radius:7px;background:var(--line);margin:26px 0 28px}.plan-b>i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}.plan-b .marca{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);opacity:.7}.plan-b .marca span{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}.plan-b .arr{top:-18px}.plan-b .ab{bottom:-18px}
 </style>
 </head>
 <body>
@@ -542,7 +543,9 @@ dialog .df .btn { flex: 1; }
     <h2>📊 Estudio VA</h2>
     <p class="sub" id="ev-resumen"></p>
     <div class="tiles t2" id="ev-kpis"></div>
-    <h3>Metas</h3>
+    <h3>🎯 Meta a 30 de abril</h3>
+    <div id="ev-plan"></div>
+    <h3>Metas de esta semana y este mes</h3>
     <div id="ev-metas"></div>
     <details style="margin:4px 0 6px"><summary style="cursor:pointer;color:var(--muted);font-size:13px">Cambiar metas</summary>
       <form id="f-metas" class="dos" style="margin-top:8px"><label>Unidades por semana<input type="number" name="semana" min="1" step="1" inputmode="numeric"></label><label>Beneficio al mes (€)<input type="number" name="mes" min="1" step="1" inputmode="numeric"></label><button class="btn verde" type="submit" style="grid-column:1/-1">Guardar metas</button></form></details>
@@ -2274,6 +2277,24 @@ function renderEstVA() {
   const barra = (t, v, m, f) => `<div class="ev-meta"><b>${t}</b> · ${f(v)} de ${f(m)} <span style="float:right;color:var(--muted)">${Math.round(v / m * 100)} %</span><div class="b"><i style="width:${Math.min(100, v / m * 100)}%;${v >= m ? '' : 'background:var(--ofrece)'}"></i></div></div>`;
   $('#ev-metas').innerHTML = barra('Esta semana', udsSem, metas.semana, x => x + ' uds') + barra('Este mes', Math.round(benMes), metas.mes, eur) + `<p class="sub" style="font-size:12px">Meta semanal: <b>${metas.semana} uds = ${(metas.semana / 7).toFixed(1).replace('.', ',')} al día</b> (unos ${Math.ceil(metas.semana / 7 / 1.6)} clientes al día, que de media se llevan 1,6). Esta semana os faltan <b>${Math.max(0, metas.semana - udsSem)} uds</b> en ${7 - ((t0.getDay() + 6) % 7)} días. Para el mes os faltan ${eur(Math.max(0, metas.mes - benMes))}: unas ${Math.max(0, Math.ceil((metas.mes - benMes) / 3.2 / Math.max(1, finM - dM + 1)))} uds/día.</p>`;
   const fm = $('#f-metas'); if (document.activeElement?.form !== fm) { fm.semana.value = metas.semana; fm.mes.value = metas.mes; }
+  // plan a largo plazo: dinero para el negocio nuevo el 30 de abril
+  { const P = Object.assign({ fin: '2027-04-30', minimo: 2300, realista: 2700, ambicioso: 3100, inicio: '2026-12-19', base: 1131 }, V.plan || {});
+    const fr = finResumen() || {}, ahora = (fr.total || 0) - (fr.deuda || 0), dIni = new Date(P.inicio + 'T12:00'), dFin = new Date(P.fin + 'T12:00');
+    const frac = Math.max(0, Math.min(1, (t0 - dIni) / (dFin - dIni))), esperado = P.base + (P.realista - P.base) * frac, dif = ahora - esperado;
+    const quedanD = Math.max(1, Math.round((dFin - t0) / D)), falta = Math.max(0, P.realista - ahora), udsDia = falta / 3.2 / quedanD;
+    const pct = v => Math.max(0, Math.min(100, (v - P.base) / (P.ambicioso * 1.05 - P.base) * 100));
+    const meses = []; for (let d = new Date(dIni.getFullYear(), dIni.getMonth(), 1); d <= dFin; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) meses.push(isoDe(d).slice(0, 7));
+    const benM = {}; Object.keys(ben).forEach(k => benM[k.slice(0, 7)] = (benM[k.slice(0, 7)] || 0) + ben[k]);
+    const nM = (dFin - dIni) / D / 30.4, porMes = (l, m) => m === P.inicio.slice(0, 7) ? Math.round(metas.mes * { minimo: .7, realista: 1, ambicioso: 1.3 }[l] / 5) * 5 : Math.round((P[l] - P.base) / nM / 5) * 5;
+    $('#ev-plan').innerHTML = `<div class="ev-meta"><b>Dinero para el negocio nuevo</b> · hoy <b style="color:var(--lab)">${eur(ahora)}</b> · meta <b>${eur(P.realista)}</b>
+      <div class="plan-b"><i style="width:${pct(ahora)}%;background:var(--lab)"></i>
+        ${['minimo', 'realista', 'ambicioso'].map(l => `<span class="marca" style="left:${pct(P[l])}%"><span class="arr">${{ minimo: 'Mínimo', realista: 'Realista', ambicioso: 'Ambicioso' }[l]}</span><span class="ab">${eur(P[l])}</span></span>`).join('')}</div>
+      <p style="margin:0">${dif >= -5 ? `✅ Vais <b style="color:var(--bueno)">${eur(dif)} por delante</b> de lo previsto para hoy (${eur(esperado)}).` : `⚠️ Vais <b style="color:var(--ofrece)">${eur(-dif)} por detrás</b> de lo previsto para hoy (${eur(esperado)}).`}
+      Faltan ${quedanD} días: hacen falta <b>${udsDia.toFixed(1).replace('.', ',')} uds/día</b> (~${Math.round(udsDia * 7)} a la semana).</p></div>
+      <div class="scroll"><table><tr><th>Mes</th><th>Mínimo</th><th>Realista</th><th>Ambicioso</th><th>Hecho</th></tr>${meses.map(m => { const h = benM[m]; const r = porMes('realista', m);
+        return `<tr><td>${MESES[+m.slice(5) - 1]}</td><td>${eur(porMes('minimo', m))}</td><td><b>${eur(r)}</b></td><td>${eur(porMes('ambicioso', m))}</td><td>${h == null || m > mesI ? '—' : `<b style="color:${h >= r ? 'var(--bueno)' : 'var(--ofrece)'}">${eur(h)}</b>${m === mesI ? ' (en curso)' : ''}`}</td></tr>`; }).join('')}</table></div>
+      <details class="como"><summary>¿De dónde sale esta meta?</summary><p>Empezáis el ${fecha(P.inicio)} con ${eur(P.base)} (caja + stock a precio de venta, con Klarna ya descontado). Ganáis ~3,20 € por unidad. Al ritmo de las últimas semanas (~4 uds/día) se llega a unos ${eur(P.realista)} el 30 de abril; a 3/día, ${eur(P.minimo)}; a 5/día, ${eur(P.ambicioso)}. «Hecho» es el beneficio de las ventas, igual que en Registro; los gastos pequeños ya se restan en la barra de dinero de arriba.</p>
+      <p><b>Para tenerlo todo en dinero el 30 de abril</b>: el último pedido de cajas debería ser a principios de abril (~${Math.round(4 * 25)} uds) y no comprar más a partir de ahí, para que el stock se acabe a final de mes.</p></details>`; }
   // gráfica 1: 30 días, con números y detalle al tocar
   { const s = $('#ev-g1'), tt = $('#ev-t1'), W = s.clientWidth || 340, H = 240, pl = 26, pr = 8, pt = 22, pb = 24, ds = Array.from({ length: 30 }, (_, i) => isoDe(t0 - (29 - i) * D)), v = ds.map(d => dia[d] || 0), mx = Math.ceil(Math.max(4, ...v) * 1.15), bw = (W - pl - pr) / 30;
     const av = v.map((_, i) => { const a = v.slice(Math.max(0, i - 6), i + 1); return a.reduce((x, y) => x + y, 0) / a.length; });

@@ -2180,6 +2180,10 @@
    "lucia": {
     "mayor": true,
     "fecha": "2026-12-19"
+   },
+   "adam": {
+    "mayor": true,
+    "fecha": "2026-12-19"
    }
   },
   "metas": {

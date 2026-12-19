@@ -744,6 +744,7 @@ dialog .df .btn { flex: 1; }
       </div>
       <div class="dos">
         <label>Estado<select name="estado" style="width:100%;min-height:42px;background:var(--bg)"><option value="vendido">✅ Vendido (cobrado)</option><option value="reservado">⏳ Reservado (sin cobrar)</option></select></label>
+        <label>Cobro<select name="cobro" style="width:100%;min-height:42px;background:var(--bg)"><option value="efectivo">💵 Efectivo</option><option value="bizum">📱 Bizum</option></select></label>
         <label>Fecha<input type="date" name="fecha" required></label>
       </div>
       <div class="dos">
@@ -2007,6 +2008,8 @@ $('#dpl-borrar').onclick = async () => {
 //                 ventas: [{id, producto, unidades, precio, estado: 'vendido'|'reservado', fecha, quien, cliente}] }
 // momento en que se apuntó: el guardado, o el que va dentro del id (p + Date.now() en base 36 + 3 letras)
 const vaHora = x => x?.ms || parseInt(String(x?.id || '').slice(1, -3), 36) || 0;
+const vaCuando = x => { const ms = vaHora(x), h = ms ? new Date(ms).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
+  return esc(fecha(x.fecha)) + (h ? ` · <span style="opacity:.8">${h}</span>` : ''); };
 const vaId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 const vaFoto = f => !f ? '' : /^(https?:|data:)/.test(f) ? f : `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/main/${f}`;
 function vaCuentas() {
@@ -2073,7 +2076,7 @@ function renderVA() {
   const movs = [...(V.ventas || []).filter(x => x.estado === 'vendido').map(x => ({ t: 'v', x, f: x.fecha })), ...(V.cajas || []).map(k => ({ t: 'c', x: k, f: k.fecha }))]
     .sort((a, b) => (b.f || '').localeCompare(a.f || '') || vaHora(b.x) - vaHora(a.x)).slice(0, 60);
   $('#va-movs').innerHTML = movs.length ? movs.map(m => m.t === 'v'
-      ? `<div class="venta-row" data-va-venta="${esc(m.x.id)}" style="cursor:pointer"><div><b>${m.x.unidades} × ${esc(nom(m.x.producto))}</b> <span class="va-pill ven">vendido</span><div class="d">${esc(fecha(m.x.fecha))}${m.x.cliente ? ' · ' + esc(m.x.cliente) : ''}${m.x.quien ? ' · ' + esc(m.x.quien) : ''} · ${eur2(num(m.x.precio))}/ud</div></div><div class="p" style="color:var(--bueno)">+${eur2(m.x.unidades * num(m.x.precio))}</div></div>`
+      ? `<div class="venta-row" data-va-venta="${esc(m.x.id)}" style="cursor:pointer"><div><b>${m.x.unidades} × ${esc(nom(m.x.producto))}</b> <span class="va-pill ven">vendido</span>${m.x.cobro ? ` <span class="va-pill">${m.x.cobro === 'bizum' ? '📱 Bizum' : '💵 Efectivo'}</span>` : ''}<div class="d">🕒 ${vaCuando(m.x)}${m.x.cliente ? ' · ' + esc(m.x.cliente) : ''}${m.x.quien ? ' · ' + esc(m.x.quien) : ''} · ${eur2(num(m.x.precio))}/ud</div></div><div class="p" style="color:var(--bueno)">+${eur2(m.x.unidades * num(m.x.precio))}</div></div>`
       : `<div class="venta-row" data-va-borrar-caja="${esc(m.x.id)}" style="cursor:pointer"><div><b>📦 ${m.x.cajas} caja${m.x.cajas > 1 ? 's' : ''} de ${esc(nom(m.x.producto))}</b><div class="d">${esc(fecha(m.x.fecha))} · ${m.x.cajas * m.x.unidades} uds. · ${eur2(num(m.x.precio))}/caja${m.x.quien ? ' · ' + esc(m.x.quien) : ''}</div></div><div class="p" style="color:var(--ofrece)">−${eur2(num(m.x.total))}</div></div>`).join('')
     : '<div class="empty">Aún no hay ventas ni compras.</div>';
   $$('[data-va-vender]').forEach(b => b.onclick = () => vaAbrirVenta(null, b.dataset.vaVender));
@@ -2145,7 +2148,7 @@ function vaAbrirVenta(x, pid) {
   f.quien.innerHTML = socios().map(q => `<option>${esc(q)}</option>`).join('');
   f.producto.value = x?.producto || pid || f.producto.value; f.unidades.value = x?.unidades || 1;
   const p = (registro.va?.productos || []).find(y => y.id === f.producto.value);
-  f.precio.value = x?.precio ?? (p?.pvp || ''); f.estado.value = x?.estado || 'vendido'; f.fecha.value = x?.fecha || hoyISO();
+  f.precio.value = x?.precio ?? (p?.pvp || ''); f.estado.value = x?.estado || 'vendido'; f.cobro.value = x?.cobro || 'efectivo'; f.fecha.value = x?.fecha || hoyISO();
   f.quien.value = x?.quien || yoSocio() || socios()[0]; f.cliente.value = x?.cliente || '';
   $('#dvv-t').textContent = x ? 'Editar venta' : 'Apuntar venta'; $('#dvv-borrar').hidden = !x; vaResVenta(); $('#d-va-venta').showModal();
 }
@@ -2158,7 +2161,7 @@ function vaResVenta() {
 $('#f-va-venta').producto.onchange = () => { const p = (registro.va?.productos || []).find(y => y.id === $('#f-va-venta').producto.value); if (p?.pvp && !$('#f-va-venta').precio.value) $('#f-va-venta').precio.value = p.pvp; vaResVenta(); };
 $('#f-va-venta').addEventListener('submit', async e => {
   if (e.submitter?.value !== 'ok') return; e.preventDefault();
-  const f = e.target, x = { id: vaVentaEdit?.id || vaId('v'), ms: vaVentaEdit?.ms || vaHora(vaVentaEdit) || Date.now(), producto: f.producto.value, unidades: +f.unidades.value || 1, precio: num(f.precio.value), estado: f.estado.value, fecha: f.fecha.value, quien: f.quien.value, cliente: f.cliente.value.trim() };
+  const f = e.target, x = { id: vaVentaEdit?.id || vaId('v'), ms: vaVentaEdit?.ms || vaHora(vaVentaEdit) || Date.now(), producto: f.producto.value, unidades: +f.unidades.value || 1, precio: num(f.precio.value), estado: f.estado.value, cobro: f.cobro.value, fecha: f.fecha.value, quien: f.quien.value, cliente: f.cliente.value.trim() };
   if (x.precio == null || isNaN(x.precio)) { toast('Pon el precio por unidad', true); return; }
   const o = vaCuentas().por[x.producto], libres = o.libre + (vaVentaEdit?.producto === x.producto ? vaVentaEdit.unidades : 0);
   if (x.unidades > libres && !confirm(`Solo quedan ${libres} libres. ¿Apuntarlo igualmente?`)) return;

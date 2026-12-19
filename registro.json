@@ -351,7 +351,7 @@
   {
    "id": "g1797322046027",
    "quien": "Conjunta",
-   "importe": 80.0,
+   "importe": 80,
    "concepto": "Intereses del préstamo",
    "categoria": "Comisiones",
    "fecha": "2026-12-15",
@@ -2167,7 +2167,7 @@
    }
   },
   "metas": {
-   "semana": 35,
+   "semana": 28,
    "mes": 480
   }
  },

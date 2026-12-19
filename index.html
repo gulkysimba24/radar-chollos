@@ -143,7 +143,9 @@ input[type=checkbox] { accent-color: var(--chollazo); width: 16px; height: 16px;
 .ev-bar .b { height: 12px; background: var(--surface2); border-radius: 6px; overflow: hidden; } .ev-bar .b i { display: block; height: 100%; background: var(--c, var(--bueno)); }
 .ev-meta { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; margin-bottom: 8px; }
 .ev-meta .b { height: 14px; background: var(--surface2); border-radius: 7px; overflow: hidden; margin-top: 6px; } .ev-meta .b i { display: block; height: 100%; background: var(--bueno); }
-.ev svg.g { width: 100%; height: 220px; display: block; }
+.ev svg.g { width: 100%; height: 240px; display: block; touch-action: pan-y; cursor: crosshair; }
+.gw { position: relative; } .tt { position: absolute; top: 4px; pointer-events: none; background: var(--surface); border: 1px solid var(--line2); border-radius: 10px; padding: 6px 9px; font-size: 12.5px; line-height: 1.35; box-shadow: 0 6px 20px rgba(0,0,0,.35); white-space: nowrap; z-index: 2; }
+.sw { display: inline-block; width: 12px; height: 10px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
 .ev table { width: 100%; border-collapse: collapse; font-size: 13px; } .ev th, .ev td { padding: 6px 5px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; } .ev th:first-child, .ev td:first-child { text-align: left; } .ev th { color: var(--muted); font-size: 12px; }
 .tag { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 99px; padding: 1px 7px; margin-left: 4px; border: 1px solid; }
 #candado { display: none; }
@@ -537,13 +539,13 @@ dialog .df .btn { flex: 1; }
     <details style="margin:4px 0 6px"><summary style="cursor:pointer;color:var(--muted);font-size:13px">Cambiar metas</summary>
       <form id="f-metas" class="dos" style="margin-top:8px"><label>Unidades por semana<input type="number" name="semana" min="1" step="1" inputmode="numeric"></label><label>Beneficio al mes (€)<input type="number" name="mes" min="1" step="1" inputmode="numeric"></label><button class="btn verde" type="submit" style="grid-column:1/-1">Guardar metas</button></form></details>
     <h3>Ventas de los últimos 30 días</h3>
-    <svg class="g" id="ev-g1" role="img" aria-label="Unidades vendidas por día y media de 7 días"></svg>
-    <p class="sub" style="font-size:12px">Barras: unidades al día · línea: media de 7 días.</p>
+    <div class="gw"><svg class="g" id="ev-g1" role="img" aria-label="Unidades vendidas por día y media de 7 días"></svg><div class="tt" id="ev-t1" hidden></div></div>
+    <p class="sub" style="font-size:12px"><span class="sw" style="background:var(--normal)"></span>Unidades vendidas ese día · <span class="sw" style="background:var(--chollazo);height:3px"></span>Media de los últimos 7 días (para ver si subís o bajáis). Toca una barra para ver el detalle.</p>
     <h3>Beneficio de este mes</h3>
-    <svg class="g" id="ev-g2" role="img" aria-label="Beneficio acumulado del mes frente a la meta"></svg>
+    <div class="gw"><svg class="g" id="ev-g2" role="img" aria-label="Beneficio acumulado del mes frente a la meta"></svg><div class="tt" id="ev-t2" hidden></div></div>
     <p class="sub" style="font-size:12px" id="ev-g2t"></p>
     <h3>Qué pedir y qué está parado</h3>
-    <p class="sub">Días de stock al ritmo de las últimas 3 semanas.</p>
+    <p class="sub">«Días por caja» = lo que tarda de verdad en venderse una caja de 10, contando solo los días en que había stock. «Rebajado»: parte se liquidó por debajo del precio medio (esas ventas no cuentan para medir). Buen sabor = una caja en 35 días o menos.</p>
     <div class="scroll"><table id="ev-stock"></table></div>
     <h3>Clientes</h3>
     <p class="sub" id="ev-cli-res"></p>
@@ -1669,17 +1671,21 @@ $('#dt-copiar-t').onclick = e => copiar($('#dt-titulo').value, e.target);
 // ------------------------------------------------------------------ caja, gráficos y objetivo
 let SEG = {};
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+// préstamo: entra dinero sin ser aporte vuestro; devolución: sale sin ser gasto (los intereses sí son gasto)
+const mvSig = m => ({ aporte: 1, prestamo: 1, retirada: -1, devolucion: -1 })[m.tipo] ?? -1, mvPropio = m => m.tipo === 'aporte' || m.tipo === 'retirada';
 function finResumen() {
   const movs = registro.movimientos || [];
   if (!movs.length) return null;
   const cs = (registro.compras || []).filter(c => c.modelo), gs = registro.gastos || [];
   const gastosTot = gs.reduce((s, g) => s + (num(g.importe) || 0), 0), klarna = klarnaPagado(), gastosBen = gastosTot - klarna;   // pagar Klarna no es gasto: es pagar stock ya contado
-  const aportado = movs.reduce((s, m) => s + (num(m.importe) || 0) * (m.tipo === 'aporte' ? 1 : -1), 0) + gs.filter(g => g.pagado === 'bolsillo').reduce((s, g) => s + (num(g.importe) || 0), 0);
+  const aportado = movs.filter(mvPropio).reduce((s, m) => s + (num(m.importe) || 0) * mvSig(m), 0) + gs.filter(g => g.pagado === 'bolsillo').reduce((s, g) => s + (num(g.importe) || 0), 0);
+  const prestamos = movs.filter(m => !mvPropio(m)).reduce((s, m) => s + (num(m.importe) || 0) * mvSig(m), 0);
   const gastado = cs.reduce((s, c) => s + coste(c), 0) + gastosTot, ingresado = cs.filter(vendida).reduce((s, c) => s + num(c.precio_venta), 0);
   const v = vaCuentas(), deuda = plazosPendiente();
-  const stock = cs.filter(c => !vendida(c)).reduce((s, c) => s + coste(c), 0) + v.valorStock;
-  const caja = aportado - gastado - v.invertido + ingresado + v.ingresado + deuda, extra = num(registro.ajustes?.extra) || 0;
-  return { caja, aportado, stock, total: caja + stock - Math.max(0, deuda - klarna), deuda: Math.max(0, deuda - klarna), extra, disponible: caja + extra, gastos: gastosBen, va: v,
+  const stockMov = cs.filter(c => !vendida(c)).reduce((s, c) => s + coste(c), 0), stock = stockMov + v.valorStock;
+  const pm = v.vend ? v.ingresado / v.vend : 10, stockVA = v.uds * pm;   // el stock de VA a su precio de venta medio
+  const caja = aportado + prestamos - gastado - v.invertido + ingresado + v.ingresado + deuda, extra = num(registro.ajustes?.extra) || 0;
+  return { caja, aportado, stock, stockMov, stockVA, pm, total: caja + stockVA + stockMov, deuda: Math.max(0, deuda - klarna), extra, disponible: caja + extra, gastos: gastosBen, va: v,
     beneficio: cs.filter(vendida).reduce((s, c) => s + beneficio(c), 0) - gastosBen + v.beneficio };
 }
 function finObjetivo(mes) {
@@ -1697,7 +1703,7 @@ function finObjetivo(mes) {
 }
 function serieDinero() {
   const ev = [];
-  (registro.movimientos || []).forEach(m => ev.push({ f: m.fecha, caja: (num(m.importe) || 0) * (m.tipo === 'aporte' ? 1 : -1), ap: (num(m.importe) || 0) * (m.tipo === 'aporte' ? 1 : -1), st: 0 }));
+  (registro.movimientos || []).forEach(m => ev.push({ f: m.fecha, caja: (num(m.importe) || 0) * mvSig(m), ap: mvPropio(m) ? (num(m.importe) || 0) * mvSig(m) : 0, st: 0 }));
   (registro.gastos || []).forEach(g => { const v = num(g.importe) || 0, bol = g.pagado === 'bolsillo'; if (g.fecha) ev.push({ f: g.fecha, caja: bol ? 0 : -v, ap: bol ? v : 0, st: 0 }); });
   (registro.compras || []).filter(c => c.modelo).forEach(c => {
     if (c.fecha_compra) ev.push({ f: c.fecha_compra, caja: -coste(c), ap: 0, st: coste(c) });
@@ -1766,7 +1772,7 @@ function renderCaja() {
     $('#btn-mov').onclick = () => abrirMov(); return;
   }
   const porSocio = {};
-  (registro.movimientos || []).forEach(m => { porSocio[m.quien] = (porSocio[m.quien] || 0) + (num(m.importe) || 0) * (m.tipo === 'aporte' ? 1 : -1); });
+  (registro.movimientos || []).filter(mvPropio).forEach(m => { porSocio[m.quien] = (porSocio[m.quien] || 0) + (num(m.importe) || 0) * mvSig(m); });
   (registro.gastos || []).filter(g => g.pagado === 'bolsillo').forEach(g => { porSocio[g.quien] = (porSocio[g.quien] || 0) + (num(g.importe) || 0); });
   const totalAp = Object.values(porSocio).reduce((a, b) => a + Math.max(0, b), 0) || 1;
   const ob = finObjetivo(mes);
@@ -1783,8 +1789,10 @@ function renderCaja() {
   $('#caja').innerHTML = `
     <div class="tiles t2">
       <div class="tile verde"><b>${eur(r.caja)}</b><span>Caja disponible</span></div>
-      <div class="tile azul"><b>${eur(r.total)}</b><span>Dinero total (caja + stock)</span></div>
-      <div class="tile ambar"><b>${eur(r.stock)}</b><span>Metido en móviles</span></div>
+      <div class="tile azul"><b>${eur(r.total)}</b><span>Dinero total (caja + stock a ~${eur(r.pm)})</span></div>
+      <div class="tile"><b>${eur(r.stockVA)}</b><span>Stock VA (${r.va.uds} uds)</span></div>
+      <div class="tile ambar"><b>${eur(r.stockMov)}</b><span>Metido en móviles</span></div>
+      ${r.deuda ? `<div class="tile rojo"><b>${eur(r.total - r.deuda)}</b><span>Total después de Klarna (−${eur(r.deuda)})</span></div>` : ''}
       <div class="tile ${r.beneficio >= 0 ? 'verde' : 'rojo'}"><b>${signo(r.beneficio)}</b><span>Beneficio neto${r.gastos ? ' (con gastos)' : ''} · empezasteis con ${eur(r.aportado)}</span></div>
     </div>
     <div class="panel objetivo">
@@ -2238,7 +2246,7 @@ function renderEstVA() {
   vend.forEach(x => { dia[x.fecha] = (dia[x.fecha] || 0) + x.unidades; ben[x.fecha] = (ben[x.fecha] || 0) + x.unidades * (num(x.precio) - (c.cu[x.producto] || 7)); });
   const ult = n => { let s = 0; for (let i = 0; i < n; i++) s += dia[isoDe(t0 - i * D)] || 0; return s; };
   const r7 = ult(7) / 7, r14 = ult(14) / 14, prev7 = (ult(14) - ult(7)) / 7;
-  const metas = Object.assign({ semana: 25, mes: 350 }, V.metas || {});
+  const metas = Object.assign({ semana: 35, mes: 480 }, V.metas || {});
   // semana (lunes a domingo) y mes en curso
   const lun = new Date(t0); lun.setDate(lun.getDate() - ((lun.getDay() + 6) % 7)); const lunI = isoDe(lun), mesI = hoy.slice(0, 7);
   const udsSem = vend.filter(x => x.fecha >= lunI).reduce((s, x) => s + x.unidades, 0);
@@ -2250,29 +2258,66 @@ function renderEstVA() {
   $('#ev-kpis').innerHTML = `<div class="tile verde"><b>${eur(benMes)}</b><span>Beneficio este mes</span></div><div class="tile azul"><b>${r7.toFixed(1).replace('.', ',')}/día</b><span>Ritmo 7 días (14 d: ${r14.toFixed(1).replace('.', ',')})</span></div>
     <div class="tile"><b>${eur(proyMes)}</b><span>Previsión fin de mes</span></div><div class="tile ambar"><b>${c.uds - c.res}</b><span>Uds. libres (${Math.round((c.uds - c.res) / Math.max(r14, 0.1))} días)</span></div>`;
   const barra = (t, v, m, f) => `<div class="ev-meta"><b>${t}</b> · ${f(v)} de ${f(m)} <span style="float:right;color:var(--muted)">${Math.round(v / m * 100)} %</span><div class="b"><i style="width:${Math.min(100, v / m * 100)}%;${v >= m ? '' : 'background:var(--ofrece)'}"></i></div></div>`;
-  $('#ev-metas').innerHTML = barra('Esta semana', udsSem, metas.semana, x => x + ' uds') + barra('Este mes', Math.round(benMes), metas.mes, eur) + `<p class="sub" style="font-size:12px">Para llegar a la meta del mes os faltan ${eur(Math.max(0, metas.mes - benMes))}: unas ${Math.max(0, Math.ceil((metas.mes - benMes) / 3.2 / Math.max(1, finM - dM + 1)))} uds/día hasta fin de mes.</p>`;
+  $('#ev-metas').innerHTML = barra('Esta semana', udsSem, metas.semana, x => x + ' uds') + barra('Este mes', Math.round(benMes), metas.mes, eur) + `<p class="sub" style="font-size:12px">Meta semanal: <b>${metas.semana} uds = ${(metas.semana / 7).toFixed(1).replace('.', ',')} al día</b> (unos ${Math.ceil(metas.semana / 7 / 1.6)} clientes al día, que de media se llevan 1,6). Esta semana os faltan <b>${Math.max(0, metas.semana - udsSem)} uds</b> en ${7 - ((t0.getDay() + 6) % 7)} días. Para el mes os faltan ${eur(Math.max(0, metas.mes - benMes))}: unas ${Math.max(0, Math.ceil((metas.mes - benMes) / 3.2 / Math.max(1, finM - dM + 1)))} uds/día.</p>`;
   const fm = $('#f-metas'); if (document.activeElement?.form !== fm) { fm.semana.value = metas.semana; fm.mes.value = metas.mes; }
-  // gráfica 1: 30 días
-  { const s = $('#ev-g1'), W = s.clientWidth || 340, H = 220, p = 24, ds = Array.from({ length: 30 }, (_, i) => isoDe(t0 - (29 - i) * D)), v = ds.map(d => dia[d] || 0), mx = Math.max(4, ...v), bw = (W - 2 * p) / 30;
+  // gráfica 1: 30 días, con números y detalle al tocar
+  { const s = $('#ev-g1'), tt = $('#ev-t1'), W = s.clientWidth || 340, H = 240, pl = 26, pr = 8, pt = 22, pb = 24, ds = Array.from({ length: 30 }, (_, i) => isoDe(t0 - (29 - i) * D)), v = ds.map(d => dia[d] || 0), mx = Math.ceil(Math.max(4, ...v) * 1.15), bw = (W - pl - pr) / 30;
     const av = v.map((_, i) => { const a = v.slice(Math.max(0, i - 6), i + 1); return a.reduce((x, y) => x + y, 0) / a.length; });
-    s.innerHTML = v.map((u, i) => `<rect x="${p + i * bw + 1}" y="${H - p - (H - 2 * p) * u / mx}" width="${Math.max(1, bw - 2)}" height="${(H - 2 * p) * u / mx}" rx="2" fill="var(--normal)" opacity=".75"><title>${fecha(ds[i])}: ${u} uds</title></rect>`).join('')
-      + `<polyline fill="none" stroke="var(--chollazo)" stroke-width="2.5" points="${av.map((a, i) => `${p + i * bw + bw / 2},${H - p - (H - 2 * p) * a / mx}`).join(' ')}"/>`
-      + [0, 15, 29].map(i => `<text x="${p + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--muted)">${new Date(ds[i] + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</text>`).join('')
-      + `<text x="${p}" y="12" font-size="11" fill="var(--muted)">máx ${mx} uds</text>`; }
-  // gráfica 2: beneficio del mes vs meta y previsión
-  { const s = $('#ev-g2'), W = s.clientWidth || 340, H = 220, p = 26, mx = Math.max(metas.mes, proyMes) * 1.1, X = d => p + (W - 2 * p - 50) * (d - 1) / (finM - 1), Y = v => H - p - (H - 2 * p) * v / mx;
-    let a = 0; const pts = []; for (let d = 1; d <= dM; d++) { a += ben[mesI + '-' + String(d).padStart(2, '0')] || 0; pts.push([d, a]); }
-    s.innerHTML = `<line x1="${X(1)}" y1="${Y(0)}" x2="${X(finM)}" y2="${Y(metas.mes)}" stroke="var(--faint)" stroke-dasharray="5 5"/><text x="${X(finM) + 4}" y="${Y(metas.mes) + 4}" font-size="11" fill="var(--muted)">meta</text>`
-      + `<line x1="${X(dM)}" y1="${Y(benMes)}" x2="${X(finM)}" y2="${Y(proyMes)}" stroke="var(--ofrece)" stroke-width="2" stroke-dasharray="3 4"/><text x="${X(finM) + 4}" y="${Y(proyMes) + 14}" font-size="11" fill="var(--ofrece)" font-weight="700">${eur(proyMes)}</text>`
-      + `<polyline fill="none" stroke="var(--bueno)" stroke-width="3" points="${pts.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}"/>`
-      + `<text x="${X(1)}" y="${H - 6}" font-size="11" fill="var(--muted)">día 1</text><text x="${X(finM)}" y="${H - 6}" text-anchor="end" font-size="11" fill="var(--muted)">día ${finM}</text>`;
-    $('#ev-g2t').textContent = `Verde: beneficio real · naranja: previsión al ritmo de 14 días · gris: camino a la meta (${eur(metas.mes)}).`; }
-  // stock: días que quedan y qué pedir
-  { const d21 = isoDe(t0 - 20 * D), v21 = {}; vend.filter(x => x.fecha >= d21).forEach(x => v21[x.producto] = (v21[x.producto] || 0) + x.unidades);
-    const fil = Object.values(c.por).map(o => { const vel = (v21[o.p.id] || 0) / 21, dias = vel ? o.libre / vel : Infinity;
-      const est = o.libre <= 0 ? (vel ? ['🔴 Agotado y se vende', 0] : ['— Agotado', 4]) : dias < 10 ? ['🟠 Pedir ya', 1] : vel === 0 ? ['⚪ Parado', 3] : dias > 45 ? ['🟡 Lento', 2] : ['🟢 Bien', 2.5];
-      return { o, vel, dias, est }; }).sort((a, b) => a.est[1] - b.est[1] || b.vel - a.vel);
-    $('#ev-stock').innerHTML = '<tr><th>Sabor</th><th>Libres</th><th>Venta/sem</th><th>Días</th><th>Estado</th></tr>' + fil.map(f => `<tr><td>${esc(f.o.p.nombre.replace(/^Vaper /, ''))}</td><td>${f.o.libre}</td><td>${(f.vel * 7).toFixed(1).replace('.', ',')}</td><td>${f.dias === Infinity ? '—' : Math.round(f.dias)}</td><td>${f.est[0]}</td></tr>`).join(''); }
+    const eu = ds.map(d => vend.filter(x => x.fecha === d).reduce((a, x) => a + x.unidades * num(x.precio), 0)), be = ds.map(d => ben[d] || 0);
+    const Y = u => H - pb - (H - pt - pb) * u / mx, grid = [0, Math.round(mx / 2), mx];
+    s.innerHTML = grid.map(g => `<line x1="${pl}" x2="${W - pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/><text x="${pl - 5}" y="${Y(g) + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${g}</text>`).join('')
+      + v.map((u, i) => `<rect x="${pl + i * bw + 1}" y="${Y(u)}" width="${Math.max(1, bw - 2)}" height="${H - pb - Y(u)}" rx="2" fill="var(--normal)" opacity="${ds[i] === hoy ? 1 : .8}"/>` + (u && bw >= 9 ? `<text x="${pl + i * bw + bw / 2}" y="${Y(u) - 3}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">${u}</text>` : '')).join('')
+      + `<polyline fill="none" stroke="var(--chollazo)" stroke-width="2.5" stroke-linejoin="round" points="${av.map((a, i) => `${pl + i * bw + bw / 2},${Y(a)}`).join(' ')}"/>`
+      + `<text x="${W - pr}" y="${Y(av[29]) - 6}" text-anchor="end" font-size="11" font-weight="800" fill="var(--chollazo)">media ${av[29].toFixed(1).replace('.', ',')}/día</text>`
+      + [0, 10, 20, 29].map(i => `<text x="${pl + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${new Date(ds[i] + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</text>`).join('')
+      + `<line id="ev-c1" y1="${pt}" y2="${H - pb}" stroke="var(--ink)" stroke-dasharray="3 3" opacity="0"/>`;
+    const mover = e => { const r = s.getBoundingClientRect(), i = Math.max(0, Math.min(29, Math.floor((e.clientX - r.left - pl) / bw))), x = pl + i * bw + bw / 2, c = $('#ev-c1');
+      c.setAttribute('x1', x); c.setAttribute('x2', x); c.setAttribute('opacity', .6);
+      tt.hidden = false; tt.innerHTML = `<b>${new Date(ds[i] + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' })}</b><br>${v[i]} uds · ${eur(eu[i])}<br>Beneficio: ${eur(be[i])}<br><span style="color:var(--chollazo)">Media 7 días: ${av[i].toFixed(1).replace('.', ',')}/día</span>`;
+      tt.style.left = Math.min(W - tt.offsetWidth - 4, Math.max(0, x - tt.offsetWidth / 2)) + 'px'; };
+    s.onpointermove = s.onpointerdown = mover; s.onpointerleave = () => { tt.hidden = true; $('#ev-c1')?.setAttribute('opacity', 0); }; }
+  // gráfica 2: beneficio acumulado del mes, meta y previsión
+  { const s = $('#ev-g2'), tt = $('#ev-t2'), W = s.clientWidth || 340, H = 240, pl = 38, pr = 56, pt = 16, pb = 24, mx = Math.max(metas.mes, proyMes, benMes) * 1.12, X = d => pl + (W - pl - pr) * (d - 1) / (finM - 1), Y = v => H - pb - (H - pt - pb) * v / mx;
+    let a = 0; const pts = [], dd = []; for (let d = 1; d <= dM; d++) { const b = ben[mesI + '-' + String(d).padStart(2, '0')] || 0; a += b; pts.push([d, a]); dd.push(b); }
+    const grid = [0, Math.round(mx / 2 / 50) * 50, Math.round(mx * 0.9 / 50) * 50];
+    s.innerHTML = grid.map(g => `<line x1="${pl}" x2="${W - pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/><text x="${pl - 5}" y="${Y(g) + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${g} €</text>`).join('')
+      + `<line x1="${X(1)}" y1="${Y(0)}" x2="${X(finM)}" y2="${Y(metas.mes)}" stroke="var(--muted)" stroke-dasharray="5 5"/><text x="${X(finM) + 5}" y="${Y(metas.mes) + 4}" font-size="11" fill="var(--muted)">Meta ${eur(metas.mes)}</text>`
+      + `<line x1="${X(dM)}" y1="${Y(benMes)}" x2="${X(finM)}" y2="${Y(proyMes)}" stroke="var(--ofrece)" stroke-width="2.5" stroke-dasharray="4 4"/><circle cx="${X(finM)}" cy="${Y(proyMes)}" r="4" fill="var(--ofrece)"/><text x="${X(finM) + 5}" y="${Y(proyMes) + (Math.abs(Y(proyMes) - Y(metas.mes)) < 14 ? 16 : 4)}" font-size="11" font-weight="800" fill="var(--ofrece)">≈${eur(proyMes)}</text>`
+      + `<polygon fill="var(--bueno)" opacity=".15" points="${X(1)},${Y(0)} ${pts.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')} ${X(dM)},${Y(0)}"/><polyline fill="none" stroke="var(--bueno)" stroke-width="3" points="${pts.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}"/>`
+      + `<circle cx="${X(dM)}" cy="${Y(benMes)}" r="5" fill="var(--bueno)"/><text x="${X(dM) - 6}" y="${Y(benMes) - 9}" text-anchor="end" font-size="12" font-weight="800" fill="var(--bueno)">Hoy ${eur(benMes)}</text>`
+      + `<text x="${X(1)}" y="${H - 6}" font-size="10.5" fill="var(--muted)">día 1</text><text x="${X(dM)}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="var(--muted)">hoy</text><text x="${X(finM)}" y="${H - 6}" text-anchor="end" font-size="10.5" fill="var(--muted)">día ${finM}</text>`
+      + `<line id="ev-c2" y1="${pt}" y2="${H - pb}" stroke="var(--ink)" stroke-dasharray="3 3" opacity="0"/>`;
+    s.onpointermove = s.onpointerdown = e => { const r = s.getBoundingClientRect(), d = Math.max(1, Math.min(finM, Math.round(1 + (e.clientX - r.left - pl) / (W - pl - pr) * (finM - 1)))), x = X(d), c = $('#ev-c2');
+      c.setAttribute('x1', x); c.setAttribute('x2', x); c.setAttribute('opacity', .6); tt.hidden = false;
+      const meta = metas.mes * (d - 1) / (finM - 1);
+      tt.innerHTML = d <= dM ? `<b>Día ${d}</b><br>Ese día: ${eur(dd[d - 1])}<br>Acumulado: <b style="color:var(--bueno)">${eur(pts[d - 1][1])}</b><br>Meta a esa fecha: ${eur(meta)}`
+        : `<b>Día ${d} (previsión)</b><br>Acumulado: <b style="color:var(--ofrece)">≈${eur(benMes + benDia14 * (d - dM))}</b><br>Meta a esa fecha: ${eur(meta)}`;
+      tt.style.left = Math.min(W - tt.offsetWidth - 4, Math.max(0, x - tt.offsetWidth / 2)) + 'px'; };
+    s.onpointerleave = () => { tt.hidden = true; $('#ev-c2')?.setAttribute('opacity', 0); };
+    $('#ev-g2t').innerHTML = `<span class="sw" style="background:var(--bueno)"></span>Beneficio real acumulado · <span class="sw" style="background:var(--ofrece)"></span>Previsión al ritmo de 14 días · <span class="sw" style="background:var(--muted)"></span>Camino a la meta. Si la línea verde va por encima de la gris, vais bien. Toca la gráfica para ver cada día.`; }
+  // stock: cuánto tarda de verdad cada sabor en venderse (desde que llegó la caja hasta la última venta)
+  { const D0 = f => new Date(f + 'T12:00'), primCaja = {}, ultV = {}, pmP = {};
+    (V.cajas || []).forEach(k => { if (!primCaja[k.producto] || k.fecha < primCaja[k.producto]) primCaja[k.producto] = k.fecha; });
+    vend.forEach(x => { if (!ultV[x.producto] || x.fecha > ultV[x.producto]) ultV[x.producto] = x.fecha; const q = pmP[x.producto] = pmP[x.producto] || [0, 0]; q[0] += x.unidades * num(x.precio); q[1] += x.unidades; });
+    const pmG = c.vend ? c.ingresado / c.vend : 10;
+    const fil = Object.values(c.por).filter(o => o.comp || o.p.llega).map(o => {
+      const llega = o.p.llega && o.p.llega > hoy, ini = o.p.llega && o.p.llega <= hoy && o.p.llega > (primCaja[o.p.id] || '') ? o.p.llega : primCaja[o.p.id];
+      // solo cuentan los días en que había stock (si estuvo agotado esperando pedido, esos días no cuentan)
+      let dias = 0, st = 0; if (ini) { const ent = {}, sal = {}; (V.cajas || []).filter(k => k.producto === o.p.id).forEach(k => { const f = k.fecha < ini ? ini : k.fecha; ent[f] = (ent[f] || 0) + k.cajas * k.unidades; });
+        vend.filter(x => x.producto === o.p.id).forEach(x => sal[x.fecha] = (sal[x.fecha] || 0) + x.unidades);
+        for (let d = D0(ini); d <= D0(hoy); d = new Date(+d + D)) { const k = isoDe(d); st += ent[k] || 0; if (st > 0) dias++; st -= sal[k] || 0; } }
+      dias = Math.max(1, dias);
+      // las ventas rebajadas (liquidar a 8–9 €) no cuentan para medir lo que se vende de verdad
+      const normal = vend.filter(x => x.producto === o.p.id && num(x.precio) >= pmG - 0.5).reduce((a, x) => a + x.unidades, 0);
+      const vel = normal / dias, porCaja = vel ? 10 / vel : Infinity, barato = normal < o.vend;
+      return { o, vel, porCaja, barato, llega, dias }; });
+    // se compara cada sabor con el resto: con muchos sabores a la vez, cada uno vende menos
+    // referencia: una caja vendida en ≤35 días a precio normal es un buen sabor para vosotros
+    fil.forEach(f => { const r = f.porCaja / 35;
+      f.est = f.llega ? ['📦 Llegando (os lo piden)', 0] : f.o.libre <= 0 ? (r <= 1 ? ['🔴 Agotado · reponer', 1] : r <= 1.3 ? ['🟠 Agotado · reponer poco', 2] : ['⚫ Agotado · no repetir', 6])
+        : f.vel === 0 ? ['⚪ Parado', 5.5] : r <= 1 ? (f.o.libre / f.vel < 10 ? ['🟠 Pedir ya', 1.5] : ['🟢 Se vende bien', 3]) : r <= 1.4 ? ['🟡 Normal', 4] : ['⚪ Lento', 5]; });
+    fil.sort((a, b) => a.est[1] - b.est[1] || a.porCaja - b.porCaja);
+    $('#ev-stock').innerHTML = '<tr><th>Sabor</th><th>Libres</th><th>Uds/sem</th><th>Días por caja</th><th>Estado</th></tr>' + fil.map(f => `<tr><td>${esc(f.o.p.nombre.replace(/^Vaper /, ''))}${f.barato ? ' <span class="tag" style="color:var(--ofrece)">rebajado</span>' : ''}</td><td>${f.llega ? '—' : f.o.libre}</td><td>${f.llega ? '—' : (f.vel * 7).toFixed(1).replace('.', ',')}</td><td>${f.llega || f.porCaja === Infinity ? '—' : Math.round(f.porCaja)}</td><td>${f.est[0]}</td></tr>`).join(''); }
   // clientes
   { const cl = Object.entries(vaClientes()), ok = V.clientes || {}, tot = cl.length, rep = cl.filter(([, o]) => o.compras > 1).length;
     const sinNombre = vend.filter(x => !vaNorm(x.cliente)).reduce((s, x) => s + x.unidades, 0), dsd = f => Math.round((t0 - new Date(f + 'T12:00')) / D);
@@ -2292,7 +2337,7 @@ function renderEstVA() {
   { const cm = { efectivo: 0, bizum: 0, '': 0 }; vend.filter(x => x.fecha.startsWith(mesI)).forEach(x => cm[x.cobro || ''] += x.unidades * num(x.precio));
     $('#ev-cobros').innerHTML = `<div class="tiles t2"><div class="tile verde"><b>${eur(cm.efectivo)}</b><span>💵 Efectivo</span></div><div class="tile azul"><b>${eur(cm.bizum)}</b><span>📱 Bizum</span></div></div>${cm[''] ? `<p class="sub" style="font-size:12px">${eur(cm[''])} de ventas sin indicar cómo se cobraron.</p>` : ''}`; }
 }
-$('#f-metas').addEventListener('submit', async e => { e.preventDefault(); const f = e.target, m = { semana: +f.semana.value || 25, mes: +f.mes.value || 350 };
+$('#f-metas').addEventListener('submit', async e => { e.preventDefault(); const f = e.target, m = { semana: +f.semana.value || 35, mes: +f.mes.value || 480 };
   await guardarReg(j => { vaVa(j).metas = m; }, 'VA: metas', '🎯 Metas guardadas'); });
 new ResizeObserver(() => { if (S.tab === 'estva') try { renderEstVA(); } catch (e) {} }).observe($('#ev-g1'));
 

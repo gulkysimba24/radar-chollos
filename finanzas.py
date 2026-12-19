@@ -36,7 +36,9 @@ def resumen(registro):
         return None
     compras = [c for c in registro.get('compras') or [] if c.get('modelo')]
     gastos = registro.get('gastos') or []
-    aportado = (sum(_n(m.get('importe')) * (1 if m.get('tipo') == 'aporte' else -1) for m in movs)
+    sig = {'aporte': 1, 'prestamo': 1, 'retirada': -1, 'devolucion': -1}
+    prestamos = sum(_n(m.get('importe')) * sig.get(m.get('tipo'), -1) for m in movs if m.get('tipo') in ('prestamo', 'devolucion'))
+    aportado = (sum(_n(m.get('importe')) * sig.get(m.get('tipo'), -1) for m in movs if m.get('tipo') not in ('prestamo', 'devolucion'))
                 + sum(_n(g.get('importe')) for g in gastos if g.get('pagado') == 'bolsillo'))   # lo que uno paga de su bolsillo cuenta como aporte suyo
     gastado = sum(coste(c) for c in compras) + sum(_n(g.get('importe')) for g in gastos)
     ingresado = sum(_n(c['precio_venta']) for c in compras if vendida(c))
@@ -45,7 +47,7 @@ def resumen(registro):
     hoy = date.today().isoformat()
     deuda = sum(_n(x.get('importe')) for pl in registro.get('plazos') or [] for x in pl.get('pagos') or [] if not x.get('pagado'))   # sale de la caja al marcarlo cobrado
     klarna = sum(_n(g.get('importe')) for g in gastos if g.get('categoria') == 'Klarna')   # pagar Klarna no es gasto, es pagar stock
-    caja = aportado - gastado + ingresado - v['invertido'] + v['ingresado'] + deuda     # lo que falta por pagar a plazos sigue en la caja
+    caja = aportado + prestamos - gastado + ingresado - v['invertido'] + v['ingresado'] + deuda     # lo que falta por pagar a plazos sigue en la caja
     en_stock = sum(coste(c) for c in stock) + v['valor_stock']
     extra = _n((registro.get('ajustes') or {}).get('extra'))
     return {'caja': round(caja, 2), 'aportado': round(aportado, 2), 'en_stock': round(en_stock, 2),

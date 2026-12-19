@@ -51,7 +51,7 @@ h3 { font-size: 16px; margin: 18px 0 8px; }
 
 /* navegación inferior */
 nav.tabs { position: fixed; z-index: 1000; left: 0; right: 0; bottom: 0; height: calc(var(--nav) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: rgba(14, 18, 25, .96); backdrop-filter: blur(8px); border-top: 1px solid var(--line); display: flex; justify-content: center; }
-nav.tabs .in { display: grid; grid-template-columns: repeat(7, 1fr); width: 100%; max-width: 640px; }
+nav.tabs .in { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; max-width: 640px; }
 nav.tabs button { border: 0; background: none; color: var(--faint); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 700; cursor: pointer; position: relative; padding: 0; }
 nav.tabs svg { width: 22px; height: 22px; fill: currentColor; }
 nav.tabs button[aria-current="page"] { color: var(--ink); }
@@ -136,6 +136,16 @@ input[type=checkbox] { accent-color: var(--chollazo); width: 16px; height: 16px;
 
 /* fichas */
 .list { display: flex; flex-direction: column; gap: 12px; }
+.mas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.mas-grid .btn { flex-direction: column; gap: 4px; min-height: 64px; position: relative; } .mas-grid svg { width: 22px; height: 22px; fill: currentColor; }
+.ev h3 { margin: 22px 0 8px; font-size: 17px; } .ev .sub { margin: 0 0 8px; }
+.ev-bar { display: grid; grid-template-columns: minmax(0, 9em) 1fr 5.5em; gap: 8px; align-items: center; font-size: 13px; margin: 5px 0; }
+.ev-bar .b { height: 12px; background: var(--surface2); border-radius: 6px; overflow: hidden; } .ev-bar .b i { display: block; height: 100%; background: var(--c, var(--bueno)); }
+.ev-meta { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; margin-bottom: 8px; }
+.ev-meta .b { height: 14px; background: var(--surface2); border-radius: 7px; overflow: hidden; margin-top: 6px; } .ev-meta .b i { display: block; height: 100%; background: var(--bueno); }
+.ev svg.g { width: 100%; height: 220px; display: block; }
+.ev table { width: 100%; border-collapse: collapse; font-size: 13px; } .ev th, .ev td { padding: 6px 5px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; } .ev th:first-child, .ev td:first-child { text-align: left; } .ev th { color: var(--muted); font-size: 12px; }
+.tag { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 99px; padding: 1px 7px; margin-left: 4px; border: 1px solid; }
 #candado { display: none; }
 body.cerrado > *:not(#candado):not(dialog):not(script) { display: none !important; }
 body.cerrado #candado { display: grid; place-items: center; min-height: 100vh; padding: 24px; text-align: center; }
@@ -517,6 +527,33 @@ dialog .df .btn { flex: 1; }
     <div class="list" id="va-movs"></div>
   </section>
 
+  <!-- ===================== ESTUDIO VA ===================== -->
+  <section id="v-estva" data-vista="estva" class="ev" hidden>
+    <h2>📊 Estudio VA</h2>
+    <p class="sub" id="ev-resumen"></p>
+    <div class="tiles t2" id="ev-kpis"></div>
+    <h3>Metas</h3>
+    <div id="ev-metas"></div>
+    <details style="margin:4px 0 6px"><summary style="cursor:pointer;color:var(--muted);font-size:13px">Cambiar metas</summary>
+      <form id="f-metas" class="dos" style="margin-top:8px"><label>Unidades por semana<input type="number" name="semana" min="1" step="1" inputmode="numeric"></label><label>Beneficio al mes (€)<input type="number" name="mes" min="1" step="1" inputmode="numeric"></label><button class="btn verde" type="submit" style="grid-column:1/-1">Guardar metas</button></form></details>
+    <h3>Ventas de los últimos 30 días</h3>
+    <svg class="g" id="ev-g1" role="img" aria-label="Unidades vendidas por día y media de 7 días"></svg>
+    <p class="sub" style="font-size:12px">Barras: unidades al día · línea: media de 7 días.</p>
+    <h3>Beneficio de este mes</h3>
+    <svg class="g" id="ev-g2" role="img" aria-label="Beneficio acumulado del mes frente a la meta"></svg>
+    <p class="sub" style="font-size:12px" id="ev-g2t"></p>
+    <h3>Qué pedir y qué está parado</h3>
+    <p class="sub">Días de stock al ritmo de las últimas 3 semanas.</p>
+    <div class="scroll"><table id="ev-stock"></table></div>
+    <h3>Clientes</h3>
+    <p class="sub" id="ev-cli-res"></p>
+    <div class="scroll"><table id="ev-cli"></table></div>
+    <h3>Cuándo se vende</h3>
+    <div id="ev-dias"></div><div id="ev-horas" style="margin-top:10px"></div>
+    <h3>Cobros de este mes</h3>
+    <div id="ev-cobros"></div>
+  </section>
+
   <!-- ===================== ESTUDIO ===================== -->
   <section id="v-estudio" data-vista="estudio" hidden>
     <h2>Estudio del mercado</h2>
@@ -589,15 +626,20 @@ dialog .df .btn { flex: 1; }
 <button type="button" id="arriba" aria-label="Volver arriba">↑ <span id="arriba-txt">Volver al mapa</span></button>
 <nav class="tabs" aria-label="Apartados">
   <div class="in">
-    <button type="button" data-tab="mapa"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Mapa</button>
-    <button type="button" data-tab="analizar"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 9.5 16a6.5 6.5 0 0 0 4.2-1.6l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>Analizar</button>
-    <button type="button" data-tab="guardados"><svg viewBox="0 0 24 24"><path d="m12 17.3 6.2 3.7-1.6-7 5.4-4.7-7.2-.6L12 2 9.2 8.7 2 9.3l5.4 4.7-1.6 7z"/></svg>Guardados<span class="badge" id="badge-g" hidden></span></button>
-    <button type="button" data-tab="registro"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>Registro</button>
-    <button type="button" data-tab="estudio"><svg viewBox="0 0 24 24"><path d="M3.5 18.5 9.5 12.5l4 4L22 7.9 20.6 6.5l-7.1 8-4-4L2 18z"/></svg>Estudio</button>
-    <button type="button" data-tab="gasolina"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 3.1 2.2 6.4 4 8.6V22l3-1.5 3 1.5v-4.4c1.8-2.2 4-5.5 4-8.6a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Ruta<span class="badge" id="badge-r" hidden></span></button>
     <button type="button" data-tab="va"><svg viewBox="0 0 24 24"><path d="M8 2h8v3l-1 1v2h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h1V6L8 5V2zm4.8 8L9.5 15h2.3l-.6 4 3.3-5h-2.3l.6-4z"/></svg>VA<span class="badge" id="badge-va" hidden></span></button>
+    <button type="button" data-tab="estva"><svg viewBox="0 0 24 24"><path d="M3 21h18v-2H3v2zm2-4h3v-7H5v7zm5 0h3V5h-3v12zm5 0h3v-9h-3v9z"/></svg>Estudio</button>
+    <button type="button" data-tab="registro"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>Registro</button>
+    <button type="button" id="btn-mas" data-mas><svg viewBox="0 0 24 24"><path d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>Más</button>
   </div>
 </nav>
+<dialog id="d-mas" aria-labelledby="dm-t"><div class="form"><div class="dh"><h2 id="dm-t">Móviles (en pausa)</h2><button class="icon-btn" type="button" id="dm-x" aria-label="Cerrar">✕</button></div>
+  <div class="db"><p class="sub" style="margin:0 0 10px">El bot sigue estudiando el mercado de móviles por detrás, para cuando volváis.</p><div class="mas-grid">
+    <button type="button" class="btn" data-tab="mapa"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Mapa</button>
+    <button type="button" class="btn" data-tab="analizar"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 9.5 16a6.5 6.5 0 0 0 4.2-1.6l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>Analizar</button>
+    <button type="button" class="btn" data-tab="guardados"><svg viewBox="0 0 24 24"><path d="m12 17.3 6.2 3.7-1.6-7 5.4-4.7-7.2-.6L12 2 9.2 8.7 2 9.3l5.4 4.7-1.6 7z"/></svg>Guardados<span class="badge" id="badge-g" hidden></span></button>
+    <button type="button" class="btn" data-tab="gasolina"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 3.1 2.2 6.4 4 8.6V22l3-1.5 3 1.5v-4.4c1.8-2.2 4-5.5 4-8.6a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Ruta<span class="badge" id="badge-r" hidden></span></button>
+    <button type="button" class="btn" data-tab="estudio"><svg viewBox="0 0 24 24"><path d="M3.5 18.5 9.5 12.5l4 4L22 7.9 20.6 6.5l-7.1 8-4-4L2 18z"/></svg>Estudio</button>
+  </div></div></div></dialog>
 
 <!-- ===================== DIÁLOGOS ===================== -->
 <dialog id="d-compra" aria-labelledby="dc-t">
@@ -749,7 +791,7 @@ dialog .df .btn { flex: 1; }
       </div>
       <div class="dos">
         <label>¿Quién vende?<select name="quien" style="width:100%;min-height:42px;background:var(--bg)"></select></label>
-        <label>Cliente<input type="text" name="cliente" maxlength="40" placeholder="Opcional"></label>
+        <label>Cliente<input type="text" name="cliente" maxlength="40" placeholder="Opcional" list="va-clientes" autocomplete="off"></label><datalist id="va-clientes"></datalist>
       </div>
       <p class="sub" id="dvv-res" style="margin:0"></p>
     </div>
@@ -2179,6 +2221,81 @@ $('#va-btn-gasto').onclick = () => { gastoNegocio = 'va'; abrirGasto(); };
 $('#va-btn-caja').onclick = () => vaAbrirCaja();
 $('#va-btn-venta').onclick = () => vaAbrirVenta();
 
+// ------------------------------------------------------------------ Estudio VA: metas, ritmo, stock, clientes
+const vaNorm = t => String(t || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+const isoDe = d => { const z = new Date(d); z.setMinutes(z.getMinutes() - z.getTimezoneOffset()); return z.toISOString().slice(0, 10); };
+function vaClientes() {
+  const m = {}, V = registro.va || {}, c = vaCuentas();
+  (V.ventas || []).filter(x => x.estado === 'vendido').forEach(x => { const k = vaNorm(x.cliente); if (!k) return;
+    const o = m[k] = m[k] || { n: x.cliente.trim(), compras: 0, uds: 0, gasto: 0, ben: 0, prim: x.fecha, ult: x.fecha, sab: {} };
+    o.compras++; o.uds += x.unidades; o.gasto += x.unidades * num(x.precio); o.ben += x.unidades * (num(x.precio) - (c.cu[x.producto] || 7));
+    if (x.fecha < o.prim) o.prim = x.fecha; if (x.fecha > o.ult) o.ult = x.fecha; o.sab[x.producto] = (o.sab[x.producto] || 0) + x.unidades; });
+  return m;
+}
+function renderEstVA() {
+  const V = registro.va || {}, c = vaCuentas(), hoy = hoyISO(), D = 864e5, t0 = new Date(hoy + 'T12:00');
+  const vend = (V.ventas || []).filter(x => x.estado === 'vendido'), dia = {}, ben = {};
+  vend.forEach(x => { dia[x.fecha] = (dia[x.fecha] || 0) + x.unidades; ben[x.fecha] = (ben[x.fecha] || 0) + x.unidades * (num(x.precio) - (c.cu[x.producto] || 7)); });
+  const ult = n => { let s = 0; for (let i = 0; i < n; i++) s += dia[isoDe(t0 - i * D)] || 0; return s; };
+  const r7 = ult(7) / 7, r14 = ult(14) / 14, prev7 = (ult(14) - ult(7)) / 7;
+  const metas = Object.assign({ semana: 25, mes: 350 }, V.metas || {});
+  // semana (lunes a domingo) y mes en curso
+  const lun = new Date(t0); lun.setDate(lun.getDate() - ((lun.getDay() + 6) % 7)); const lunI = isoDe(lun), mesI = hoy.slice(0, 7);
+  const udsSem = vend.filter(x => x.fecha >= lunI).reduce((s, x) => s + x.unidades, 0);
+  const benMes = Object.keys(ben).filter(k => k.startsWith(mesI)).reduce((s, k) => s + ben[k], 0);
+  const dM = t0.getDate(), finM = new Date(t0.getFullYear(), t0.getMonth() + 1, 0).getDate(), benDia14 = (() => { let s = 0; for (let i = 0; i < 14; i++) s += ben[isoDe(t0 - i * D)] || 0; return s / 14; })();
+  const proyMes = benMes + benDia14 * (finM - dM);
+  const tend = r7 - prev7, flecha = tend > 0.3 ? '📈 subiendo' : tend < -0.3 ? '📉 bajando' : '➡️ estable';
+  $('#ev-resumen').textContent = `Ritmo actual: ${r7.toFixed(1).replace('.', ',')} uds/día (${flecha} frente a la semana anterior). A este ritmo, el mes acabaría con ${eur(proyMes)} de beneficio.`;
+  $('#ev-kpis').innerHTML = `<div class="tile verde"><b>${eur(benMes)}</b><span>Beneficio este mes</span></div><div class="tile azul"><b>${r7.toFixed(1).replace('.', ',')}/día</b><span>Ritmo 7 días (14 d: ${r14.toFixed(1).replace('.', ',')})</span></div>
+    <div class="tile"><b>${eur(proyMes)}</b><span>Previsión fin de mes</span></div><div class="tile ambar"><b>${c.uds - c.res}</b><span>Uds. libres (${Math.round((c.uds - c.res) / Math.max(r14, 0.1))} días)</span></div>`;
+  const barra = (t, v, m, f) => `<div class="ev-meta"><b>${t}</b> · ${f(v)} de ${f(m)} <span style="float:right;color:var(--muted)">${Math.round(v / m * 100)} %</span><div class="b"><i style="width:${Math.min(100, v / m * 100)}%;${v >= m ? '' : 'background:var(--ofrece)'}"></i></div></div>`;
+  $('#ev-metas').innerHTML = barra('Esta semana', udsSem, metas.semana, x => x + ' uds') + barra('Este mes', Math.round(benMes), metas.mes, eur) + `<p class="sub" style="font-size:12px">Para llegar a la meta del mes os faltan ${eur(Math.max(0, metas.mes - benMes))}: unas ${Math.max(0, Math.ceil((metas.mes - benMes) / 3.2 / Math.max(1, finM - dM + 1)))} uds/día hasta fin de mes.</p>`;
+  const fm = $('#f-metas'); if (document.activeElement?.form !== fm) { fm.semana.value = metas.semana; fm.mes.value = metas.mes; }
+  // gráfica 1: 30 días
+  { const s = $('#ev-g1'), W = s.clientWidth || 340, H = 220, p = 24, ds = Array.from({ length: 30 }, (_, i) => isoDe(t0 - (29 - i) * D)), v = ds.map(d => dia[d] || 0), mx = Math.max(4, ...v), bw = (W - 2 * p) / 30;
+    const av = v.map((_, i) => { const a = v.slice(Math.max(0, i - 6), i + 1); return a.reduce((x, y) => x + y, 0) / a.length; });
+    s.innerHTML = v.map((u, i) => `<rect x="${p + i * bw + 1}" y="${H - p - (H - 2 * p) * u / mx}" width="${Math.max(1, bw - 2)}" height="${(H - 2 * p) * u / mx}" rx="2" fill="var(--normal)" opacity=".75"><title>${fecha(ds[i])}: ${u} uds</title></rect>`).join('')
+      + `<polyline fill="none" stroke="var(--chollazo)" stroke-width="2.5" points="${av.map((a, i) => `${p + i * bw + bw / 2},${H - p - (H - 2 * p) * a / mx}`).join(' ')}"/>`
+      + [0, 15, 29].map(i => `<text x="${p + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--muted)">${new Date(ds[i] + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</text>`).join('')
+      + `<text x="${p}" y="12" font-size="11" fill="var(--muted)">máx ${mx} uds</text>`; }
+  // gráfica 2: beneficio del mes vs meta y previsión
+  { const s = $('#ev-g2'), W = s.clientWidth || 340, H = 220, p = 26, mx = Math.max(metas.mes, proyMes) * 1.1, X = d => p + (W - 2 * p - 50) * (d - 1) / (finM - 1), Y = v => H - p - (H - 2 * p) * v / mx;
+    let a = 0; const pts = []; for (let d = 1; d <= dM; d++) { a += ben[mesI + '-' + String(d).padStart(2, '0')] || 0; pts.push([d, a]); }
+    s.innerHTML = `<line x1="${X(1)}" y1="${Y(0)}" x2="${X(finM)}" y2="${Y(metas.mes)}" stroke="var(--faint)" stroke-dasharray="5 5"/><text x="${X(finM) + 4}" y="${Y(metas.mes) + 4}" font-size="11" fill="var(--muted)">meta</text>`
+      + `<line x1="${X(dM)}" y1="${Y(benMes)}" x2="${X(finM)}" y2="${Y(proyMes)}" stroke="var(--ofrece)" stroke-width="2" stroke-dasharray="3 4"/><text x="${X(finM) + 4}" y="${Y(proyMes) + 14}" font-size="11" fill="var(--ofrece)" font-weight="700">${eur(proyMes)}</text>`
+      + `<polyline fill="none" stroke="var(--bueno)" stroke-width="3" points="${pts.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}"/>`
+      + `<text x="${X(1)}" y="${H - 6}" font-size="11" fill="var(--muted)">día 1</text><text x="${X(finM)}" y="${H - 6}" text-anchor="end" font-size="11" fill="var(--muted)">día ${finM}</text>`;
+    $('#ev-g2t').textContent = `Verde: beneficio real · naranja: previsión al ritmo de 14 días · gris: camino a la meta (${eur(metas.mes)}).`; }
+  // stock: días que quedan y qué pedir
+  { const d21 = isoDe(t0 - 20 * D), v21 = {}; vend.filter(x => x.fecha >= d21).forEach(x => v21[x.producto] = (v21[x.producto] || 0) + x.unidades);
+    const fil = Object.values(c.por).map(o => { const vel = (v21[o.p.id] || 0) / 21, dias = vel ? o.libre / vel : Infinity;
+      const est = o.libre <= 0 ? (vel ? ['🔴 Agotado y se vende', 0] : ['— Agotado', 4]) : dias < 10 ? ['🟠 Pedir ya', 1] : vel === 0 ? ['⚪ Parado', 3] : dias > 45 ? ['🟡 Lento', 2] : ['🟢 Bien', 2.5];
+      return { o, vel, dias, est }; }).sort((a, b) => a.est[1] - b.est[1] || b.vel - a.vel);
+    $('#ev-stock').innerHTML = '<tr><th>Sabor</th><th>Libres</th><th>Venta/sem</th><th>Días</th><th>Estado</th></tr>' + fil.map(f => `<tr><td>${esc(f.o.p.nombre.replace(/^Vaper /, ''))}</td><td>${f.o.libre}</td><td>${(f.vel * 7).toFixed(1).replace('.', ',')}</td><td>${f.dias === Infinity ? '—' : Math.round(f.dias)}</td><td>${f.est[0]}</td></tr>`).join(''); }
+  // clientes
+  { const cl = Object.entries(vaClientes()), ok = V.clientes || {}, tot = cl.length, rep = cl.filter(([, o]) => o.compras > 1).length;
+    const sinNombre = vend.filter(x => !vaNorm(x.cliente)).reduce((s, x) => s + x.unidades, 0), dsd = f => Math.round((t0 - new Date(f + 'T12:00')) / D);
+    $('#va-clientes').innerHTML = cl.map(([, o]) => `<option value="${esc(o.n)}">`).join('');
+    $('#ev-cli-res').innerHTML = `${tot} clientes · <b>${tot ? Math.round(rep / tot * 100) : 0} %</b> repiten · gasto medio ${eur(cl.reduce((s, [, o]) => s + o.gasto, 0) / Math.max(1, tot))} por cliente${sinNombre ? ` · ⚠️ ${sinNombre} uds vendidas sin nombre de cliente` : ''}. Pulsa «+18» cuando hayáis comprobado la edad.`;
+    const tag = o => { const t = []; if (o.uds >= 8) t.push(['VIP', 'var(--estrella)']); else if (o.compras >= 3) t.push(['Habitual', 'var(--bueno)']); if (dsd(o.prim) <= 7) t.push(['Nuevo', 'var(--normal)']); if (o.compras >= 2 && dsd(o.ult) > 14) t.push(['Hace tiempo', 'var(--chollazo)']); return t.map(([n, c]) => `<span class="tag" style="color:${c}">${n}</span>`).join(''); };
+    $('#ev-cli').innerHTML = '<tr><th>Cliente</th><th>Uds</th><th>Compras</th><th>Gastado</th><th>Beneficio</th><th>Última</th><th>Favorito</th><th>Edad</th></tr>' + cl.sort((a, b) => b[1].uds - a[1].uds).map(([k, o]) => {
+      const fav = Object.entries(o.sab).sort((a, b) => b[1] - a[1])[0]; return `<tr><td>${esc(o.n)}${tag(o)}</td><td>${o.uds}</td><td>${o.compras}</td><td>${eur(o.gasto)}</td><td>${eur(o.ben)}</td><td>hace ${dsd(o.ult)} d</td><td>${esc((c.por[fav[0]]?.p.nombre || '').replace(/^Vaper /, ''))}</td><td>${ok[k]?.mayor ? '✅ +18' : `<button class="btn" type="button" data-mayor="${esc(k)}" style="min-height:28px;padding:2px 8px;font-size:12px">+18</button>`}</td></tr>`; }).join('');
+    $$('[data-mayor]').forEach(b => b.onclick = () => guardarReg(j => { vaVa(j); (j.va.clientes = j.va.clientes || {})[b.dataset.mayor] = { mayor: true, fecha: hoyISO() }; }, 'VA: cliente +18 comprobado', '✅ Edad comprobada')); }
+  // días de la semana y horas
+  { const ds = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], pd = [0, 0, 0, 0, 0, 0, 0], ph = { 'Mañana (6–14 h)': 0, 'Tarde (14–20 h)': 0, 'Noche (20–6 h)': 0 };
+    vend.forEach(x => { pd[(new Date(x.fecha + 'T12:00').getDay() + 6) % 7] += x.unidades; const ms = vaHora(x); if (ms) { const h = new Date(ms).getHours(); ph[h >= 6 && h < 14 ? 'Mañana (6–14 h)' : h >= 14 && h < 20 ? 'Tarde (14–20 h)' : 'Noche (20–6 h)'] += x.unidades; } });
+    const fila = (n, v, m) => `<div class="ev-bar"><span>${n}</span><span class="b"><i style="width:${m ? v / m * 100 : 0}%"></i></span><span>${v} uds</span></div>`;
+    $('#ev-dias').innerHTML = ds.map((d, i) => fila(d, pd[i], Math.max(...pd))).join('');
+    $('#ev-horas').innerHTML = '<p class="sub" style="font-size:12px">Por hora en que se apuntó la venta:</p>' + Object.entries(ph).map(([n, v]) => fila(n, v, Math.max(...Object.values(ph)))).join(''); }
+  // cobros del mes
+  { const cm = { efectivo: 0, bizum: 0, '': 0 }; vend.filter(x => x.fecha.startsWith(mesI)).forEach(x => cm[x.cobro || ''] += x.unidades * num(x.precio));
+    $('#ev-cobros').innerHTML = `<div class="tiles t2"><div class="tile verde"><b>${eur(cm.efectivo)}</b><span>💵 Efectivo</span></div><div class="tile azul"><b>${eur(cm.bizum)}</b><span>📱 Bizum</span></div></div>${cm[''] ? `<p class="sub" style="font-size:12px">${eur(cm[''])} de ventas sin indicar cómo se cobraron.</p>` : ''}`; }
+}
+$('#f-metas').addEventListener('submit', async e => { e.preventDefault(); const f = e.target, m = { semana: +f.semana.value || 25, mes: +f.mes.value || 350 };
+  await guardarReg(j => { vaVa(j).metas = m; }, 'VA: metas', '🎯 Metas guardadas'); });
+new ResizeObserver(() => { if (S.tab === 'estva') try { renderEstVA(); } catch (e) {} }).observe($('#ev-g1'));
+
 // ------------------------------------------------------------------ zonas de bajas emisiones y rutas
 // Distrito Centro de Madrid (ZBEDEP): con pegatina B solo se puede entrar para ir a un parking público.
 const CENTRO = [[40.4300, -3.7148], [40.4295, -3.7090], [40.4290, -3.7025], [40.4253, -3.6905], [40.4192, -3.6930], [40.4150, -3.6940],
@@ -2378,12 +2495,16 @@ function irA(tab, sinScroll) {
   $('#arriba-txt').textContent = tab === 'mapa' ? 'Volver al mapa' : 'Arriba'; $('#arriba').classList.remove('ver');
   $$('[data-vista]').forEach(s => s.hidden = s.dataset.vista !== tab);
   $$('[data-tab]').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  ['mapa', 'analizar', 'guardados', 'gasolina', 'estudio'].includes(tab) ? $('#btn-mas').setAttribute('aria-current', 'page') : $('#btn-mas').removeAttribute('aria-current');
+  if ($('#d-mas').open) $('#d-mas').close();
+  if (tab === 'estva') try { renderEstVA(); } catch (e) { console.error(e); }
   if (tab === 'mapa' && map) setTimeout(() => map.invalidateSize(), 50);
   if (!sinScroll) scrollTo({ top: 0 });
   if (tab !== 'mapa' && location.hash.slice(1) !== tab) history.replaceState(null, '', '#' + tab);
-  if (tab === 'mapa' && ['analizar', 'guardados', 'registro', 'estudio', 'gasolina', 'va'].includes(location.hash.slice(1))) history.replaceState(null, '', location.pathname);
+  if (tab === 'mapa' && ['analizar', 'guardados', 'registro', 'estudio', 'gasolina', 'va', 'estva'].includes(location.hash.slice(1))) history.replaceState(null, '', location.pathname);
 }
 $$('[data-tab]').forEach(b => b.onclick = () => irA(b.dataset.tab));
+$('#btn-mas').onclick = () => $('#d-mas').showModal(); $('#dm-x').onclick = () => $('#d-mas').close();
 function syncControls() {
   $$('[data-fam]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fam === S.fam));
   $$('[data-tipo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tipo === S.tipo));
@@ -2451,7 +2572,7 @@ document.addEventListener('click', async e => {
 window.addEventListener('hashchange', () => abrirHash());
 function abrirHash() {
   const h = decodeURIComponent(location.hash.slice(1));
-  if (['analizar', 'guardados', 'registro', 'estudio', 'gasolina', 'va', 'mapa'].includes(h)) irA(h);
+  if (['analizar', 'guardados', 'registro', 'estudio', 'gasolina', 'va', 'estva', 'mapa'].includes(h)) irA(h);
   else if (h && data.chollos.some(c => c.id === h)) select(h);
 }
 
@@ -2479,7 +2600,7 @@ $('#f-ajustes').addEventListener('submit', e => {
 function renderTodo(que = ['mapa', 'guard', 'reg', 'est', 'gas']) {
   if (que.includes('mapa')) renderMapa();
   renderGuardados();
-  if (que.includes('reg')) { renderRegistro(); try { renderVA(); renderPlazos(); renderCuadres(); } catch (e) { console.error(e); } }
+  if (que.includes('reg')) { renderRegistro(); try { renderVA(); renderPlazos(); renderCuadres(); if (S.tab === 'estva') renderEstVA(); } catch (e) { console.error(e); } }
   if (que.includes('est')) renderEstudio();
   if (que.includes('gas')) renderGasolina();
 }
@@ -2508,7 +2629,7 @@ layer = L.layerGroup().addTo(map);
 $('#lg-1').innerHTML = ICO.apple + '420'; $('#lg-2').innerHTML = ICO.apple + '310'; $('#lg-3').innerHTML = ICO.android + '180';
 $('#lg-4').innerHTML = ICO.apple + '150 ?'; $('#lg-6').innerHTML = ICO.apple + '280'; $('#lg-5').innerHTML = ICO.apple + '90 ' + ICO.reparar;
 syncControls();
-irA(['analizar', 'guardados', 'registro', 'estudio', 'gasolina', 'va'].includes(location.hash.slice(1)) ? location.hash.slice(1) : (location.hash.length > 1 ? 'mapa' : S.tab), true);
+irA(['analizar', 'guardados', 'registro', 'estudio', 'gasolina', 'va', 'estva', 'mapa'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'va', true);   // ahora la app abre en VA
 recargar(true);
 setInterval(() => { if (!document.querySelector('dialog[open]')) recargar(); }, 5 * 60 * 1000);
 </script>

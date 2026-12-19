@@ -1791,7 +1791,7 @@ function renderCaja() {
   const metaVA = Object.assign({ semana: 28, mes: 380 }, registro.va?.metas || {}).mes;
   const ob = { minimo: Math.round(metaVA * 0.7 / 5) * 5, realista: metaVA, ambicioso: Math.round(metaVA * 1.3 / 5) * 5 };   // objetivo de VA: el del Estudio
   const gastosMes = (registro.gastos || []).filter(g => g.categoria !== 'Klarna' && (g.fecha || '').startsWith(mes)).reduce((s, g) => s + (num(g.importe) || 0), 0), cuVA = vaCuentas().cu;
-  const hecho = (registro.compras || []).filter(c => vendida(c) && (c.fecha_venta || '').startsWith(mes)).reduce((s, c) => s + beneficio(c), 0) - gastosMes
+  const hecho = (registro.compras || []).filter(c => vendida(c) && (c.fecha_venta || '').startsWith(mes)).reduce((s, c) => s + beneficio(c), 0)   // mismo cálculo que el Estudio VA: beneficio de las ventas (los gastos van aparte)
     + (registro.va?.ventas || []).filter(x => x.estado === 'vendido' && (x.fecha || '').startsWith(mes)).reduce((s, x) => s + x.unidades * (num(x.precio) - (cuVA[x.producto] || 7)), 0);
   const [y, m] = mes.split('-').map(Number), diasMes = new Date(y, m, 0).getDate(), hoyD = +hoyISO().slice(8, 10), quedan = diasMes - hoyD;
   const escala = Math.max(ob.ambicioso * 1.08, hecho, 10), pct = v => Math.max(0, Math.min(100, v / escala * 100));
@@ -1812,7 +1812,7 @@ function renderCaja() {
       <div class="tile ${r.beneficio >= 0 ? 'verde' : 'rojo'}"><b>${signo(r.beneficio)}</b><span>Beneficio neto${r.gastos ? ' (con gastos)' : ''} · empezasteis con ${eur(r.aportado)}</span></div>
     </div>
     <div class="panel objetivo">
-      <p style="margin:0"><b style="color:var(--ink);font-size:15px">🎯 Objetivo de ${MESES[m - 1]}</b> · lleváis <b class="${hecho >= 0 ? 'pos' : 'negv'}">${signo(hecho)}</b> ya restados los gastos del mes de <b style="color:var(--ink)">${eur(ob.realista)}</b> (${pctObj} %)</p>
+      <p style="margin:0"><b style="color:var(--ink);font-size:15px">🎯 Objetivo de ${MESES[m - 1]}</b> · lleváis <b class="${hecho >= 0 ? 'pos' : 'negv'}">${signo(hecho)}</b>${gastosMes ? ` (gastos del mes aparte: −${eur(gastosMes)})` : ''} de <b style="color:var(--ink)">${eur(ob.realista)}</b> (${pctObj} %)</p>
       <div class="barra-obj" role="img" aria-label="Beneficio del mes ${eur(hecho)} de un objetivo realista de ${eur(ob.realista)}">
         <i style="width:${pct(hecho)}%"></i>
         <span class="marca" style="left:${pct(ob.minimo)}%"><span class="arr">Mínimo</span><span class="ab">${eur(ob.minimo)}</span></span>

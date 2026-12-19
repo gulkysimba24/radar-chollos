@@ -2282,14 +2282,14 @@ function renderEstVA() {
     const fr = finResumen() || {}, ahora = (fr.total || 0) - (fr.deuda || 0), dIni = new Date(P.inicio + 'T12:00'), dFin = new Date(P.fin + 'T12:00');
     const frac = Math.max(0, Math.min(1, (t0 - dIni) / (dFin - dIni))), esperado = P.base + (P.realista - P.base) * frac, dif = ahora - esperado;
     const quedanD = Math.max(1, Math.round((dFin - t0) / D)), falta = Math.max(0, P.realista - ahora), udsDia = falta / 3.2 / quedanD;
-    const pct = v => Math.max(0, Math.min(100, (v - P.base) / (P.ambicioso * 1.05 - P.base) * 100));
+    const pct = v => Math.max(0, Math.min(100, v / (P.ambicioso * 1.05) * 100));
     const meses = []; for (let d = new Date(dIni.getFullYear(), dIni.getMonth(), 1); d <= dFin; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) meses.push(isoDe(d).slice(0, 7));
     const benM = {}; Object.keys(ben).forEach(k => benM[k.slice(0, 7)] = (benM[k.slice(0, 7)] || 0) + ben[k]);
     const nM = (dFin - dIni) / D / 30.4, porMes = (l, m) => m === P.inicio.slice(0, 7) ? Math.round(metas.mes * { minimo: .7, realista: 1, ambicioso: 1.3 }[l] / 5) * 5 : Math.round((P[l] - P.base) / nM / 5) * 5;
     $('#ev-plan').innerHTML = `<div class="ev-meta"><b>Dinero para el negocio nuevo</b> · hoy <b style="color:var(--lab)">${eur(ahora)}</b> · meta <b>${eur(P.realista)}</b>
       <div class="plan-b"><i style="width:${pct(ahora)}%;background:var(--lab)"></i>
         ${['minimo', 'realista', 'ambicioso'].map(l => `<span class="marca" style="left:${pct(P[l])}%"><span class="arr">${{ minimo: 'Mínimo', realista: 'Realista', ambicioso: 'Ambicioso' }[l]}</span><span class="ab">${eur(P[l])}</span></span>`).join('')}</div>
-      <p style="margin:0">${dif >= -5 ? `✅ Vais <b style="color:var(--bueno)">${eur(dif)} por delante</b> de lo previsto para hoy (${eur(esperado)}).` : `⚠️ Vais <b style="color:var(--ofrece)">${eur(-dif)} por detrás</b> de lo previsto para hoy (${eur(esperado)}).`}
+      <p style="margin:0">${Math.abs(dif) < 5 ? `🟢 Vais <b>justo en lo previsto</b> para hoy (${eur(esperado)}): el plan empezó el ${fecha(P.inicio)} con ${eur(P.base)}.` : dif > 0 ? `✅ Vais <b style="color:var(--bueno)">${eur(dif)} por delante</b> de lo previsto para hoy (${eur(esperado)}).` : `⚠️ Vais <b style="color:var(--ofrece)">${eur(-dif)} por detrás</b> de lo previsto para hoy (${eur(esperado)}).`}
       Faltan ${quedanD} días: hacen falta <b>${udsDia.toFixed(1).replace('.', ',')} uds/día</b> (~${Math.round(udsDia * 7)} a la semana).</p></div>
       <div class="scroll"><table><tr><th>Mes</th><th>Mínimo</th><th>Realista</th><th>Ambicioso</th><th>Hecho</th></tr>${meses.map(m => { const h = benM[m]; const r = porMes('realista', m);
         return `<tr><td>${MESES[+m.slice(5) - 1]}</td><td>${eur(porMes('minimo', m))}</td><td><b>${eur(r)}</b></td><td>${eur(porMes('ambicioso', m))}</td><td>${h == null || m > mesI ? '—' : `<b style="color:${h >= r ? 'var(--bueno)' : 'var(--ofrece)'}">${eur(h)}</b>${m === mesI ? ' (en curso)' : ''}`}</td></tr>`; }).join('')}</table></div>

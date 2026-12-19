@@ -2197,6 +2197,14 @@
   "metas": {
    "semana": 28,
    "mes": 380
+  },
+  "plan": {
+   "fin": "2027-04-30",
+   "minimo": 2300,
+   "realista": 2700,
+   "ambicioso": 3100,
+   "inicio": "2026-12-19",
+   "base": 1131
   }
  },
  "plazos": [

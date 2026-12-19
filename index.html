@@ -555,7 +555,7 @@ dialog .df .btn { flex: 1; }
     <h3>Qué pedir y qué está parado</h3>
     <details class="como"><summary>¿Cómo se calcula?</summary>
       <p><b>Días por caja</b>: cuántos días tardaría en venderse una caja de 10 a precio normal. Se cuentan solo los días en que ese sabor tenía stock: si estuvo agotado esperando pedido, esos días no cuentan.</p>
-      <p><b>Tuvo rebajas</b>: alguna venta de ese sabor se hizo más de 50 céntimos por debajo de vuestro precio medio (por ejemplo, cuando se liquidaron baratos a un cliente). Esas ventas no cuentan para medir, porque si no, un sabor lento parecería rápido.</p>
+      <p><b>Precio medio</b>: a cuánto habéis vendido de media cada unidad de ese sabor. Las ventas más de 50 céntimos por debajo de vuestra media general (liquidaciones) no cuentan para medir la velocidad, porque si no, un sabor lento parecería rápido.</p>
       <p><b>Estado</b>: 35 días o menos por caja = se vende bien (o «reponer» si está agotado); hasta 45 = normal / reponer poco; más = lento / no repetir. «Pedir ya» = se vende bien y le quedan menos de 10 días.</p></details>
     <div class="scroll"><table id="ev-stock"></table></div>
     <h3>Clientes</h3>
@@ -1788,7 +1788,8 @@ function renderCaja() {
   (registro.movimientos || []).filter(mvPropio).forEach(m => { porSocio[m.quien] = (porSocio[m.quien] || 0) + (num(m.importe) || 0) * mvSig(m); });
   (registro.gastos || []).filter(g => g.pagado === 'bolsillo').forEach(g => { porSocio[g.quien] = (porSocio[g.quien] || 0) + (num(g.importe) || 0); });
   const totalAp = Object.values(porSocio).reduce((a, b) => a + Math.max(0, b), 0) || 1;
-  const ob = finObjetivo(mes);
+  const metaVA = Object.assign({ semana: 28, mes: 380 }, registro.va?.metas || {}).mes;
+  const ob = { minimo: Math.round(metaVA * 0.7 / 5) * 5, realista: metaVA, ambicioso: Math.round(metaVA * 1.3 / 5) * 5 };   // objetivo de VA: el del Estudio
   const gastosMes = (registro.gastos || []).filter(g => g.categoria !== 'Klarna' && (g.fecha || '').startsWith(mes)).reduce((s, g) => s + (num(g.importe) || 0), 0), cuVA = vaCuentas().cu;
   const hecho = (registro.compras || []).filter(c => vendida(c) && (c.fecha_venta || '').startsWith(mes)).reduce((s, c) => s + beneficio(c), 0) - gastosMes
     + (registro.va?.ventas || []).filter(x => x.estado === 'vendido' && (x.fecha || '').startsWith(mes)).reduce((s, x) => s + x.unidades * (num(x.precio) - (cuVA[x.producto] || 7)), 0);
@@ -1811,19 +1812,16 @@ function renderCaja() {
       <div class="tile ${r.beneficio >= 0 ? 'verde' : 'rojo'}"><b>${signo(r.beneficio)}</b><span>Beneficio neto${r.gastos ? ' (con gastos)' : ''} · empezasteis con ${eur(r.aportado)}</span></div>
     </div>
     <div class="panel objetivo">
-      <p style="margin:0"><b style="color:var(--ink);font-size:15px">🎯 Objetivo de ${MESES[m - 1]}</b> · lleváis <b class="${hecho >= 0 ? 'pos' : 'negv'}">${signo(hecho)}</b> de <b style="color:var(--ink)">${eur(ob.realista)}</b> (${pctObj} %)</p>
+      <p style="margin:0"><b style="color:var(--ink);font-size:15px">🎯 Objetivo de ${MESES[m - 1]}</b> · lleváis <b class="${hecho >= 0 ? 'pos' : 'negv'}">${signo(hecho)}</b> ya restados los gastos del mes de <b style="color:var(--ink)">${eur(ob.realista)}</b> (${pctObj} %)</p>
       <div class="barra-obj" role="img" aria-label="Beneficio del mes ${eur(hecho)} de un objetivo realista de ${eur(ob.realista)}">
         <i style="width:${pct(hecho)}%"></i>
         <span class="marca" style="left:${pct(ob.minimo)}%"><span class="arr">Mínimo</span><span class="ab">${eur(ob.minimo)}</span></span>
         <span class="marca" style="left:${pct(ob.realista)}%"><span class="arr">Realista</span><span class="ab">${eur(ob.realista)}</span></span>
         <span class="marca" style="left:${pct(ob.ambicioso)}%"><span class="arr">Ambicioso</span><span class="ab">${eur(ob.ambicioso)}</span></span>
       </div>
-      <p>${hecho >= ob.ambicioso ? '🏆 ¡Objetivo ambicioso superado! Este mes os habéis salido.' : hecho >= ob.realista ? '🎉 ¡Objetivo cumplido! A por el ambicioso.' : quedan > 0 ? `Os faltan <b style="color:var(--ink)">${eur(falta)}</b> en ${quedan} días: más o menos <b style="color:var(--ink)">${(() => { const v = (registro.compras || []).filter(vendida); const media = v.length ? Math.max(15, v.reduce((a, c) => a + beneficio(c), 0) / v.length) : 40; const n = Math.max(1, Math.ceil(falta / media)); return n + (n === 1 ? ' venta' : ' ventas'); })()}</b> más (ganando ~${eur((() => { const v = (registro.compras || []).filter(vendida); return v.length ? v.reduce((a, c) => a + beneficio(c), 0) / v.length : 40; })())} por móvil).` : 'Último día del mes.'}</p>
-      <p style="font-size:12.5px">Calculado con un presupuesto de <b style="color:var(--ink)">${eur(ob.presupuesto)}</b>, un margen del ${Math.round(ob.margen * 100)} % ${ob.real ? '(el vuestro real)' : '(estimado: con 3 ventas se usa el vuestro)'} y ~${String(Math.round(ob.vueltas * 10) / 10).replace('.', ',')} vueltas al dinero al mes.</p>
-      <div class="dos form" style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end">
-        <label>Presupuesto de ${MESES[m - 1]} (€)<input type="number" id="pres-mes" min="0" step="10" inputmode="decimal" value="${num(registro.meses?.[mes]?.presupuesto) ?? ''}" placeholder="${Math.round(r.total)} (dinero total)"></label>
-        <button type="button" class="btn" id="pres-ok">Guardar</button>
-      </div>
+      <p>${hecho >= ob.ambicioso ? '🏆 ¡Objetivo ambicioso superado! Este mes os habéis salido.' : hecho >= ob.realista ? '🎉 ¡Objetivo cumplido! A por el ambicioso.' : quedan > 0 ? `Os faltan <b style="color:var(--ink)">${eur(falta)}</b> en ${quedan} días: unas <b style="color:var(--ink)">${Math.ceil(falta / 3.2)} uds de VA</b> (~${(falta / 3.2 / quedan).toFixed(1).replace('.', ',')} al día, ganando ~3,20 € por unidad).` : 'Último día del mes.'}</p>
+      <p style="font-size:12.5px">Realista = la meta del mes del Estudio VA (${eur(metaVA)}); mínimo = 70 %; ambicioso = 130 %. Se cambia en Estudio → Cambiar metas.</p>
+    </div>
     </div>
     <div class="panel">
       <p style="margin-bottom:4px"><b style="color:var(--ink)">Evolución del dinero</b></p>
@@ -1846,7 +1844,7 @@ function renderCaja() {
   graficoLineas($('#g-dinero'), pts, [{ k: 'total', n: 'Dinero total', c: '#A6FF3C' }, { k: 'caja', n: 'Caja disponible', c: '#3987E5' }, { k: 'ap', n: 'Aportado', c: '#92A0B0', dash: true }]);
   if (mesesL.length) graficoBarras($('#g-meses'), mesesL, '#A6FF3C');
   $('#btn-mov').onclick = () => abrirMov();
-  $('#pres-ok').onclick = async () => { const v = num($('#pres-mes').value); await guardarReg(j => { j.meses = j.meses || {}; j.meses[mes] = { ...(j.meses[mes] || {}), presupuesto: v }; }, `Presupuesto de ${MESES[m - 1]}`, 'Presupuesto guardado'); };
+  if ($('#pres-ok')) $('#pres-ok').onclick = async () => { const v = num($('#pres-mes').value); await guardarReg(j => { j.meses = j.meses || {}; j.meses[mes] = { ...(j.meses[mes] || {}), presupuesto: v }; }, `Presupuesto de ${MESES[m - 1]}`, 'Presupuesto guardado'); };
   $('#extra-ok').onclick = async () => { const v = num($('#extra').value) || 0; await guardarReg(j => { j.ajustes = { ...(j.ajustes || {}), extra: v }; }, 'Extra para chollos', 'Guardado: el radar lo tendrá en cuenta en la próxima pasada'); };
 }
 async function guardarReg(fn, msg, ok) {
@@ -2330,14 +2328,14 @@ function renderEstVA() {
       // las ventas rebajadas (liquidar a 8–9 €) no cuentan para medir lo que se vende de verdad
       const normal = vend.filter(x => x.producto === o.p.id && num(x.precio) >= pmG - 0.5).reduce((a, x) => a + x.unidades, 0);
       const vel = normal / dias, porCaja = vel ? 10 / vel : Infinity, barato = normal < o.vend;
-      return { o, vel, porCaja, barato, llega, dias }; });
+      return { o, vel, porCaja, barato, llega, dias, pm: pmP[o.p.id] ? pmP[o.p.id][0] / pmP[o.p.id][1] : 0 }; });
     // se compara cada sabor con el resto: con muchos sabores a la vez, cada uno vende menos
     // referencia: una caja vendida en ≤35 días a precio normal es un buen sabor para vosotros
     fil.forEach(f => { const r = f.porCaja / 35;
       f.est = f.llega ? ['📦 Llegando (os lo piden)', 0] : f.o.libre <= 0 ? (r <= 1 ? ['🔴 Agotado · reponer', 1] : r <= 1.3 ? ['🟠 Agotado · reponer poco', 2] : ['⚫ Agotado · no repetir', 6])
         : f.vel === 0 ? ['⚪ Parado', 5.5] : r <= 1 ? (f.o.libre / f.vel < 10 ? ['🟠 Pedir ya', 1.5] : ['🟢 Se vende bien', 3]) : r <= 1.4 ? ['🟡 Normal', 4] : ['⚪ Lento', 5]; });
     fil.sort((a, b) => a.est[1] - b.est[1] || a.porCaja - b.porCaja);
-    $('#ev-stock').innerHTML = '<tr><th>Sabor</th><th>Libres</th><th>Uds/sem</th><th>Días por caja</th><th>Estado</th></tr>' + fil.map(f => `<tr><td>${esc(f.o.p.nombre.replace(/^Vaper /, ''))}${f.barato ? ' <span class="tag" style="color:var(--ofrece)">tuvo rebajas</span>' : ''}</td><td>${f.llega ? '—' : f.o.libre}</td><td>${f.llega ? '—' : (f.vel * 7).toFixed(1).replace('.', ',')}</td><td>${f.llega || f.porCaja === Infinity ? '—' : Math.round(f.porCaja)}</td><td>${f.est[0]}</td></tr>`).join(''); }
+    $('#ev-stock').innerHTML = '<tr><th>Sabor</th><th>Libres</th><th>Precio medio</th><th>Uds/sem</th><th>Días por caja</th><th>Estado</th></tr>' + fil.map(f => `<tr><td>${esc(f.o.p.nombre.replace(/^Vaper /, ''))}</td><td>${f.llega ? '—' : f.o.libre}</td><td>${f.pm ? eur2(f.pm) : '—'}</td><td>${f.llega ? '—' : (f.vel * 7).toFixed(1).replace('.', ',')}</td><td>${f.llega || f.porCaja === Infinity ? '—' : Math.round(f.porCaja)}</td><td>${f.est[0]}</td></tr>`).join(''); }
   // clientes
   { const cl = Object.entries(vaClientes()), ok = V.clientes || {}, tot = cl.length, rep = cl.filter(([, o]) => o.compras > 1).length;
     const sinNombre = vend.filter(x => !vaNorm(x.cliente)).reduce((s, x) => s + x.unidades, 0), dsd = f => Math.round((t0 - new Date(f + 'T12:00')) / D);

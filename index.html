@@ -467,6 +467,8 @@ dialog .df .btn { flex: 1; }
     <h2 style="margin-top:22px">Gastos</h2>
     <p class="sub">Todo lo que no es comprar un móvil: fundas, envíos, cables, herramientas, comisiones… Así el beneficio es el de verdad.</p>
     <div class="tiles t2" id="gastos-tiles"></div>
+    <button class="btn grande verde" type="button" id="btn-cuadre" style="margin-bottom:8px">🧮 Cuadrar caja</button>
+    <div class="list" id="l-cuadres" style="margin-bottom:12px"></div>
     <button class="btn grande" type="button" id="btn-gasto" style="border-color:var(--ofrece);color:var(--ofrece)">＋ Apuntar un gasto</button>
     <div class="list" id="l-gastos" style="margin-top:12px"></div>
     <h2 style="margin-top:22px">💳 Pagos a plazos (Klarna…)</h2>
@@ -657,6 +659,22 @@ dialog .df .btn { flex: 1; }
   </form>
 </dialog>
 <datalist id="lista-socios"></datalist>
+
+<dialog id="d-cuadre" aria-labelledby="dc-t">
+  <form method="dialog" class="form" id="f-cuadre">
+    <div class="dh"><h2 id="dc-t">Cuadrar caja</h2><button class="icon-btn" value="cancel" formnovalidate aria-label="Cerrar">✕</button></div>
+    <div class="db form">
+      <p class="sub" style="margin:0">Contad el dinero real del negocio y ponedlo aquí.</p>
+      <div class="dos">
+        <label>Efectivo (€)<input type="number" name="efectivo" step="0.01" inputmode="decimal" required></label>
+        <label>Cuenta (€)<input type="number" name="cuenta" step="0.01" inputmode="decimal" required></label>
+      </div>
+      <p id="dc-res" style="margin:0;font-size:15px"></p>
+      <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="ajuste" style="width:auto"> Apuntar la diferencia como «Ajuste de caja» para que cuadre</label>
+    </div>
+    <div class="df"><button type="submit" class="btn verde" value="ok">Guardar cuadre</button></div>
+  </form>
+</dialog>
 
 <dialog id="d-gasto" aria-labelledby="dg-t">
   <form method="dialog" class="form" id="f-gasto">
@@ -1910,6 +1928,24 @@ function abrirGasto(g) {
   $('#d-gasto').showModal();
 }
 $('#btn-gasto').onclick = () => abrirGasto();
+// ------------------------------------------------------------------ cuadrar caja: dinero real contra lo que dice el radar
+function cajaRadar() { return Math.round(((finResumen() || {}).caja || 0) * 100) / 100; }
+function resCuadre() { const f = $('#f-cuadre'), real = (num(f.efectivo.value) || 0) + (num(f.cuenta.value) || 0), dif = Math.round((real - cajaRadar()) * 100) / 100;
+  $('#dc-res').innerHTML = `Radar: <b>${eur2(cajaRadar())}</b> · Real: <b>${eur2(real)}</b><br>` + (Math.abs(dif) < 0.5 ? '<b style="color:var(--bueno)">✅ Cuadra</b>' : dif < 0 ? `<b style="color:var(--chollazo)">Faltan ${eur2(-dif)}</b>` : `<b style="color:var(--ofrece)">Sobran ${eur2(dif)}</b>`); }
+['efectivo', 'cuenta'].forEach(k => $('#f-cuadre')[k].oninput = resCuadre);
+$('#btn-cuadre').onclick = () => { if (!AJ.token) { abrirAjustes('Para guardar desde la web hace falta la clave de GitHub.'); return; } $('#f-cuadre').reset(); resCuadre(); $('#d-cuadre').showModal(); };
+$('#f-cuadre').addEventListener('submit', async e => {
+  if (e.submitter?.value !== 'ok') return; e.preventDefault();
+  const f = e.target, ef = num(f.efectivo.value) || 0, cu = num(f.cuenta.value) || 0, caja = cajaRadar(), dif = Math.round((ef + cu - caja) * 100) / 100, aj = f.ajuste.checked && Math.abs(dif) >= 0.5, hoy = hoyISO(), id = 'c' + Date.now();
+  const ok = await guardarReg(j => {
+    (j.cuadres = j.cuadres || []).push({ id, fecha: hoy, ms: Date.now(), efectivo: ef, cuenta: cu, caja, dif, ajustado: aj });
+    if (aj && dif < 0) (j.gastos = j.gastos || []).push({ id: 'g' + id, quien: 'Conjunta', importe: -dif, concepto: 'Ajuste de caja', categoria: 'Otros', fecha: hoy, pagado: 'caja', negocio: 'va' });
+    if (aj && dif > 0) (j.movimientos = j.movimientos || []).push({ id: 'm' + id, fecha: hoy, quien: 'Conjunta', tipo: 'aporte', importe: dif, nota: 'Ajuste de caja (sobraba)' });
+  }, `Cuadre de caja: ${dif} €`, Math.abs(dif) < 0.5 ? '✅ La caja cuadra' : aj ? '🧮 Cuadre guardado y ajustado' : '🧮 Cuadre guardado');
+  if (ok) $('#d-cuadre').close();
+});
+function renderCuadres() { const c = (registro.cuadres || []).slice(-5).reverse();
+  $('#l-cuadres').innerHTML = c.map(x => `<div class="venta-row"><div><b>${Math.abs(x.dif) < 0.5 ? '✅ Cuadraba' : x.dif < 0 ? 'Faltaban ' + eur2(-x.dif) : 'Sobraban ' + eur2(x.dif)}</b>${x.ajustado ? ' <span class="va-pill">ajustado</span>' : ''}<div class="d">${esc(fecha(x.fecha))} · real ${eur2(x.efectivo + x.cuenta)} (efectivo ${eur2(x.efectivo)} + cuenta ${eur2(x.cuenta)}) · radar ${eur2(x.caja)}</div></div></div>`).join(''); }
 $('#f-gasto').addEventListener('submit', async e => {
   if (e.submitter?.value !== 'ok') return; e.preventDefault();
   const f = e.target, g = { id: gastoEdit?.id || 'g' + Date.now(), quien: f.quien.value, importe: num(f.importe.value), concepto: f.concepto.value.trim(), categoria: f.categoria.value, fecha: f.fecha.value, pagado: f.pagado.value, negocio: f.negocio.value };
@@ -2439,7 +2475,7 @@ $('#f-ajustes').addEventListener('submit', e => {
 function renderTodo(que = ['mapa', 'guard', 'reg', 'est', 'gas']) {
   if (que.includes('mapa')) renderMapa();
   renderGuardados();
-  if (que.includes('reg')) { renderRegistro(); try { renderVA(); renderPlazos(); } catch (e) { console.error(e); } }
+  if (que.includes('reg')) { renderRegistro(); try { renderVA(); renderPlazos(); renderCuadres(); } catch (e) { console.error(e); } }
   if (que.includes('est')) renderEstudio();
   if (que.includes('gas')) renderGasolina();
 }

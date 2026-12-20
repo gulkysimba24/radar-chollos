@@ -1,0 +1,1 @@
+{"name": "Radar de coches", "short_name": "Coches", "start_url": "./", "display": "standalone", "background_color": "#2a1447", "theme_color": "#2a1447", "lang": "es", "icons": [{"src": "icono.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}

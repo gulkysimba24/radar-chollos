@@ -10,7 +10,7 @@ from universo import U
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 HOY = dt.datetime.now(dt.timezone.utc)
-GASTOS = {'Inspección y viaje': 300, 'ITV de importación': 120, 'Tasa DGT y placas': 125, 'Gestoría': 150, 'Impuesto de circulación': 130, 'Preparación': 300, 'Garantía mecánica': 300, 'Anuncios': 50}
+GASTOS = {'Inspección y viaje': 300, 'ITV de importación': 150, 'COC o ficha reducida': 80, 'Tasa 1.1 de la DGT': 99.77, 'Placas de matrícula': 30, 'Gestoría': 200, 'Impuesto de circulación': 130, 'Tasa 1.5 de la DGT': 55.70, 'Preparación': 300, 'Garantía mecánica': 300, 'Anuncios': 50}
 TRANSPORTE = {'DE': 1200, 'BE': 1200, 'PL': 1700}
 REGATEO, MIN_NETO = .95, 800
 PCT = [100, 84, 67, 56, 47, 39, 34, 28, 24, 19, 17, 13, 10]            # Orden HAC/1501/2025, anexo IV
@@ -210,6 +210,10 @@ def main():
         r = P(2020, 80000, 0)
         fila['ref'] = round(r) if P.a0 <= 1 <= P.a1 else None
         fila['c'] = [round(v, 5) for v in P.c] + [round(P.k0, 3), P.a0, P.a1]
+        co = [x['co2'] for p in D for x in D[p] if x.get('co2')]
+        fila['tab'] = round(tabla(dict(m=m, f=f, cv=fila['cvm'], a=round(st.median(x['a'] for x in bien)))))
+        if co:
+            fila['co2'] = round(st.median(co))
         modelos.setdefault(m, []).append(fila)
     orden = {u['id']: n for n, u in enumerate(U)}
     est = []

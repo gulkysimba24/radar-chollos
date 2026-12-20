@@ -21,7 +21,9 @@ def guardar_vivos(vivos, avisos):
         v = datos.get(i) or {}
         datos[i] = {**x, 'p0': v.get('p0', x['p']), 'ini': v.get('ini', HOY.isoformat()), 'fin': HOY.isoformat()}
     lim = (HOY - dt.timedelta(days=60)).isoformat()
-    datos = {i: x for i, x in datos.items() if (x['fin'] >= lim or x.get('cerrado')) and es_el_modelo(x)}
+    # coches.net y Wallapop casi no se dejan leer a diario: sus precios se guardan más tiempo como referencia
+    lim2 = (HOY - dt.timedelta(days=140)).isoformat()
+    datos = {i: x for i, x in datos.items() if (x['fin'] >= (lim2 if x['web'] in ('coches.net', 'Wallapop') else lim) or x.get('cerrado')) and es_el_modelo(x)}
     webs = cfg.get('webs', {})
     for x in vivos.values():
         webs[x['web'] + (' España' if x['web'] == 'Autohero' and x['pais'] == 'ES' else '')] = HOY.isoformat()

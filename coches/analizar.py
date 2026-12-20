@@ -190,7 +190,9 @@ def main():
     for i, d in danos.items():                                                             # la ficha dice si es familiar; el listado no
         if i in datos and d.get('b'):
             datos[i]['b'] = 1
-    vivos = [x for x in datos.values() if x['fin'] >= reciente[x['pais']] and not x.get('cerrado') and not (x['pais'] == 'ES' and re.search(r'palmas|tenerife|canaria|ceuta|melilla|lanzarote|fuerteventura', x['z'], re.I))]   # Canarias paga otros impuestos
+    # coches.net y Wallapop casi no se dejan leer a diario: valen como referencia más tiempo
+    largo = (hoy - dt.timedelta(days=140)).isoformat()
+    vivos = [x for x in datos.values() if x['fin'] >= (largo if x['web'] in ('coches.net', 'Wallapop') else reciente[x['pais']]) and not x.get('cerrado') and not (x['pais'] == 'ES' and re.search(r'palmas|tenerife|canaria|ceuta|melilla|lanzarote|fuerteventura', x['z'], re.I))]   # Canarias paga otros impuestos
     G = {}
     for x in unicos(vivos):
         G.setdefault(seg(x), {}).setdefault(x['pais'], []).append(x)

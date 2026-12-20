@@ -4,9 +4,10 @@ import json
 import os
 import sys
 
+import cierres
 import danos
 import fuentes as F
-from analizar import AQUI, guardar, leer, main as analizar
+from analizar import AQUI, examina, guardar, leer, main as analizar
 from recoger import recoger
 
 HOY = dt.datetime.now(dt.timezone.utc).date()
@@ -19,7 +20,7 @@ def guardar_vivos(vivos, avisos):
         v = datos.get(i) or {}
         datos[i] = {**x, 'p0': v.get('p0', x['p']), 'ini': v.get('ini', HOY.isoformat()), 'fin': HOY.isoformat()}
     lim = (HOY - dt.timedelta(days=60)).isoformat()
-    datos = {i: x for i, x in datos.items() if x['fin'] >= lim}
+    datos = {i: x for i, x in datos.items() if x['fin'] >= lim or x.get('cerrado')}
     webs = cfg.get('webs', {})
     for x in vivos.values():
         webs[x['web'] + (' España' if x['web'] == 'Autohero' and x['pais'] == 'ES' else '')] = HOY.isoformat()
@@ -41,9 +42,13 @@ if __name__ == '__main__':
         parte = HOY.toordinal() % total
         if len(sys.argv) > 1:
             parte, total = (int(v) for v in sys.argv[1].split('/'))
-        vivos, _ = recoger(parte, total, 1400)
-        print(len(vivos), 'coches leídos', F.AVISOS)
+        vivos, _ = recoger(parte, total, 1700)
+        import collections
+        print(len(vivos), 'coches leídos', collections.Counter(x['web'] + ' ' + x['pais'] for x in vivos.values()), F.AVISOS)
         guardar_vivos(vivos, F.AVISOS)
+    if sys.argv[1:] not in (['--bruto'], ['--analizar']):
+        print('seguimiento', cierres.main())
+        examina()
     analizar()
     danos.main()
     analizar()

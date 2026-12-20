@@ -64,8 +64,8 @@ def coche(pais, web, i, u, titulo, texto, precio, km, ano, cv, comb, sitio, url,
 
 
 def cochesnet(u):
-    """España. Dos tramos de años y hasta 4 páginas de cada uno (su robots.txt permite hasta la 6)."""
-    for a, b in ((2015, 2018), (2019, 2021), (2022, 2025)):
+    """España. Año a año y hasta 4 páginas de cada uno (su robots.txt permite hasta la 6)."""
+    for a, b in ((2015, 2016), (2017, 2017), (2018, 2018), (2019, 2019), (2020, 2020), (2021, 2021), (2022, 2022), (2023, 2023), (2024, 2025)):
         for n in range(1, 5):
             c, t = get(f"https://www.coches.net/{u['cn']}/segunda-mano/?MinYear={a}&MaxYear={b}" + (f'&pg={n}' if n > 1 else ''))
             if c != 200:
@@ -81,7 +81,9 @@ def cochesnet(u):
                         [busca(v) for v in o.values()]
                 elif isinstance(o, list):
                     [busca(v) for v in o]
-            busca(json.loads(json.loads(m[1])) if m else {})
+            if not m:                                       # responde, pero sin anuncios: no quiere programas
+                return aviso('coches.net', 'sin anuncios')
+            busca(json.loads(json.loads(m[1])))
             L = [x for x in L if re.search(u['f'], x.get('model', ''), re.I) or x.get('model', '').lower().replace(' ', '-') == u['cn'].split('/')[1]]
             for x in L:
                 g = (x.get('fuelType') or '').lower()

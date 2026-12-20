@@ -16,7 +16,7 @@ concurrency:
 jobs:
   coches:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - name: Traer los anuncios guardados
@@ -24,6 +24,8 @@ jobs:
           git fetch -q origin coches-datos
           git archive FETCH_HEAD | tar -x -C coches
           gunzip -f coches/datos.json.gz
+      - name: Preparar
+        run: pip install -q scikit-learn numpy
       - name: Comparar anuncios
         run: python3 coches/radar_coches.py
       - name: Guardar
@@ -31,7 +33,7 @@ jobs:
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
           # los anuncios van en una rama aparte con un solo commit, para que el repositorio no engorde
-          mkdir /tmp/d && gzip -9c coches/datos.json > /tmp/d/datos.json.gz && cp coches/danos.json coches/estado.json /tmp/d/
+          mkdir /tmp/d && gzip -9c coches/datos.json > /tmp/d/datos.json.gz && cp coches/danos.json coches/estado.json coches/acierto.json /tmp/d/
           (cd /tmp/d && git init -q -b coches-datos && git add -A && git -c user.name=radar-bot -c user.email=radar-bot@users.noreply.github.com commit -qm "Anuncios $(date -u +%d/%m)")
           git fetch -q /tmp/d coches-datos && git push -qf origin FETCH_HEAD:refs/heads/coches-datos
           git add coches/resumen.json coches/estudio.json coches/historico.json

@@ -10,8 +10,13 @@ from universo import U
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 HOY = dt.datetime.now(dt.timezone.utc)
-GASTOS = {'Inspección y viaje': 300, 'ITV de importación': 150, 'COC o ficha reducida': 80, 'Tasa 1.1 de la DGT': 99.77, 'Placas de matrícula': 30, 'Gestoría': 200, 'Impuesto de circulación': 130, 'Tasa 1.5 de la DGT': 55.70, 'Preparación': 300, 'Garantía mecánica': 300, 'Anuncios': 50}
-TRANSPORTE = {'DE': 1200, 'BE': 1200, 'PL': 1700}
+GASTOS = {'ITV de importación': 150, 'COC o ficha reducida': 80, 'Tasa 1.1 de la DGT': 99.77, 'Placas de matrícula': 30, 'Gestoría': 200, 'Impuesto de circulación': 130, 'Tasa 1.5 de la DGT': 55.70, 'Preparación': 300, 'Garantía mecánica': 300, 'Anuncios': 50}
+# traerlo: o va uno de los dos a por él, o camión y perito. Nunca las dos cosas.
+TRAER = {'ir': {'DE': {'Vuelo': 100, 'Gasolina': 300, 'Peajes': 100, 'Hotel, una noche': 50, 'Matrículas de exportación con seguro': 200, 'Tren o taxi': 50},
+                'BE': {'Vuelo': 80, 'Gasolina': 230, 'Peajes': 90, 'Hotel, una noche': 50, 'Matrículas de exportación con seguro': 150, 'Tren o taxi': 50},
+                'PL': {'Vuelo': 100, 'Gasolina': 420, 'Peajes': 130, 'Hotel, dos noches': 100, 'Matrículas de exportación con seguro': 150, 'Tren o taxi': 50}},
+         'camion': {'DE': {'Camión': 1200, 'Perito que lo revisa allí': 300}, 'BE': {'Camión': 1200, 'Perito que lo revisa allí': 300}, 'PL': {'Camión': 1700, 'Perito que lo revisa allí': 300}}}
+TRANSPORTE = {p: sum(v.values()) for p, v in TRAER['ir'].items()}
 REGATEO, MIN_NETO = .95, 800
 PCT = [100, 84, 67, 56, 47, 39, 34, 28, 24, 19, 17, 13, 10]            # Orden HAC/1501/2025, anexo IV
 CORTES = [0, 100, 125, 145, 170, 215, 265, 330, 999]
@@ -245,7 +250,7 @@ def main():
     hist.append(dict(f=hoy.isoformat(), v={e['id']: next((r['ref'] for r in e['v'] if r['ref']), None) for e in est}))
     guardar('historico.json', hist)
     guardar('estudio.json', dict(fecha=HOY.isoformat(timespec='minutes'), modelos=est))
-    guardar('resumen.json', dict(fecha=HOY.isoformat(timespec='minutes'), total=tot, gastos=GASTOS, transporte=TRANSPORTE, regateo=REGATEO, minimo=MIN_NETO, pct=PCT, ops=sel, avisos=cfg.get('avisos', []),
+    guardar('resumen.json', dict(fecha=HOY.isoformat(timespec='minutes'), total=tot, gastos=GASTOS, traer=TRAER, regateo=REGATEO, minimo=MIN_NETO, pct=PCT, ops=sel, avisos=cfg.get('avisos', []),
                                  webs=cfg.get('webs', {}), dias=len(hist)))
     buenas = [o for o in sel if o['neto'] >= MIN_NETO and o['peor'] > 0 and not o['raro'] and o['conf'] != 'baja']
     print(len(vivos), 'coches ·', len(est), 'modelos ·', sum(len(e['v']) for e in est), 'versiones ·', {p: sum(o['pais'] == p for o in buenas) for p in ('DE', 'BE', 'PL')})

@@ -271,9 +271,12 @@ def main(leer_webs=True):
     dia = lambda n: (AHORA.date() - dt.timedelta(days=n)).isoformat()
     datos = {i: x for i, x in datos.items() if x['fin'] >= dia(150)}
 
+    if 'Wallapop' in AVISOS:              # sin datos nuevos de España se usan los últimos, diciendo de cuándo son
+        u = max((x['fin'] for x in datos.values() if x['pais'] == 'ES'), default='')
+        AVISOS['Wallapop'] = f"Wallapop no deja leer anuncios desde GitHub. Los precios de España son del {'/'.join(reversed(u.split('-')))}."
     filas, ops = [], []
     for m in M:
-        D = {p: [x for x in datos.values() if x['m'] == m['id'] and x['pais'] == p and x['fin'] >= dia(3) and not x.get('cerrado')] for p in ('ES', 'DE', 'BE', 'PL')}
+        D = {p: [x for x in datos.values() if x['m'] == m['id'] and x['pais'] == p and x['fin'] >= dia(45 if p == 'ES' and 'Wallapop' in AVISOS else 3) and not x.get('cerrado')] for p in ('ES', 'DE', 'BE', 'PL')}
         f, R = dict(id=m['id'], nombre=m['nombre'], anos=m['anos'], paises={}), precio_espana(D['ES'])
         if D['ES']:
             f['es'] = dict(n=len(D['ES']), mediana=round(st.median(x['p'] for x in D['ES'])), km=round(st.median(x['km'] for x in D['ES'])),

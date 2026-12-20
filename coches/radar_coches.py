@@ -9,6 +9,7 @@ import danos
 import fuentes as F
 from analizar import AQUI, examina, guardar, leer, main as analizar
 from recoger import recoger
+from universo import es_el_modelo
 
 HOY = dt.datetime.now(dt.timezone.utc).date()
 
@@ -20,7 +21,7 @@ def guardar_vivos(vivos, avisos):
         v = datos.get(i) or {}
         datos[i] = {**x, 'p0': v.get('p0', x['p']), 'ini': v.get('ini', HOY.isoformat()), 'fin': HOY.isoformat()}
     lim = (HOY - dt.timedelta(days=60)).isoformat()
-    datos = {i: x for i, x in datos.items() if x['fin'] >= lim or x.get('cerrado')}
+    datos = {i: x for i, x in datos.items() if (x['fin'] >= lim or x.get('cerrado')) and es_el_modelo(x)}
     webs = cfg.get('webs', {})
     for x in vivos.values():
         webs[x['web'] + (' España' if x['web'] == 'Autohero' and x['pais'] == 'ES' else '')] = HOY.isoformat()

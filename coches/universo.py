@@ -1,5 +1,6 @@
 """Modelos que estudia el radar. Cada línea: id | nombre | coches.net | Wallapop | filtro | Autohero | Instamotion | Otomoto | 2dehands | marca BOE | filtro BOE
 El filtro es una expresión que debe cumplir el modelo del anuncio; «-» = esa web no se consulta para ese modelo."""
+import re
 T = r'''
 golf|Volkswagen Golf|volkswagen/golf|volkswagen golf|^golf(?! (sportsvan|plus))|volkswagen-golf|volkswagen/golf|volkswagen/golf|volkswagen/golf|VOLKSWAGEN|golf
 polo|Volkswagen Polo|volkswagen/polo|volkswagen polo|^polo|volkswagen-polo|volkswagen/polo|volkswagen/polo|volkswagen/polo|VOLKSWAGEN|polo
@@ -55,3 +56,53 @@ for l in T.strip().splitlines():
     U.append(dict(zip(K, p[:4] + ['|'.join(p[4:i])] + p[i:j] + [p[j], '|'.join(p[j + 1:])])))
 if __name__ == '__main__':
     for u in U: print(u)
+
+# Cómo tiene que llamarse cada modelo en el título: Otomoto cuela a veces otros coches en la búsqueda
+NOMBRE = {'golf': 'golf',
+          'polo': 'polo',
+          'tiguan': 'tiguan',
+          'troc': 't-? ?roc',
+          'passat': 'passat',
+          'touran': 'touran',
+          'a1': '\\ba1\\b',
+          'a3': '\\ba3\\b',
+          'a4': '\\ba4\\b',
+          'a5': '\\ba5\\b',
+          'q2': '\\bq2\\b',
+          'q3': '\\bq3\\b',
+          'q5': '\\bs?q5\\b',
+          'serie1': '(serie|seria|series) ?1\\b|1er|\\bm?1[1-4]\\d',
+          'serie3': '(serie|seria) ?3\\b|3er|\\bm?3[1-4]\\d',
+          'serie4': '(serie|seria) ?4\\b|4er|\\bm?4[1-4]\\d',
+          'x1': '\\bx1\\b',
+          'x3': '\\bx3\\b',
+          'clasea': 'clase a\\b|klasa a|a-klasse|\\ba ?\\d{2,3}',
+          'clasec': 'clase c\\b|klasa c|c-klasse|\\bc ?\\d{2,3}',
+          'gla': '\\bgla',
+          'glc': '\\bglc',
+          'mini': 'mini|cooper|one|jcw',
+          'countryman': 'countryman',
+          'leon': 'le[oó]n',
+          'ibiza': 'ibiza',
+          'ateca': 'ateca',
+          'formentor': 'formentor',
+          'octavia': 'octavia',
+          'superb': 'superb',
+          'kodiaq': 'kodiaq',
+          'corolla': 'corolla',
+          'chr': 'c-?hr',
+          'yaris': 'yaris',
+          'tucson': 'tucson',
+          'i30': 'i ?30',
+          'sportage': 'sportage',
+          'focus': 'focus',
+          'kuga': 'kuga',
+          'astra': 'astra',
+          'qashqai': 'qashqai',
+          'xc40': 'xc ?40',
+          'xc60': 'xc ?60',
+          'mx5': 'mx-? ?5|miata'}
+
+
+def es_el_modelo(x):
+    return x['web'] != 'Otomoto' or bool(re.search(NOMBRE[x['m']], x['t'], re.I))

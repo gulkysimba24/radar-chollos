@@ -26,10 +26,15 @@ def sigue(x):
     return False if re.search(r'Compra coches top', ti) else x['id'].split('ah')[-1][:8] in t and True
 
 
-def main(tope=420, por_web=170):
+PAUSA = {'coches.net': 6, 'Wallapop': 6}
+
+
+def main(tope=1300, por_web=100):
     D, hoy = leer('datos.json', {}), dt.datetime.now(dt.timezone.utc).date().isoformat()
     ini, hechos = time.time(), dict(miradas=0, cerradas=0)
     for web in ('coches.net', 'Wallapop', 'Autohero'):
+        if web in F.AVISOS:                                     # hoy ya ha dicho que no: no se insiste
+            continue
         L = [x for x in D.values() if x['pais'] == 'ES' and x['web'] == web and not x.get('cerrado') and x['fin'] < hoy]
         random.shuffle(L)
         L.sort(key=lambda x: x['fin'])
@@ -38,7 +43,7 @@ def main(tope=420, por_web=170):
             if time.time() - ini > tope or raras > 6:
                 break
             s = sigue(x)
-            time.sleep(1.2)
+            time.sleep(PAUSA.get(web, 1.2))
             if s is None:
                 raras += 1
                 continue

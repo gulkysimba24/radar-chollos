@@ -67,7 +67,7 @@ def cochesnet(u):
     """España. Año a año y hasta 4 páginas de cada uno (su robots.txt permite hasta la 6)."""
     for a, b in ((2015, 2016), (2017, 2017), (2018, 2018), (2019, 2019), (2020, 2020), (2021, 2021), (2022, 2022), (2023, 2023), (2024, 2025)):
         for n in range(1, 5):
-            c, t = get(f"https://www.coches.net/{u['cn']}/segunda-mano/?MinYear={a}&MaxYear={b}" + (f'&pg={n}' if n > 1 else ''))
+            c, t = get(f"https://www.coches.net/{u['cn']}/segunda-mano/?MinYear={a}&MaxYear={b}" + (f'&pg={n}' if n > 1 else ''), pausa=8)     # despacio: si va deprisa, deja de enseñar anuncios
             if c != 200:
                 return aviso('coches.net', c)
             m = re.search(r'__staticRouterHydrationData = JSON\.parse\((".*?")\);', t, re.S)
@@ -99,7 +99,7 @@ def wallapop(u):
         url = 'https://api.wallapop.com/api/v3/search?' + up.urlencode(dict(source='search_box', keywords=u['wp'], category_id=100, latitude=40.2842, longitude=-3.7942,
                                                                           order_by='newest', min_year=a, max_year=b, min_sale_price=3500))
         for _ in range(3):
-            c, t = get(url, '-H', 'X-DeviceOS: 0')
+            c, t = get(url, '-H', 'X-DeviceOS: 0', pausa=6)
             if c != 200:
                 return aviso('Wallapop', c)
             j = json.loads(t)

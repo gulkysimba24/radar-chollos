@@ -1,6 +1,7 @@
 """Recoge anuncios de todas las webs a la vez (cada web, una consulta detrás de otra). Uso: recoger.py [parte/total]"""
 import json
 import os
+import random
 import re
 import sys
 import threading
@@ -19,6 +20,7 @@ def recoger(parte=0, total=1, tope=3000):
     c = re.search(r"PLN' rate='([\d.]+)", t)
     cambio = float(c[1]) if c else 4.4
     mios = [u for k, u in enumerate(U) if k % total == parte]
+    random.shuffle(mios)                                    # si una web corta a medias, que no pierdan siempre los mismos
     anos = [a for k, a in enumerate(range(2016, 2025)) if k % total == parte]
 
     def web(nombre, trabajos):

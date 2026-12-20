@@ -1,0 +1,35 @@
+name: Radar de coches
+
+# Una pasada al día (de madrugada). Termina sola el 1 de mayo de 2027.
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coches
+  cancel-in-progress: false
+
+jobs:
+  coches:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comparar anuncios
+        run: python3 coches/radar_coches.py
+      - name: Guardar
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add coches/*.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Coches: $(date -u +%d/%m)"
+          for i in 1 2 3 4; do
+            git pull -q --rebase -X theirs && git push -q && exit 0
+            git rebase --abort 2>/dev/null; sleep 5
+          done
+          exit 1

@@ -1,0 +1,542 @@
+[
+{
+"id": "golf-gti",
+"nombre": "VW Golf 7 GTI",
+"es": [
+"volkswagen golf gti",
+"gti"
+],
+"de": "golf-gti-performance",
+"be": "golf gti 7",
+"pl": [
+"volkswagen",
+"golf"
+],
+"re": "gti",
+"no": "tcr|clubsport|\\bgtd\\b|\\bgte\\b|golf r\\b",
+"anos": [
+2017,
+2020
+],
+"cv": [
+225,
+250
+],
+"comb": "g",
+"tabla": 31700,
+"iedmt": 0.0975,
+"cn": "volkswagen/golf",
+"im": "volkswagen/golf",
+"as": "volkswagen/golf"
+},
+{
+"id": "golf-15",
+"nombre": "VW Golf 7 1.5 TSI",
+"es": [
+"volkswagen golf 1.5 tsi",
+"1\\.5"
+],
+"de": "golf-1.5-tsi",
+"be": "golf 1.5 tsi",
+"pl": [
+"volkswagen",
+"golf"
+],
+"re": "1[.,]5",
+"no": "sportsvan|golf 8|golf viii|etsi|tgi",
+"anos": [
+2017,
+2019
+],
+"cv": [
+125,
+155
+],
+"comb": "g",
+"tabla": 21900,
+"iedmt": 0.0475,
+"cn": "volkswagen/golf",
+"im": "volkswagen/golf",
+"as": "volkswagen/golf"
+},
+{
+"id": "bmw-320d-touring",
+"nombre": "BMW 320d Touring (F31)",
+"es": [
+"bmw 320d touring",
+"320.*touring"
+],
+"de": "bmw-320d-touring",
+"be": "bmw 320d touring",
+"pl": [
+"bmw",
+"seria-3"
+],
+"re": "320.*(touring|f31|combi)|touring.*320|f31",
+"no": "gran turismo|\\bgt\\b|g21",
+"anos": [
+2015,
+2019
+],
+"cv": [
+180,
+195
+],
+"comb": "d",
+"tabla": 37200,
+"iedmt": 0.0475,
+"cn": "bmw/serie-3",
+"im": "bmw/320",
+"as": "bmw/320"
+},
+{
+"id": "bmw-118i",
+"nombre": "BMW 118i (F20)",
+"es": [
+"bmw serie 1 118i",
+"118 ?i"
+],
+"de": "bmw-118i",
+"be": "bmw 118i",
+"pl": [
+"bmw",
+"seria-1"
+],
+"re": "118 ?i",
+"no": "f40|cabrio",
+"anos": [
+2015,
+2019
+],
+"cv": [
+130,
+140
+],
+"comb": "g",
+"tabla": 22900,
+"iedmt": 0.0475,
+"cn": "bmw/serie-1",
+"im": "bmw/118",
+"as": "bmw/118"
+},
+{
+"id": "audi-a3-35",
+"nombre": "Audi A3 Sportback 1.5 TFSI",
+"es": [
+"audi a3 sportback tfsi",
+"35 ?tfsi|1\\.5 ?tfsi"
+],
+"de": "audi-a3-sportback-35-tfsi",
+"be": "audi a3 sportback 35 tfsi",
+"pl": [
+"audi",
+"a3"
+],
+"re": "35 ?tfsi|1[.,]5 ?(tfsi|35)",
+"no": "e-tron|cabrio|limousine|sedan",
+"anos": [
+2017,
+2019
+],
+"cv": [
+145,
+155
+],
+"comb": "g",
+"tabla": 27000,
+"iedmt": 0.0475,
+"cn": "audi/a3",
+"im": "audi/a3",
+"as": "audi/a3"
+},
+{
+"id": "audi-a4-avant",
+"nombre": "Audi A4 Avant 2.0 TDI (B9)",
+"es": [
+"audi a4 avant tdi",
+"avant"
+],
+"de": "audi-a4-avant-2.0-tdi",
+"be": "audi a4 avant 2.0 tdi",
+"pl": [
+"audi",
+"a4"
+],
+"re": "avant",
+"no": "allroad|3[.,]0|\\bs4\\b",
+"anos": [
+2016,
+2019
+],
+"cv": [
+145,
+195
+],
+"comb": "d",
+"tabla": 38500,
+"iedmt": 0.0475,
+"cn": "audi/a4",
+"im": "audi/a4",
+"as": "audi/a4"
+},
+{
+"id": "mercedes-a200",
+"nombre": "Mercedes A200 (W177)",
+"es": [
+"mercedes clase a 200",
+"a ?200(?! ?d)"
+],
+"de": "mercedes-a-200-w177",
+"be": "mercedes a 200",
+"pl": [
+"mercedes-benz",
+"klasa-a"
+],
+"re": "200(?! ?d)",
+"no": "200 ?d\\b|\\bcla\\b|\\bgla\\b|amg a ?35",
+"anos": [
+2018,
+2021
+],
+"cv": [
+155,
+168
+],
+"comb": "g",
+"tabla": 29600,
+"iedmt": 0.0475,
+"cn": "mercedes-benz/clase-a",
+"im": "mercedes-benz/a-200",
+"as": "mercedes-benz/a-200"
+},
+{
+"id": "mini-cooper-s",
+"nombre": "MINI Cooper S (F56)",
+"es": [
+"mini cooper s",
+"cooper s\\b"
+],
+"de": "mini-cooper-s-f56",
+"be": "mini cooper s",
+"pl": [
+"mini",
+"cooper-s"
+],
+"re": "cooper s\\b|f56|f55",
+"no": "countryman|clubman|cabrio|john|jcw|paceman|cooper se|coup|roadster",
+"anos": [
+2015,
+2020
+],
+"cv": [
+180,
+200
+],
+"comb": "g",
+"tabla": 25000,
+"iedmt": 0.0475,
+"cn": "mini/mini",
+"im": "mini/cooper-s",
+"as": "mini/cooper-s"
+},
+{
+"id": "leon-cupra",
+"nombre": "Seat León Cupra 290/300",
+"es": [
+"seat leon cupra",
+"cupra"
+],
+"de": "seat-leon-cupra-300",
+"be": "seat leon cupra",
+"pl": [
+"seat",
+"leon"
+],
+"re": "cupra",
+"no": "formentor|ateca|e-hybrid|\\br\\b",
+"anos": [
+2016,
+2020
+],
+"cv": [
+285,
+305
+],
+"comb": "g",
+"tabla": 29500,
+"iedmt": 0.0975,
+"cn": "seat/leon",
+"im": "seat/leon",
+"as": "seat/leon"
+},
+{
+"id": "octavia-rs",
+"nombre": "Skoda Octavia RS",
+"es": [
+"skoda octavia rs",
+"\\brs\\b|vrs"
+],
+"de": "skoda-octavia-rs-245",
+"be": "skoda octavia rs",
+"pl": [
+"skoda",
+"octavia"
+],
+"re": "\\brs\\b|vrs",
+"no": "tdi",
+"anos": [
+2017,
+2020
+],
+"cv": [
+225,
+250
+],
+"comb": "g",
+"tabla": 28700,
+"iedmt": 0.0975,
+"cn": "skoda/octavia",
+"im": "skoda/octavia",
+"as": "skoda/octavia"
+},
+{
+"id": "tiguan-tdi",
+"nombre": "VW Tiguan 2.0 TDI 150",
+"es": [
+"volkswagen tiguan 2.0 tdi",
+"2\\.0 ?tdi"
+],
+"de": "tiguan-2.0-tdi",
+"be": "tiguan 2.0 tdi",
+"pl": [
+"volkswagen",
+"tiguan"
+],
+"re": "tdi",
+"no": "allspace",
+"anos": [
+2016,
+2020
+],
+"cv": [
+145,
+155
+],
+"comb": "d",
+"tabla": 31000,
+"iedmt": 0.0475,
+"cn": "volkswagen/tiguan",
+"im": "volkswagen/tiguan",
+"as": "volkswagen/tiguan"
+},
+{
+"id": "toyota-chr",
+"nombre": "Toyota C-HR 1.8 híbrido",
+"es": [
+"toyota c-hr hybrid",
+"c-?hr"
+],
+"de": "toyota-c-hr-hybrid",
+"be": "toyota c-hr hybrid",
+"pl": [
+"toyota",
+"c-hr"
+],
+"re": "c-?hr",
+"no": "2[.,]0|184|1[.,]2",
+"anos": [
+2017,
+2021
+],
+"cv": [
+120,
+126
+],
+"comb": "h",
+"tabla": 26800,
+"iedmt": 0,
+"cn": "toyota/c-hr",
+"im": "toyota/c-hr",
+"as": "toyota/c-hr"
+},
+{
+"id": "i30n",
+"nombre": "Hyundai i30 N",
+"es": [
+"hyundai i30 n",
+"\\bn\\b|275"
+],
+"de": "hyundai-i30-n-performance",
+"be": "hyundai i30 n",
+"pl": [
+"hyundai",
+"i30"
+],
+"re": "i30 ?n\\b|n[- ]performance",
+"no": "n[- ]?line",
+"anos": [
+2017,
+2020
+],
+"cv": [
+245,
+280
+],
+"comb": "g",
+"tabla": 29200,
+"iedmt": 0.0975,
+"cn": "hyundai/i30",
+"im": "hyundai/i30",
+"as": "hyundai/i30"
+},
+{
+"id": "golf8-15",
+"nombre": "VW Golf 8 1.5 TSI",
+"es": [
+"volkswagen golf 8 1.5 tsi",
+"golf.*1\\.5"
+],
+"de": "golf-8-1.5-tsi",
+"be": "golf 8 1.5 tsi",
+"pl": [
+"volkswagen",
+"golf"
+],
+"re": "1[.,]5",
+"no": "ehybrid|gte|tgi",
+"anos": [
+2021,
+2023
+],
+"cv": [
+125,
+155
+],
+"comb": "g",
+"tabla": 26600,
+"iedmt": 0.0475,
+"cn": "volkswagen/golf",
+"im": "volkswagen/golf",
+"as": "volkswagen/golf"
+},
+{
+"id": "a3-8y",
+"nombre": "Audi A3 35 TFSI (2021+)",
+"es": [
+"audi a3 35 tfsi",
+"35 ?tfsi|1\\.5"
+],
+"de": "audi-a3-35-tfsi",
+"be": "audi a3 35 tfsi",
+"pl": [
+"audi",
+"a3"
+],
+"re": "35 ?tfsi|1[.,]5",
+"no": "e-tron|tfsi ?e|40 ?tfsi|cabrio",
+"anos": [
+2021,
+2023
+],
+"cv": [
+145,
+155
+],
+"comb": "g",
+"tabla": 29000,
+"iedmt": 0.0475,
+"cn": "audi/a3",
+"im": "audi/a3",
+"as": "audi/a3"
+},
+{
+"id": "formentor-15",
+"nombre": "Cupra Formentor 1.5 TSI",
+"es": [
+"cupra formentor 1.5 tsi",
+"1\\.5"
+],
+"de": "cupra-formentor-1.5-tsi",
+"be": "cupra formentor 1.5",
+"pl": [
+"cupra",
+"formentor"
+],
+"re": "1[.,]5|formentor",
+"no": "\\bvz\\b|hybrid|2[.,]0|1[.,]4",
+"anos": [
+2020,
+2023
+],
+"cv": [
+145,
+155
+],
+"comb": "g",
+"tabla": 28100,
+"iedmt": 0.0475,
+"cn": "cupra/formentor",
+"im": "cupra/formentor",
+"as": "cupra/formentor"
+},
+{
+"id": "troc-15",
+"nombre": "VW T-Roc 1.5 TSI",
+"es": [
+"volkswagen t-roc 1.5 tsi",
+"1\\.5"
+],
+"de": "vw-t-roc-1.5-tsi",
+"be": "vw t-roc 1.5 tsi",
+"pl": [
+"volkswagen",
+"t-roc"
+],
+"re": "1[.,]5",
+"no": "cabrio",
+"anos": [
+2018,
+2023
+],
+"cv": [
+145,
+155
+],
+"comb": "g",
+"tabla": 27000,
+"iedmt": 0.0475,
+"cn": "volkswagen/t-roc",
+"im": "volkswagen/t-roc",
+"as": "volkswagen/t-roc"
+},
+{
+"id": "bmw-320d-g21",
+"nombre": "BMW 320d Touring (G21)",
+"es": [
+"bmw 320d touring",
+"320.*touring"
+],
+"de": "bmw-320d-touring-g21",
+"be": "bmw 320d touring",
+"pl": [
+"bmw",
+"seria-3"
+],
+"re": "320.*(touring|g21|combi)|touring.*320|g21",
+"no": "f31|gran turismo",
+"anos": [
+2020,
+2023
+],
+"cv": [
+180,
+200
+],
+"comb": "d",
+"tabla": 43000,
+"iedmt": 0.0475,
+"cn": "bmw/serie-3",
+"im": "bmw/320",
+"as": "bmw/320"
+}
+]

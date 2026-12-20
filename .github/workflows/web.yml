@@ -32,6 +32,9 @@ jobs:
           MAPA_URL: ${{ vars.MAPA_URL }}
         run: python3 main.py --web
 
+      - name: Catálogo de reserva (GitHub Pages)
+        run: python3 -c "import main; main.exportar_stock_va()"
+
       - name: Guardar estado
         if: always()
         run: |

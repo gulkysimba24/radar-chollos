@@ -63,9 +63,9 @@ nav.tabs .badge { position: absolute; top: 7px; left: calc(50% + 6px); min-width
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
 .tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 9px 10px 8px; text-align: left; position: relative; overflow: hidden; }
 button.tile { cursor: pointer; }
-.tile::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c, var(--line2)); }
-.tile b { display: block; font: 800 27px/1 "Barlow Condensed", sans-serif; color: var(--c, var(--ink)); white-space: nowrap; }
-.tile span { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile[class*=" "] { border-color: color-mix(in srgb, var(--c) 38%, var(--line)); background: color-mix(in srgb, var(--c) 7%, var(--surface)); }
+.tile b { display: block; font: 800 27px/1 "Barlow Condensed", sans-serif; color: var(--c, var(--ink)); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tile span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 12px; line-height: 1.3; color: var(--muted); font-weight: 600; margin-top: 4px; overflow: hidden; }
 .tile[aria-pressed="true"] { background: var(--surface2); border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset; }
 .tile.chollazo { --c: var(--chollazo); } .tile.bueno { --c: var(--bueno); } .tile.normal { --c: var(--normal); }
 .tile.trampa { --c: var(--trampa); border-style: dashed; } .tile.regatear { --c: var(--regatear); } .tile.trampa[aria-pressed="true"] { border-style: solid; }
@@ -367,7 +367,7 @@ dialog .df .btn { flex: 1; }
   .rango2 { width: 130px; }
   input[type=range] { width: 110px; }
   h1 { font-size: 24px; }
-  .tile { padding: 8px 8px 7px 11px; }
+  .tile { padding: 9px 10px 8px; }
   .tile b { font-size: 23px; }
   .tile span { font-size: 11px; }
   .seg button { padding: 6px 10px; font-size: 13px; }
@@ -375,6 +375,19 @@ dialog .df .btn { flex: 1; }
   .foto { width: 56px; height: 56px; }
 }
 .plan-b{position:relative;height:14px;border-radius:7px;background:var(--line);margin:26px 0 28px}.plan-b>i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}.plan-b .marca{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);opacity:.7}.plan-b .marca span{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}.plan-b .arr{top:-18px}.plan-b .ab{bottom:-18px}
+::selection { background: color-mix(in srgb, var(--lab) 35%, transparent); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--lab); outline-offset: 2px; }
+input, select, textarea { caret-color: var(--lab); }
+table { font-variant-numeric: tabular-nums; }
+.va-hoy { border: 1px solid color-mix(in srgb, var(--lab) 35%, var(--line)); background: color-mix(in srgb, var(--lab) 6%, var(--surface)); border-radius: var(--r); padding: 12px 14px; margin-bottom: 12px; }
+.va-hoy .fila { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.va-hoy .grande { font: 800 30px/1 "Barlow Condensed", sans-serif; color: var(--lab); font-variant-numeric: tabular-nums; }
+.va-hoy .b { height: 8px; border-radius: 4px; background: var(--line); margin: 10px 0 6px; overflow: hidden; }
+.va-hoy .b i { display: block; height: 100%; background: var(--lab); border-radius: 4px; transition: width .6s cubic-bezier(.16,1,.3,1); }
+.va-hoy small { color: var(--muted); font-size: 12.5px; }
+.va-filtro { display: flex; gap: 8px; margin: 0 0 12px; }
+.va-filtro input { flex: 1; min-width: 0; }
+.va-filtro select { flex: 0 0 auto; }
 </style>
 </head>
 <body>
@@ -514,6 +527,7 @@ dialog .df .btn { flex: 1; }
   <section id="v-va" data-vista="va" hidden>
     <h2>🥤 VA · bebidas energéticas</h2>
     <p class="sub">Cajas de 10 unidades. El dinero sale y entra de la <b>misma caja</b> que los móviles; las cuentas de cada negocio van aparte.</p>
+    <div class="va-hoy" id="va-hoy"></div>
     <div class="tiles t2" id="va-tiles"></div>
     <div class="va-btns">
       <button class="btn verde" type="button" id="va-btn-venta">💶 Venta / reserva</button>
@@ -526,6 +540,8 @@ dialog .df .btn { flex: 1; }
     </div>
     <button class="btn" type="button" id="va-btn-gasto" style="width:100%;margin:-6px 0 14px;border-color:var(--ofrece);color:var(--ofrece)">🧾 Apuntar otro gasto de VA (envíos, bolsas, hielo…)</button>
     <h2>Sabores y stock</h2>
+    <div class="va-filtro"><input type="search" id="va-buscar" placeholder="Buscar sabor…" aria-label="Buscar sabor" autocomplete="off">
+      <select id="va-orden" aria-label="Ordenar sabores"><option value="">Orden normal</option><option value="vend">Más vendidos</option><option value="poco">Menos stock</option><option value="az">A–Z</option></select></div>
     <div class="va-grid" id="va-prods"></div>
     <details id="va-agot" style="margin-top:12px" hidden><summary style="cursor:pointer;font-weight:700;color:var(--muted)">Agotados (<span id="va-agot-n"></span>)</summary><div class="va-grid" id="va-agot-g" style="margin-top:10px;opacity:.75"></div></details>
     <h2 style="margin-top:22px">Cómo nos va</h2>
@@ -1741,7 +1757,7 @@ function serieDinero() {
 // gráfico de líneas en SVG con línea de lectura y ventanita al pasar el dedo
 function graficoLineas(el, puntos, series, fmtY = v => eur(v)) {
   if (!puntos.length) { el.innerHTML = ''; return; }
-  const W = Math.max(280, el.clientWidth || 600), H = 190, ml = 52, mr = 10, mt = 10, mb = 24;
+  const W = Math.max(280, el.clientWidth || Math.min(860, document.documentElement.clientWidth - 56)), H = 190, ml = 52, mr = 10, mt = 10, mb = 24;
   const vals = series.flatMap(s => puntos.map(p => p[s.k]));
   let lo = Math.min(0, ...vals), hi = Math.max(...vals, 10); const pad = (hi - lo) * 0.08; hi += pad;
   const n = puntos.length, X = i => ml + (n === 1 ? (W - ml - mr) / 2 : i * (W - ml - mr) / (n - 1)), Y = v => mt + (hi - v) * (H - mt - mb) / (hi - lo || 1);
@@ -1768,7 +1784,7 @@ function graficoLineas(el, puntos, series, fmtY = v => eur(v)) {
 }
 function graficoBarras(el, datos, color) {
   if (!datos.length) { el.innerHTML = ''; return; }
-  const W = Math.max(280, el.clientWidth || 600), H = 170, ml = 48, mr = 8, mt = 18, mb = 24;
+  const W = Math.max(280, el.clientWidth || Math.min(860, document.documentElement.clientWidth - 56)), H = 170, ml = 48, mr = 8, mt = 18, mb = 24;
   const vals = datos.map(d => d.v); let lo = Math.min(0, ...vals), hi = Math.max(10, ...vals) * 1.12;
   const Y = v => mt + (hi - v) * (H - mt - mb) / (hi - lo || 1), bw = Math.min(46, (W - ml - mr) / datos.length * 0.6), step = (W - ml - mr) / datos.length;
   const barras = datos.map((d, i) => { const x = ml + step * i + (step - bw) / 2, y0 = Y(0), y1 = Y(d.v), h = Math.max(1, Math.abs(y1 - y0));
@@ -2094,7 +2110,19 @@ function vaCuentas() {
   const reservado = X.filter(x => x.estado === 'reservado').reduce((s, x) => s + x.unidades * num(x.precio), 0);
   return { por, cu, invertido, ingresado, beneficio, valorStock, uds, res, vend, reservado };
 }
+function vaFiltrar() {
+  const q = ($('#va-buscar')?.value || '').trim().toLowerCase(), o = $('#va-orden')?.value || '', g = $('#va-prods');
+  if (!g) return;
+  const cs = $$('#va-prods .va-prod, #va-agot-g .va-prod');
+  cs.forEach(e => e.hidden = !!q && !e.dataset.n.includes(q));
+  if (o) { const k = { vend: (a, b) => b.dataset.vend - a.dataset.vend, poco: (a, b) => a.dataset.libre - b.dataset.libre, az: (a, b) => a.dataset.n.localeCompare(b.dataset.n) }[o];
+    g.append(...$$('#va-prods .va-prod').sort(k)); }
+  if (q && $('#va-agot') && cs.some(e => !e.hidden && e.closest('#va-agot'))) $('#va-agot').open = true;
+}
+document.addEventListener('input', e => { if (e.target.id === 'va-buscar') vaFiltrar(); });
+document.addEventListener('change', e => { if (e.target.id === 'va-orden') { escribir('radar-va-orden', e.target.value); renderVA(); } });
 function renderVA() {
+  if ($('#va-orden') && !$('#va-orden').dataset.ok) { $('#va-orden').dataset.ok = 1; $('#va-orden').value = leer('radar-va-orden', '') || ''; }
   const V = registro.va || {}, c = vaCuentas(), fin = finResumen();
   const gVA = (registro.gastos || []).filter(g => g.negocio === 'va'), gastVA = gVA.reduce((s, g) => s + (num(g.importe) || 0), 0), neto = c.beneficio - gastVA;
   $('#badge-va').hidden = !c.res; $('#badge-va').textContent = c.res;
@@ -2107,7 +2135,7 @@ function renderVA() {
     <div class="tile ambar"><b>${eur(c.reservado)}</b><span>Reservado sin cobrar</span></div>
     <div class="tile"><b>${fin ? eur(fin.caja) : '—'}</b><span>Caja común (móviles + VA)</span></div>`;
   const ps = Object.values(c.por);
-  $('#va-prods').innerHTML = ps.length ? ps.map(o => `<div class="va-prod" data-agot="${o.libre <= 0 && !(o.p.llega && o.p.llega > hoyISO()) ? 1 : ''}">
+  $('#va-prods').innerHTML = ps.length ? ps.map(o => `<div class="va-prod" data-agot="${o.libre <= 0 && !(o.p.llega && o.p.llega > hoyISO()) ? 1 : ''}" data-n="${esc(o.p.nombre.toLowerCase())}" data-libre="${o.libre}" data-vend="${o.vend}">
       <div class="va-foto">${o.p.foto ? `<img src="${esc(vaFoto(o.p.foto))}" alt="${esc(o.p.nombre)}" loading="lazy">` : '🥤'}</div>
       <div class="in"><b class="n">${esc(o.p.nombre)}</b>${o.p.llega && o.p.llega > hoyISO() ? `<span class="va-pill res">⏳ Llega ${esc(fecha(o.p.llega))} · solo reserva</span>` : ''}
         <div><span class="stock ${o.libre <= 0 ? 'cero' : o.libre < 5 ? 'poco' : ''}">${o.libre}</span> libres${o.res ? ` · <span class="va-pill res">${o.res} reserv.</span>` : ''}</div>
@@ -2147,6 +2175,15 @@ function renderVA() {
       : `<div class="venta-row" data-va-borrar-caja="${esc(m.x.id)}" style="cursor:pointer"><div><b>📦 ${m.x.cajas} caja${m.x.cajas > 1 ? 's' : ''} de ${esc(nom(m.x.producto))}</b><div class="d">${esc(fecha(m.x.fecha))} · ${m.x.cajas * m.x.unidades} uds. · ${eur2(num(m.x.precio))}/caja${m.x.quien ? ' · ' + esc(m.x.quien) : ''}</div></div><div class="p" style="color:var(--ofrece)">−${eur2(num(m.x.total))}</div></div>`).join('')
     : '<div class="empty">Aún no hay ventas ni compras.</div>';
   { const ag = $$('#va-prods [data-agot="1"]'); $('#va-agot-g').replaceChildren(...ag); $('#va-agot-n').textContent = ag.length; $('#va-agot').hidden = !ag.length; }
+  vaFiltrar();
+  { const hoy = hoyISO(), vh = (V.ventas || []).filter(x => x.estado === 'vendido' && x.fecha === hoy), uh = vh.reduce((s, x) => s + x.unidades, 0);
+    const bh = vh.reduce((s, x) => s + x.unidades * (num(x.precio) - (c.cu[x.producto] || 0)), 0);
+    const t0 = new Date(hoy + 'T12:00'), dw = (t0.getDay() + 6) % 7, lun = isoDe(new Date(t0 - dw * 864e5)), ms = Object.assign({ semana: 28 }, V.metas || {}).semana;
+    const antes = (V.ventas || []).filter(x => x.estado === 'vendido' && x.fecha >= lun && x.fecha < hoy).reduce((s, x) => s + x.unidades, 0);
+    const meta = Math.max(1, Math.ceil((ms - antes) / (7 - dw)));
+    $('#va-hoy').innerHTML = `<div class="fila"><span><b>Hoy</b> · ${vh.length} venta${vh.length === 1 ? '' : 's'}</span><span class="grande">${uh} <small style="font:600 13px Inter,sans-serif">de ${meta} uds</small></span></div>
+      <div class="b"><i style="width:${Math.min(100, uh / meta * 100)}%"></i></div>
+      <small>${uh >= meta ? '✅ Meta de hoy cumplida' : `${meta - uh === 1 ? 'Falta 1 ud' : `Faltan ${meta - uh} uds`} para ir al día con la meta semanal (${ms})`} · beneficio hoy <b style="color:var(--bueno)">${signo(Math.round(bh))}</b></small>`; }
   $$('[data-va-vender]').forEach(b => b.onclick = () => vaAbrirVenta(null, b.dataset.vaVender));
   $$('[data-va-caja]').forEach(b => b.onclick = () => vaAbrirCaja(b.dataset.vaCaja));
   $$('[data-va-edit]').forEach(b => b.onclick = () => vaAbrirProd((V.productos || []).find(p => p.id === b.dataset.vaEdit)));

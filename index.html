@@ -2315,8 +2315,13 @@ function renderEstVA() {
   $('#ev-metas').innerHTML = barra('Esta semana', udsSem, metas.semana, x => x + ' uds') + barra('Este mes', Math.round(benMes), metas.mes, eur) + `<p class="sub" style="font-size:12px">Meta semanal: <b>${metas.semana} uds = ${(metas.semana / 7).toFixed(1).replace('.', ',')} al día</b> (unos ${Math.ceil(metas.semana / 7 / 1.6)} clientes al día, que de media se llevan 1,6). Esta semana os faltan <b>${Math.max(0, metas.semana - udsSem)} uds</b> en ${7 - ((t0.getDay() + 6) % 7)} días. Para el mes os faltan ${eur(Math.max(0, metas.mes - benMes))}: unas ${Math.max(0, Math.ceil((metas.mes - benMes) / 3.2 / Math.max(1, finM - dM + 1)))} uds/día.</p>`;
   const fm = $('#f-metas'); if (document.activeElement?.form !== fm) { fm.semana.value = metas.semana; fm.mes.value = metas.mes; }
   // plan a largo plazo: dinero para el negocio nuevo el 30 de abril
-  { const P = Object.assign({ fin: '2027-04-30', minimo: 2300, realista: 2700, ambicioso: 3100, inicio: '2026-12-19', base: 1131 }, V.plan || {});
-    const fr = finResumen() || {}, ahora = (fr.total || 0) - (fr.deuda || 0), dIni = new Date(P.inicio + 'T12:00'), dFin = new Date(P.fin + 'T12:00');
+  { const P = Object.assign({ fin: '2027-04-30', minimo: 2000, realista: 2400, ambicioso: 2800, inicio: '2026-12-19', base: 1131 }, V.plan || {});
+    const fr = finResumen() || {}, stockCoste = Object.values(c.por).reduce((s, o) => s + Math.max(0, o.stock) * (o.cu || 0), 0);
+    // dinero real: caja + stock a lo que costó (el beneficio cuenta al vender, no antes) − Klarna pendiente
+    const ahora = (fr.caja || 0) + stockCoste + (fr.stockMov || 0) - (fr.deuda || 0);
+    const benDesde = vend.filter(x => x.fecha >= P.inicio).reduce((s, x) => s + x.unidades * (num(x.precio) - (c.cu[x.producto] || 7)), 0);
+    const gasDesde = (registro.gastos || []).filter(g => g.categoria !== 'Klarna' && (g.fecha || '') >= P.inicio).reduce((s, g) => s + (num(g.importe) || 0), 0);
+    P.base = Math.round(ahora - benDesde + gasDesde), dIni = new Date(P.inicio + 'T12:00'), dFin = new Date(P.fin + 'T12:00');
     const frac = Math.max(0, Math.min(1, (t0 - dIni) / (dFin - dIni))), esperado = P.base + (P.realista - P.base) * frac, dif = ahora - esperado;
     const quedanD = Math.max(1, Math.round((dFin - t0) / D)), falta = Math.max(0, P.realista - ahora), udsDia = falta / 3.2 / quedanD;
     const pct = v => Math.max(0, Math.min(100, v / (P.ambicioso * 1.05) * 100));
@@ -2330,7 +2335,7 @@ function renderEstVA() {
       Faltan ${quedanD} días: hacen falta <b>${udsDia.toFixed(1).replace('.', ',')} uds/día</b> (~${Math.round(udsDia * 7)} a la semana).</p></div>
       <div class="scroll"><table><tr><th>Mes</th><th>Mínimo</th><th>Realista</th><th>Ambicioso</th><th>Hecho</th></tr>${meses.map(m => { const h = benM[m]; const r = porMes('realista', m);
         return `<tr><td>${MESES[+m.slice(5) - 1]}</td><td>${eur(porMes('minimo', m))}</td><td><b>${eur(r)}</b></td><td>${eur(porMes('ambicioso', m))}</td><td>${h == null || m > mesI ? '—' : `<b style="color:${h >= r ? 'var(--bueno)' : 'var(--ofrece)'}">${eur(h)}</b>${m === mesI ? ' (en curso)' : ''}`}</td></tr>`; }).join('')}</table></div>
-      <details class="como"><summary>¿De dónde sale esta meta?</summary><p>Empezáis el ${fecha(P.inicio)} con ${eur(P.base)} (caja + stock a precio de venta, con Klarna ya descontado). Ganáis ~3,20 € por unidad. Al ritmo de las últimas semanas (~4 uds/día) se llega a unos ${eur(P.realista)} el 30 de abril; a 3/día, ${eur(P.minimo)}; a 5/día, ${eur(P.ambicioso)}. «Hecho» es el beneficio de las ventas, igual que en Registro; los gastos pequeños ya se restan en la barra de dinero de arriba.</p>
+      <details class="como"><summary>¿De dónde sale esta meta?</summary><p>Empezáis el ${fecha(P.inicio)} con ${eur(P.base)} (caja + stock a lo que os costó, con Klarna ya descontado; el beneficio cuenta cuando se vende). Ganáis ~3,20 € por unidad. A ~4 uds/día se llega a unos ${eur(P.realista)} el 30 de abril; a 3/día, ${eur(P.minimo)}; a 5/día, ${eur(P.ambicioso)}. «Hecho» es el beneficio de las ventas, igual que en Registro; los gastos pequeños ya se restan en la barra de dinero de arriba.</p>
       <p><b>Para tenerlo todo en dinero el 30 de abril</b>: el último pedido de cajas debería ser a principios de abril (~${Math.round(4 * 25)} uds) y no comprar más a partir de ahí, para que el stock se acabe a final de mes.</p></details>`; }
   // gráfica 1: 30 días, con números y detalle al tocar
   { const s = $('#ev-g1'), tt = $('#ev-t1'), W = s.clientWidth || 340, H = 240, pl = 26, pr = 8, pt = 22, pb = 24, ds = Array.from({ length: 30 }, (_, i) => isoDe(t0 - (29 - i) * D)), v = ds.map(d => dia[d] || 0), mx = Math.ceil(Math.max(4, ...v) * 1.15), bw = (W - pl - pr) / 30;

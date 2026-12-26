@@ -1,0 +1,14 @@
+name: Precios de tienda (CeX)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['reventa/cex.py']
+permissions:
+  contents: write
+jobs:
+  cex:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python reventa/cex.py

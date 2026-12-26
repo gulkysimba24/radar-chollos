@@ -8,6 +8,7 @@ import random
 import subprocess
 import sys
 import time
+import urllib.parse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -95,7 +96,13 @@ def buscar(est, wp):
     ma = []
     for q in [todas[(k + i) % len(todas)] for i in range(8)]:
         try:
-            ma += milanuncios.buscar(q, 60, categoria='')
+            code, j = milanuncios._get(milanuncios.API + '?' + urllib.parse.urlencode({'text': q, 'province': 28, 'sort': 'date', 'limit': 60, 'offset': 0}))
+            ads = (j.get('ads') or []) if isinstance(j, dict) else []
+            ma += [milanuncios.a_item(ad) for ad in ads if ad.get('transaction', 'supply') == 'supply']
+            if code != 200:
+                print('aviso: Milanuncios respondió', code, file=sys.stderr)
+                break
+            time.sleep(0.4)
         except Exception as e:
             print('aviso: Milanuncios', q, e, file=sys.stderr)
     unicos = {x['id']: x for x in res + ma if x.get('id')}

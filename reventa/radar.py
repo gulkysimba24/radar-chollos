@@ -1,0 +1,287 @@
+"""Radar de reventa: una pasada. Busca anuncios nuevos, sigue los que hay, estudia y publica.
+
+Guarda en reventa/datos/: estado.json (memoria del bot), productos.json y chollos.json (lo que lee la web).
+"""
+import json
+import os
+import random
+import subprocess
+import sys
+import time
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [AQUI, os.path.dirname(AQUI)]
+import analisis
+import catalogo
+import estudio as E
+import filtros
+import milanuncios
+import wallapop
+
+DATOS = os.path.join(AQUI, 'datos')
+WEB = 'https://gulkysimba24.github.io/radar-chollos/reventa/'
+MAX_POR_PRODUCTO = 130       # anuncios seguidos a la vez de cada modelo: de sobra para el estudio
+REVISAR = int(os.environ.get('REVISAR', 420))
+DIAS_SEGUIR, DIAS_ESTUDIO = 30, 75
+AVISOS_DIA, SILENCIO = 10, (0, 8)
+ahora = int(time.time() * 1000)
+
+
+def cargar(n, d):
+    try:
+        with open(os.path.join(DATOS, n), encoding='utf-8') as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return d
+
+
+def guardar(n, x):
+    os.makedirs(DATOS, exist_ok=True)
+    with open(os.path.join(DATOS, n), 'w', encoding='utf-8') as f:
+        json.dump(x, f, ensure_ascii=False, separators=(',', ':'))
+
+
+def preparar(it):
+    try:
+        p = float(it['price']['amount'])
+    except (KeyError, TypeError, ValueError):
+        return None
+    loc, sh = it.get('location') or {}, it.get('shipping') or {}
+    tit, desc = it.get('title') or '', it.get('description') or ''
+    tienda = wallapop.flag(it.get('is_top_profile')) or wallapop.flag(it.get('is_refurbished')) or wallapop.flag(it.get('has_warranty'))
+    m, clase, fallos, cap, motivo = filtros.clasificar(tit, desc, tienda)
+    if not m:
+        return None
+    fam = catalogo.FAMILIAS[m['fam']]
+    if clase in ('limpio', 'extras', 'facil', 'nuevo') and not m['min'] * .6 <= p <= m['max']:
+        clase, motivo = 'dudoso', 'precio que no cuadra con ese modelo'
+    fotos = [((x.get('urls') or {}).get('medium') or '') for x in (it.get('images') or [])[:1]]
+    return {'id': it['id'], 'm': m['id'], 'cap': (cap if cap != '?' else None) if fam['cap'] else None, 'c': clase, 'mo': motivo, 'ff': fallos,
+            'p': p, 'p0': p, 'pub': int(it.get('created_at') or ahora), 'vis': ahora, 'rev': ahora, 'z': loc.get('city'),
+            'km': analisis.km(loc.get('latitude'), loc.get('longitude')), 'u': it.get('user_id'),
+            'envio': bool(sh.get('user_allows_shipping', sh.get('item_is_shippable'))), 't': tit[:90], 'foto': fotos[0] if fotos else '',
+            'url': it.get('url') or f"https://es.wallapop.com/item/{it.get('web_slug')}", 'res': wallapop.flag(it.get('reserved'))}
+
+
+def buscar(est):
+    """Lo más nuevo de cada producto en toda España; la primera vez, varias páginas para arrancar con datos."""
+    primera = not est['seguidos']
+    consultas = []
+    for f in catalogo.FAMILIAS.values():
+        for q in f['busca']:
+            consultas.append((q, 5 if primera else 1, 700, 'newest'))
+    # cerca de casa también, para no perder ningún chollo que se pueda recoger en mano (por turnos)
+    todas = [q for f in catalogo.FAMILIAS.values() for q in f['busca']]
+    k = est.get('turno', 0)
+    consultas += [(todas[(k + i) % len(todas)], 1, 30, 'newest') for i in range(14)]
+    est['turno'] = (k + 14) % len(todas)
+
+    def uno(c):
+        time.sleep(random.random())
+        return wallapop.buscar(c[0], c[1], radio_km=c[2], orden=c[3], precio_max=1300, precio_min=18, categoria=None)
+    with ThreadPoolExecutor(3) as ex:
+        res = [x for l in ex.map(uno, consultas) for x in l]
+    ma = []
+    for q in [todas[(k + i) % len(todas)] for i in range(8)]:
+        try:
+            ma += milanuncios.buscar(q, 60, categoria='')
+        except Exception as e:
+            print('aviso: Milanuncios', q, e, file=sys.stderr)
+    unicos = {x['id']: x for x in res + ma if x.get('id')}
+    print(f'{len(consultas)} búsquedas, {len(res)} de Wallapop, {len(ma)} de Milanuncios, {len(unicos)} distintos')
+    if res:
+        x = res[0]
+        print('campos:', sorted(x), 'envío:', x.get('shipping'))
+    return list(unicos.values())
+
+
+def revisar(est):
+    """Mira si los anuncios seguidos se han vendido. Solo «vendido» confirmado cuenta para los precios."""
+    S = est['seguidos']
+    lote = [i for i, x in sorted(S.items(), key=lambda kv: kv[1]['rev']) if ahora - x['rev'] > 2 * 3600000][:REVISAR]
+    with ThreadPoolExecutor(4) as ex:
+        dets = list(ex.map(lambda i: (i, wallapop.detalle(i)), lote))
+    n = defaultdict(int)
+
+    def cerrar(i, como, fin):
+        x = S.pop(i)
+        x.update(como=como, fin=max(min(fin, ahora), x['vis']))
+        for k in ('foto', 'rev', 'mo', 'ff', 'envio', 'res'):
+            x.pop(k, None)
+        est['cerrados'].append(x)
+        n[como] += 1
+    for i, d in dets:
+        x = S[i]
+        if d == 'error':
+            n['error'] += 1
+            continue
+        if d is None:
+            cerrar(i, 'retirado', (x['rev'] + ahora) // 2)
+            continue
+        p = ((d.get('price') or {}).get('cash') or {}).get('amount')
+        if p:
+            x['p'] = float(p)
+        cond = ((d.get('type_attributes') or {}).get('condition') or {}).get('value')
+        if cond and not x.get('est'):
+            x['est'] = cond
+            if x['c'] == 'limpio' and cond in ('has_given_it_all', 'un_opened', 'unopened'):
+                x['c'] = 'roto' if cond == 'has_given_it_all' else 'nuevo'
+        if wallapop.flag(d.get('sold')):
+            md = d.get('modified_date') or ahora / 1000
+            cerrar(i, 'vendido', int(md if md > 1e12 else md * 1000))
+        elif ahora - x['pub'] > DIAS_SEGUIR * E.DIA:
+            cerrar(i, 'no', ahora)
+        else:
+            x['rev'], x['res'] = ahora, wallapop.flag(d.get('reserved'))
+    est['cerrados'] = [x for x in est['cerrados'] if x['fin'] > ahora - DIAS_ESTUDIO * E.DIA]
+    print('revisados', len(lote), dict(n))
+
+
+def clave(x):
+    return x['m'] + ('|' + x['cap'] if x.get('cap') else '')
+
+
+def estudiar(est):
+    ce, ac = defaultdict(list), defaultdict(list)
+    for x in est['cerrados']:
+        ce[clave(x)].append(x)
+    for x in est['seguidos'].values():
+        ac[clave(x)].append(x)
+    prods = {}
+    for k in set(ce) | set(ac):
+        mid, _, cap = k.partition('|')
+        m = catalogo.MODELOS.get(mid)
+        if not m:
+            continue
+        fam = catalogo.FAMILIAS[m['fam']]
+        if fam['cap'] and not cap:
+            continue                              # sin saber la capacidad no se puede comparar
+        prods[k] = E.producto(m, cap or None, fam, ce[k], ac[k], ahora)
+    return prods
+
+
+def valorar(a, prods):
+    """¿Es chollo? Devuelve la ficha para la web o None."""
+    if a['c'] not in ('limpio', 'extras', 'facil') or a.get('res'):
+        return None
+    m = catalogo.MODELOS[a['m']]
+    fam = catalogo.FAMILIAS[m['fam']]
+    k, nota = clave(a), ''
+    if fam['cap'] and not a.get('cap'):          # no dice la capacidad: se calcula con la más barata y se avisa
+        op = [p for p in prods.values() if p['modelo'] == a['m'] and p.get('venta')]
+        if not op:
+            return None
+        pr = min(op, key=lambda p: p['venta'])
+        nota = f"No dice la capacidad: calculado como {pr['cap']}. Pregúntala."
+    else:
+        pr = prods.get(k)
+    if not pr or not pr.get('venta'):
+        return None
+    traer, como = E.coste_compra(a, fam)
+    if traer is None:
+        return None
+    arreglo = sum(fam['arreglo'].get(f, 20) for f in a['ff'])
+    neta = pr['venta'] * E.REGATEO
+    maxp = E.maximo(neta, traer + arreglo)
+    if a['p'] > maxp * 1.10 or maxp < 15:
+        return None
+    paga = min(a['p'], maxp)
+    ben = neta - traer - arreglo - paga
+    riesgo = a['p'] < .55 * pr['media']
+    return {'id': a['id'], 'prod': pr['id'], 'nombre': pr['nombre'], 'cap': pr['cap'], 'fam': m['fam'], 'titulo': a['t'], 'foto': a['foto'], 'url': a['url'],
+            'p': a['p'], 'p0': a['p0'], 'max': maxp, 'oferta': int(min(a['p'] * .9, maxp) // 5 * 5) if a['p'] > 40 else int(min(a['p'] * .9, maxp)), 'venta': pr['venta'], 'traer': round(traer, 1), 'como': como, 'arreglo': arreglo, 'fallos': a['ff'],
+            'ben': round(ben), 'dias': pr['dias'], 'eur_dia': round(ben / (pr['dias'] + 1), 2), 'km': a['km'], 'z': a['z'], 'pub': a['pub'],
+            'tipo': 'sospecha' if riesgo else 'regatear' if a['p'] > maxp else 'chollo', 'fiab': pr['fiab'], 'ventas': pr['ventas'],
+            'extras': a['mo'] if a['c'] == 'extras' else '', 'nota': nota, 'falsos': bool(fam.get('falsos')), 'caro': paga > E.TOPE}
+
+
+def avisar(ch, est):
+    url = os.environ.get('DISCORD_REVENTA', '').strip()
+    hora = datetime.now(ZoneInfo('Europe/Madrid'))
+    dia = hora.strftime('%Y-%m-%d')
+    av = est.setdefault('avisos', {'dia': dia, 'n': 0, 'ids': []})
+    if av['dia'] != dia:
+        av.update(dia=dia, n=0)
+    if not url:
+        print('avisos: falta el secreto DISCORD_REVENTA')
+        return
+    if SILENCIO[0] <= hora.hour < SILENCIO[1]:
+        return
+    buenos = [c for c in ch if c['tipo'] == 'chollo' and not c['caro'] and c['fiab'] in ('buena', 'alta') and c['id'] not in av['ids'] and c['pub'] > ahora - 2 * E.DIA]
+    for c in buenos[:max(0, min(3, AVISOS_DIA - av['n']))]:
+        donde = f"{c['z'] or '?'}, a {c['km']} km" if c['como'] != 'envio' else f"Con envío desde {c['z'] or '?'}"
+        lineas = [f"Piden **{c['p']:.0f} €**. Ofrece {c['oferta']} €, máximo {c['max']} €.", f"Se vende por {c['venta']} € en unos {c['dias']:.0f} días.",
+                  f"Ganas unos **{c['ben']} €** ({c['eur_dia']:.1f} € al día).", donde]
+        lineas += [f"Arreglo: {', '.join(c['fallos'])}, unos {c['arreglo']} €."] if c['fallos'] else []
+        lineas += [c['nota']] if c['nota'] else []
+        emb = {'title': f"{c['nombre']} {c['cap'] or ''}".strip(), 'url': c['url'], 'description': '\n'.join(lineas), 'color': 0x1F6FEB}
+        if c['foto']:
+            emb['thumbnail'] = {'url': c['foto']}
+        r = subprocess.run(['curl', '-s', '-m', '20', '-o', '/dev/null', '-w', '%{http_code}', '-H', 'Content-Type: application/json', '-d',
+                            json.dumps({'embeds': [emb], 'content': f"[Ver en tu radar]({WEB}#{c['id']})"}), url], capture_output=True, text=True).stdout
+        if r.startswith('2'):
+            av['n'] += 1
+            av['ids'] = (av['ids'] + [c['id']])[-400:]
+        else:
+            print('aviso: Discord respondió', r, file=sys.stderr)
+
+
+def main():
+    est = cargar('estado.json', {'seguidos': {}, 'cerrados': [], 'inicio': ahora})
+    S, cerr = est['seguidos'], {x['id'] for x in est['cerrados']}
+    primera = not S
+    items = buscar(est)
+    if not items:
+        sys.exit('Wallapop no ha devuelto nada: no se toca lo guardado')
+    cuenta, clases, sueltos = defaultdict(int), defaultdict(int), {}
+    for x in S.values():
+        cuenta[clave(x)] += 1
+    for it in items:
+        a = preparar(it)
+        if not a:
+            clases['otro'] += 1
+            continue
+        clases[a['c']] += 1
+        if a['id'] in S:
+            v = S[a['id']]
+            v.update(p=a['p'], res=a['res'], c=a['c'] if not v.get('est') else v['c'], mo=a['mo'], ff=a['ff'], envio=a['envio'])
+            continue
+        if a['id'].startswith('ma-'):              # Milanuncios no dice si algo se ha vendido: sirve para comprar, no para el estudio
+            sueltos[a['id']] = a
+            continue
+        if a['id'] in cerr or ahora - a['pub'] > 25 * E.DIA or a['c'] in ('accesorio', 'busco'):
+            continue
+        interesa = a['c'] in ('limpio', 'extras', 'facil')
+        if cuenta[clave(a)] < MAX_POR_PRODUCTO * (1 if interesa else .3):
+            S[a['id']] = a
+            cuenta[clave(a)] += 1
+        elif interesa:
+            sueltos[a['id']] = a
+    print('clases', dict(clases), '· seguidos', len(S))
+    if not primera:
+        revisar(est)
+    prods = estudiar(est)
+    ch = [c for a in list(S.values()) + list(sueltos.values()) if a['pub'] > ahora - 12 * E.DIA for c in [valorar(a, prods)] if c]
+    ch.sort(key=lambda c: ({'chollo': 0, 'regatear': 1, 'sospecha': 2}[c['tipo']], -c['eur_dia']))
+    avisar(ch, est)
+    guardar('estado.json', est)
+    lista = sorted(prods.values(), key=lambda p: (p.get('fiab') in (None, 'estudiando', 'poca'), -(p.get('eur_dia') or 0), -p['ventas']))
+    guardar('productos.json', {'ms': ahora, 'inicio': est['inicio'], 'seguidos': len(S), 'cerrados': len(est['cerrados']), 'confirmadas': sum(x['como'] == 'vendido' for x in est['cerrados']),
+                              'familias': {k: {'nombre': f['nombre'], 'mirar': f['mirar'], 'arreglo': f['arreglo'], 'envio': f['envio'], 'falsos': bool(f.get('falsos'))} for k, f in catalogo.FAMILIAS.items()},
+                              'reglas': {'tope': E.TOPE, 'min_eur': E.MIN_EUR, 'min_pct': E.MIN_PCT, 'min_ventas': E.MIN_VENTAS, 'regateo': E.REGATEO, 'envio': E.ENVIO, 'km': E.KM_MANO}, 'productos': lista})
+    guardar('chollos.json', {'ms': ahora, 'chollos': ch[:250]})
+    # muestra para revisar a mano que los filtros aciertan
+    muestra = defaultdict(list)
+    for x in random.sample(list(S.values()), min(len(S), 900)):
+        if len(muestra[x['c']]) < 14:
+            muestra[x['c']].append([x['m'], x.get('cap'), x['p'], x['t'], x['mo']])
+    guardar('muestra.json', muestra)
+    print('productos', len(prods), '· con precio', sum('venta' in p for p in prods.values()), '· chollos', len(ch), '· vendidos', sum(x['como'] == 'vendido' for x in est['cerrados']))
+
+
+if __name__ == '__main__':
+    main()

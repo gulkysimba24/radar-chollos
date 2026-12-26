@@ -1,0 +1,46 @@
+name: Radar de reventa
+
+# Una pasada justo después de cada pasada del radar de móviles (cada 15 minutos).
+# Los datos van en la rama reventa-datos, con un solo commit, para que el repositorio no engorde.
+on:
+  workflow_run:
+    workflows: ["Radar de chollos"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['reventa/*.py', '.github/workflows/reventa.yml']
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reventa
+  cancel-in-progress: false
+
+jobs:
+  reventa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Traer lo estudiado
+        run: |
+          mkdir -p reventa/datos
+          if git ls-remote --exit-code origin refs/heads/reventa-datos >/dev/null; then
+            git fetch -q --depth 1 origin reventa-datos
+            git archive FETCH_HEAD | tar -x -C reventa/datos
+            gunzip -f reventa/datos/estado.json.gz
+          fi
+      - name: Buscar y estudiar
+        env:
+          DISCORD_REVENTA: ${{ secrets.DISCORD_REVENTA }}
+        run: python3 reventa/prueba_filtros.py && python3 reventa/radar.py
+      - name: Guardar
+        run: |
+          mkdir /tmp/d && cp reventa/datos/{productos,chollos,muestra}.json /tmp/d/ && gzip -9c reventa/datos/estado.json > /tmp/d/estado.json.gz
+          cd /tmp/d && git init -q -b reventa-datos && git add -A
+          git -c user.name=radar-bot -c user.email=radar-bot@users.noreply.github.com commit -qm "Datos $(date -u +%d/%m\ %H:%M)"
+          cd "$GITHUB_WORKSPACE" && git fetch -q /tmp/d reventa-datos && git push -qf origin FETCH_HEAD:refs/heads/reventa-datos

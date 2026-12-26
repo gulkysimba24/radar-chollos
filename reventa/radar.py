@@ -281,6 +281,7 @@ def main():
             cuenta[clave(a)] += 1
         elif interesa:
             sueltos[a['id']] = a
+    vistos = [a for a in map(preparar, items) if a]
     print('clases', dict(clases), '· seguidos', len(S))
     if wp and not primera:
         revisar(est)
@@ -308,7 +309,7 @@ def main():
     guardar('chollos.json', {'ms': ahora, 'ms_wallapop': ultima, 'chollos': ch[:250]})
     # muestra para revisar a mano que los filtros aciertan
     muestra = defaultdict(list)
-    for x in random.sample(list(S.values()), min(len(S), 900)):
+    for x in random.sample(list(S.values()), min(len(S), 900)) or list(sueltos.values()) + vistos:
         if len(muestra[x['c']]) < 14:
             muestra[x['c']].append([x['m'], x.get('cap'), x['p'], x['t'], x['mo']])
     guardar('muestra.json', muestra)

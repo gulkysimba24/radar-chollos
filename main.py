@@ -1138,6 +1138,8 @@ def ejecutar():
     nuevos += escapados
 
     avisados = evaluar_y_avisar(nuevos, precios, vistos, activos, vigilar, temas)
+    if wallapop.ERRORES:
+        guardar(PAUSA_RAPIDA, {'run': os.environ.get('GITHUB_RUN_ID', 'local')})
 
     bajadas = revisar_conocidos(activos, vigilar, temas, precios)
     registro, est = procesar_web(temas, activos, precios, revisar_estado=True)
@@ -1204,9 +1206,9 @@ def rapido():
 
     Si Wallapop da cualquier error, se pausan las pasadas rápidas 1 hora: la revisión completa sigue igual."""
     global VENTAS, PRECIOS
-    pausa = cargar(PAUSA_RAPIDA, {}).get('hasta', 0)
-    if ahora_ms() < pausa:
-        print('pasada rápida en pausa por un error reciente de Wallapop')
+    # cada ejecución de GitHub sale por una IP distinta: si Wallapop ha bloqueado esta, no se insiste en ella
+    if cargar(PAUSA_RAPIDA, {}).get('run') == os.environ.get('GITHUB_RUN_ID', 'local'):
+        print('pasada rápida saltada: Wallapop está bloqueando esta ejecución')
         return
     precios = cargar('precios.json', {})
     PRECIOS = precios
@@ -1232,8 +1234,8 @@ def rapido():
         if wallapop.ERRORES:
             break
     if wallapop.ERRORES:
-        guardar(PAUSA_RAPIDA, {'hasta': ahora_ms() + 3600000})
-        print('Wallapop dio error: pasadas rápidas en pausa 1 hora', file=sys.stderr)
+        guardar(PAUSA_RAPIDA, {'run': os.environ.get('GITHUB_RUN_ID', 'local')})
+        print('Wallapop dio error: no habrá más pasadas rápidas en esta ejecución', file=sys.stderr)
     avisados = evaluar_y_avisar(nuevos, precios, vistos, activos, vigilar, temas)
     for nombre, datos in (('vistos.json', vistos), ('activos.json', activos), ('vigilar.json', vigilar), ('temas.json', temas)):
         guardar(nombre, datos)

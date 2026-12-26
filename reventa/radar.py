@@ -3,6 +3,7 @@
 Guarda en reventa/datos/: estado.json (memoria del bot), productos.json y chollos.json (lo que lee la web).
 """
 import json
+import math
 import os
 import random
 import subprocess
@@ -18,6 +19,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [AQUI, os.path.dirname(AQUI)]
 import analisis
 import catalogo
+import config
 import estudio as E
 import filtros
 import milanuncios
@@ -79,6 +81,37 @@ def repasar(est):
     print('filtros nuevos: repasado todo, quedan', len(est['seguidos']), 'seguidos')
 
 
+def rumbo(lat, lng):
+    """Hacia dónde queda desde casa, en grados (0 = norte, 90 = este). Para pintarlo en el radar."""
+    if lat is None or lng is None:
+        return None
+    a1, o1, a2, o2 = map(math.radians, (*config.ORIGEN, lat, lng))
+    y, x = math.sin(o2 - o1) * math.cos(a2), math.cos(a1) * math.sin(a2) - math.sin(a1) * math.cos(a2) * math.cos(o2 - o1)
+    return round(math.degrees(math.atan2(y, x))) % 360
+
+
+def cercanos(est, prods):
+    """Lo que hay a la venta cerca de casa, para el radar de la web. No son recomendaciones: solo se compara con lo que suelen pedir."""
+    try:
+        pueblos = json.load(open(os.path.join(os.path.dirname(AQUI), 'municipios.json')))
+    except Exception:
+        pueblos = {}
+    out = []
+    for a in list(est['seguidos'].values()) + list(est['sueltos'].values()):
+        if a['c'] not in ('limpio', 'extras', 'facil') or a.get('res') or a.get('km') is None or a['km'] > 60 or a['pub'] < ahora - 14 * E.DIA:
+            continue
+        b = a.get('b')
+        if b is None and pueblos.get(a.get('z')):
+            b = rumbo(*pueblos[a['z']])
+        p = prods.get(clave(a)) or {}
+        ref = p.get('venta') or (p.get('prov') or {}).get('media')
+        if b is None or not ref or catalogo.FAMILIAS[catalogo.MODELOS[a['m']]['fam']].get('veto') or a['p'] < .4 * ref:
+            continue
+        out.append({'id': a['id'], 'prod': p['id'], 'fam': p['fam'], 'nombre': p['nombre'], 'cap': p.get('cap'), 't': a['t'], 'p': a['p'], 'km': a['km'], 'b': b, 'z': a['z'], 'pub': a['pub'],
+                    'foto': a.get('foto', ''), 'url': a['url'], 'r': round(a['p'] / ref, 2), 'c': a['c'], 'mo': a['mo'], 'ff': a['ff']})
+    return sorted(out, key=lambda x: x['r'])[:260]
+
+
 def preparar(it):
     try:
         p = float(it['price']['amount'])
@@ -93,7 +126,7 @@ def preparar(it):
     fotos = [((x.get('urls') or {}).get('medium') or '') for x in (it.get('images') or [])[:1]]
     return {'id': it['id'], **k, 'de': desc[:900], 'ti': tienda,
             'p': p, 'p0': p, 'pub': int(it.get('created_at') or ahora), 'vis': ahora, 'rev': ahora, 'z': loc.get('city'),
-            'km': analisis.km(loc.get('latitude'), loc.get('longitude')), 'u': it.get('user_id'),
+            'km': analisis.km(loc.get('latitude'), loc.get('longitude')), 'b': rumbo(loc.get('latitude'), loc.get('longitude')), 'u': it.get('user_id'),
             'envio': bool(sh.get('user_allows_shipping', sh.get('item_is_shippable'))), 't': tit[:120], 'foto': fotos[0] if fotos else '',
             'url': it.get('url') or f"https://es.wallapop.com/item/{it.get('web_slug')}", 'res': wallapop.flag(it.get('reserved'))}
 
@@ -208,6 +241,8 @@ def estudiar(est):
         if usa_cap(m) and not cap:
             continue                              # sin saber la capacidad no se puede comparar
         prods[k] = E.producto(m, cap or None, fam, ce[k], ac[k], ahora)
+        con_foto = [x['foto'] for x in ac[k] if x['c'] == 'limpio' and x.get('foto')]
+        prods[k]['foto'] = con_foto[len(con_foto) // 2] if con_foto else ''
         if fam.get('veto') and prods[k].get('venta'):
             prods[k]['fiab'] = 'poca'
     return prods
@@ -300,7 +335,7 @@ def main():
         clases[a['c']] += 1
         if a['id'] in S:
             v = S[a['id']]
-            v.update(p=a['p'], res=a['res'], c=a['c'] if not v.get('est') else v['c'], mo=a['mo'], ff=a['ff'], m=a['m'], cap=a['cap'], de=a['de'], ti=a['ti'], envio=a['envio'])
+            v.update(p=a['p'], res=a['res'], b=a['b'], c=a['c'] if not v.get('est') else v['c'], mo=a['mo'], ff=a['ff'], m=a['m'], cap=a['cap'], de=a['de'], ti=a['ti'], envio=a['envio'])
             continue
         if a['id'].startswith('ma-'):              # Milanuncios no dice si algo se ha vendido: sirve para comprar, no para el estudio
             if a['c'] in ('limpio', 'extras', 'facil'):
@@ -323,7 +358,7 @@ def main():
     ch.sort(key=lambda c: ({'chollo': 0, 'regatear': 1, 'sospecha': 2}[c['tipo']], -c['eur_dia']))
     # los sueltos solo se guardan si son chollo y tienen menos de 3 días; se comprueba que sigan a la venta
     vivos = {c['id'] for c in ch}
-    for i in [i for i, a in sueltos.items() if i not in vivos or a['pub'] < ahora - 3 * E.DIA]:
+    for i in [i for i, a in sueltos.items() if (i not in vivos and (a.get('km') is None or a['km'] > 60)) or a['pub'] < ahora - 3 * E.DIA]:
         if est['cerrados'] and (sueltos[i]['pub'] < ahora - 3 * E.DIA or any('venta' in p for p in prods.values())):
             del sueltos[i]
     if wp:
@@ -340,6 +375,7 @@ def main():
                               'familias': {k: {'nombre': f['nombre'], 'mirar': f['mirar'], 'arreglo': f['arreglo'], 'envio': f['envio'], 'falsos': bool(f.get('falsos')), 'veto': f.get('veto', '')} for k, f in catalogo.FAMILIAS.items()},
                               'reglas': {'tope': E.TOPE, 'min_eur': E.MIN_EUR, 'min_pct': E.MIN_PCT, 'min_ventas': E.MIN_VENTAS, 'regateo': E.REGATEO, 'envio': E.ENVIO, 'km': E.KM_MANO}, 'productos': lista})
     guardar('chollos.json', {'ms': ahora, 'ms_wallapop': ultima, 'chollos': ch[:250]})
+    guardar('radar.json', {'ms': ahora, 'cerca': cercanos(est, prods)})
     # muestra para revisar a mano que los filtros aciertan
     muestra = defaultdict(list)
     for x in random.sample(list(S.values()), min(len(S), 900)) or list(sueltos.values()) + vistos:

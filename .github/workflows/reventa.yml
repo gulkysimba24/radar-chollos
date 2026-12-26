@@ -41,7 +41,7 @@ jobs:
         run: python3 reventa/prueba_filtros.py && python3 reventa/radar.py
       - name: Guardar
         run: |
-          mkdir /tmp/d && cp reventa/datos/{productos,chollos,muestra}.json /tmp/d/ && gzip -9c reventa/datos/estado.json > /tmp/d/estado.json.gz
+          mkdir /tmp/d && cp reventa/datos/{productos,chollos,radar,muestra}.json /tmp/d/ && gzip -9c reventa/datos/estado.json > /tmp/d/estado.json.gz
           cd /tmp/d && git init -q -b reventa-datos && git add -A
           git -c user.name=radar-bot -c user.email=radar-bot@users.noreply.github.com commit -qm "Datos $(date -u +%d/%m\ %H:%M)"
           cd "$GITHUB_WORKSPACE" && git fetch -q /tmp/d reventa-datos && git push -qf origin FETCH_HEAD:refs/heads/reventa-datos

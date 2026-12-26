@@ -93,6 +93,10 @@ def producto(m, cap, fam, cerrados, activos, ahora):
     r = {'id': m['id'] + ('|' + cap if cap else ''), 'modelo': m['id'], 'nombre': m['nombre'], 'cap': cap, 'fam': m['fam'],
          'ventas': len(conf), 'activos': len(act), 'pedido': round(st.median(v['p'] for v in act)) if act else None,
          'apartados': {}}
+    if len(act) >= 6:                              # mientras no haya ventas: orientación por lo que piden (se suele vender un 10 % por debajo)
+        pp = [v['p'] for v in act]
+        v0 = st.median(pp) * 0.90
+        r['prov'] = {'n': len(act), 'media': round(st.median(pp)), 'venta': round(v0), 'max': maximo(v0 * REGATEO, 4), 'precios': sorted(round(p) for p in pp)[:130]}
     for v in cerrados + activos:
         if v['c'] != 'limpio':
             r['apartados'][v['c']] = r['apartados'].get(v['c'], 0) + 1

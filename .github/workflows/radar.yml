@@ -17,6 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Hora de inicio
+        run: echo "INICIO=$(date +%s)" >> "$GITHUB_ENV"
+
       - name: Revisar Wallapop y avisar
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -25,6 +28,25 @@ jobs:
           MAPA_URL: ${{ vars.MAPA_URL }}
           CLAVE_DATOS: ${{ secrets.CLAVE_DATOS }}
         run: python3 main.py
+
+      # Entre revisión y revisión (cada 15 min), dos pasadas cortas a los ~5 y ~10 minutos solo con lo más nuevo.
+      # Si una falla o Wallapop da error, se salta sin tocar la revisión completa.
+      - name: Pasadas rápidas (lo más nuevo cada ~5 min)
+        continue-on-error: true
+        timeout-minutes: 9
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          MAPA_URL: ${{ vars.MAPA_URL }}
+          CLAVE_DATOS: ${{ secrets.CLAVE_DATOS }}
+        run: |
+          for objetivo in 300 600; do
+            pasado=$(( $(date +%s) - INICIO ))
+            [ "$pasado" -gt $(( objetivo + 60 )) ] && continue     # ya vamos tarde para esta: no se amontona
+            [ "$pasado" -lt "$objetivo" ] && sleep $(( objetivo - pasado ))
+            timeout 150 python3 main.py --rapido || echo "pasada rápida fallida, se sigue"
+          done
 
       - name: Guardar estado y mapa
         if: always()

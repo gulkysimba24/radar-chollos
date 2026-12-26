@@ -388,6 +388,16 @@ table { font-variant-numeric: tabular-nums; }
 .va-filtro { display: flex; gap: 8px; margin: 0 0 12px; }
 .va-filtro input { flex: 1; min-width: 0; }
 .va-filtro select { flex: 0 0 auto; }
+.rank { display: grid; gap: 8px; margin: 10px 0 18px; }
+.rank-f { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.rank-f .pos { font: 800 22px/1 "Barlow Condensed", sans-serif; color: var(--muted); text-align: center; }
+.rank-f:nth-child(-n+3) { border-color: color-mix(in srgb, var(--lab) 40%, var(--line)); background: color-mix(in srgb, var(--lab) 6%, var(--surface)); }
+.rank-f:nth-child(-n+3) .pos { color: var(--lab); }
+.rank-f .m { font-weight: 700; } .rank-f small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+.rank-f .e { font: 800 24px/1 "Barlow Condensed", sans-serif; color: var(--bueno); text-align: right; font-variant-numeric: tabular-nums; }
+.rank-f .e small { font: 600 11px Inter, sans-serif; }
+.stock-av { margin-top: 8px; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.45; background: var(--surface2); }
+.stock-av.alerta { background: color-mix(in srgb, var(--ofrece) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ofrece) 45%, var(--line)); }
 </style>
 </head>
 <body>
@@ -591,6 +601,7 @@ table { font-variant-numeric: tabular-nums; }
     <h2>Estudio del mercado</h2>
     <p class="sub" id="est-intro">Cargando…</p>
     <div id="est-nuestro"></div>
+    <div id="est-ranking"></div>
     <h3>Precio real de venta por modelo</h3>
     <div class="controls">
       <div class="seg" role="group" aria-label="Tipo">
@@ -1587,6 +1598,7 @@ function renderRegistro() {
         ${num(c.gasolina) || num(c.otros) ? `<div>Gasolina ${eur2(num(c.gasolina) || 0)}${num(c.otros) ? ` · otros ${eur(c.otros)}` : ''} · coste total <b>${eur(coste(c))}</b></div>` : `<div>Coste total <b>${eur(coste(c))}</b></div>`}
         ${c.notas ? `<div class="nota">📝 ${esc(c.notas)}</div>` : ''}
         ${seguimientoHTML(c)}
+        ${vendida(c) ? '' : avisoStock(c, d)}
         <div class="actions">
           ${vendida(c) ? '' : `<button type="button" class="btn verde" data-vender="${esc(c.id)}">💰 Marcar vendido</button><button type="button" class="btn" data-texto="${esc(c.id)}">📝 Texto para vender</button><button type="button" class="btn" data-publicar="${esc(c.id)}">📢 ${c.publicado ? 'Cambiar precio publicado' : 'Lo hemos publicado'}</button>`}
           <button type="button" class="btn" data-editar="${esc(c.id)}">Editar</button>
@@ -1620,6 +1632,17 @@ function leerCompra() {
     gasolina: num(f.gasolina.value), otros: num(f.otros.value), precio_venta: num(f.precio_venta.value),
     fecha_venta: f.fecha_venta.value || (num(f.precio_venta.value) != null ? hoyISO() : ''), url: f.url.value.trim(), notas: f.notas.value.trim(),
   };
+}
+function avisoStock(c, d) {
+  const r = filaEstudio(c.modelo); if (!r) return '';
+  const tipico = r.dias || 5, cap = (r.caps || []).find(x => c.capacidad && x.cap.replace(/\s/g, '').toLowerCase() === c.capacidad.replace(/\s/g, '').toLowerCase());
+  const normal = cap ? cap.media : r.precio, rapido = r.velocidad?.rapido?.precio ? r.velocidad.rapido.precio / (r.precio || 1) * normal : (cap ? cap.baja : r.p25);
+  const tend = r.tend_semana ? ` El modelo ${r.tend_semana < 0 ? 'baja' : 'sube'} ~${eur(Math.abs(r.tend_semana))}/semana.` : '';
+  if (d > Math.max(7, tipico * 1.8) && rapido) {
+    const p = Math.round(rapido / 5) * 5, g = p - coste(c);
+    return `<div class="stock-av alerta">⚠️ <b>Lleva ${d} días</b> y este modelo se vende en ~${String(tipico).replace('.', ',')}. <b>Bájalo a ${eur(p)}</b> para venderlo rápido (${g >= 0 ? 'ganáis' : 'perdéis'} <b class="${g >= 0 ? 'pos' : 'negv'}">${signo(g)}</b>).${tend}</div>`;
+  }
+  return normal ? `<div class="stock-av">🕒 Lleva ${d} día${d === 1 ? '' : 's'} · normal se vende en ~${String(tipico).replace('.', ',')} días a ~${eur(normal)}.${tend}</div>` : '';
 }
 function filaEstudio(modelo, tipo = 'listo') { return (estudio.modelos || []).find(r => r.modelo === modelo && r.tipo === tipo); }
 function calcCompra() {
@@ -2559,6 +2582,14 @@ function renderEstudio() {
     ${Object.entries(porModelo).map(([m, cs]) => { const media = f => cs.reduce((s, c) => s + f(c), 0) / cs.length; const ds = cs.map(c => diasEntre(c.fecha_compra, c.fecha_venta)).filter(x => x != null);
       return `<tr><td>${esc(m)} <span style="color:var(--muted)">×${cs.length}</span></td><td class="n">${eur(media(coste))}</td><td class="n">${eur(media(c => num(c.precio_venta)))}</td><td class="n ${media(beneficio) >= 0 ? 'pos' : 'negv'}">${signo(media(beneficio))}</td><td class="n">${ds.length ? Math.round(ds.reduce((a, b) => a + b, 0) / ds.length) : '—'}</td></tr>`; }).join('')}
     </table></div></div>` : '';
+  // ranking: qué modelos dan más dinero por día
+  const rk = (e.ranking || []).slice(0, 10);
+  $('#est-ranking').innerHTML = rk.length ? `<h3>🏆 Qué modelos conviene comprar ahora</h3>
+    <p class="sub" style="margin:0">Según los chollos de los últimos 14 días: lo que se gana en cada uno ÷ los días que el dinero está parado hasta venderlo.</p>
+    <div class="rank">${rk.map((r, i) => `<div class="rank-f"><span class="pos">${i + 1}</span>
+      <div><span class="m">${esc(r.modelo)}${r.tipo === 'reparar' ? ' <span class="chip">roto</span>' : ''}</span>
+        <small>~${eur(r.beneficio)} por móvil · se vende en ${r.dias != null ? String(r.dias).replace('.', ',') : '?'} días · ${String(r.por_semana).replace('.', ',')} chollos/semana</small></div>
+      <span class="e">${eur(r.eur_dia)}<small>/día</small></span></div>`).join('')}</div>` : '';
   // modelos
   let filas = (e.modelos || []).filter(r => r.tipo === S.et);
   const ord = { vendidos: (a, b) => b.vendidos - a.vendidos, dias: (a, b) => (a.dias ?? 99) - (b.dias ?? 99), modelo: (a, b) => a.modelo.localeCompare(b.modelo, 'es', { numeric: true }) }[S.eo];

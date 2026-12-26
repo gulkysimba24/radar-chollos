@@ -1038,6 +1038,46 @@ def exportar_analizador(precios):
         guardar('analizador.json', datos)
 
 
+def evaluar_y_avisar(nuevos, precios, vistos, activos, vigilar, temas):
+    """Valora los anuncios nuevos y avisa de los que dejan beneficio. Devuelve cuántos avisos ha mandado."""
+    avisados = 0
+    candidatos = []
+    for a in nuevos:
+        ref = referencia(precios, a['modelo'], a['capacidad'])
+        poner_venta(a, precios)
+        veredicto, d = evaluar(a, ref)
+        if veredicto == 'vigilar' and a['precio'] <= d['max_pagar'] * config.REGATEO_AVISO:
+            if d['categoria'] != 'trampa':
+                d['categoria'] = 'regatear'
+            a['eval'] = d
+            if interesa(a):
+                candidatos.append(a)
+        elif veredicto == 'vigilar':
+            a['eval'], a['ref'], a['avisado_ms_vigilar'] = d, ref, ahora_ms()
+            vigilar[a['id']] = {k: v for k, v in a.items()}
+        elif veredicto == 'avisar':
+            a['eval'] = d
+            if interesa(a):
+                candidatos.append(a)
+        if ref:                      # sin precio de referencia aún: se mirará otra vez cuando lo haya
+            vistos[a['id']] = ahora_ms()
+
+    candidatos.sort(key=lambda a: (a['eval']['categoria'] == 'regatear', -a['eval']['beneficio_oferta']))
+    for a in candidatos:
+        if duplicado(a, activos):
+            vistos[a['id']] = ahora_ms()
+            continue
+        if a['id'] in activos:
+            continue
+        if completar(a) and avisar(a, temas, activos):
+            avisados += 1
+        vistos[a['id']] = ahora_ms()
+        for nombre, datos in (('vistos.json', vistos), ('activos.json', activos), ('temas.json', temas)):
+            guardar(nombre, datos)
+        time.sleep(1)
+    return avisados
+
+
 def ejecutar():
     global VENTAS
     precios = cargar('precios.json', {})
@@ -1097,41 +1137,7 @@ def ejecutar():
     escapados, barridos = barrer(seguidos, precios, vistos_items, vistos, activos, vigilar)
     nuevos += escapados
 
-    avisados = 0
-    candidatos = []
-    for a in nuevos:
-        ref = referencia(precios, a['modelo'], a['capacidad'])
-        poner_venta(a, precios)
-        veredicto, d = evaluar(a, ref)
-        if veredicto == 'vigilar' and a['precio'] <= d['max_pagar'] * config.REGATEO_AVISO:
-            if d['categoria'] != 'trampa':
-                d['categoria'] = 'regatear'
-            a['eval'] = d
-            if interesa(a):
-                candidatos.append(a)
-        elif veredicto == 'vigilar':
-            a['eval'], a['ref'], a['avisado_ms_vigilar'] = d, ref, ahora_ms()
-            vigilar[a['id']] = {k: v for k, v in a.items()}
-        elif veredicto == 'avisar':
-            a['eval'] = d
-            if interesa(a):
-                candidatos.append(a)
-        if ref:                      # sin precio de referencia aún: se mirará otra vez cuando lo haya
-            vistos[a['id']] = ahora_ms()
-
-    candidatos.sort(key=lambda a: (a['eval']['categoria'] == 'regatear', -a['eval']['beneficio_oferta']))
-    for a in candidatos:
-        if duplicado(a, activos):
-            vistos[a['id']] = ahora_ms()
-            continue
-        if a['id'] in activos:
-            continue
-        if completar(a) and avisar(a, temas, activos):
-            avisados += 1
-        vistos[a['id']] = ahora_ms()
-        for nombre, datos in (('vistos.json', vistos), ('activos.json', activos), ('temas.json', temas)):
-            guardar(nombre, datos)
-        time.sleep(1)
+    avisados = evaluar_y_avisar(nuevos, precios, vistos, activos, vigilar, temas)
 
     bajadas = revisar_conocidos(activos, vigilar, temas, precios)
     registro, est = procesar_web(temas, activos, precios, revisar_estado=True)
@@ -1150,6 +1156,7 @@ def ejecutar():
     # lo que viene ahora es extra: si algo falla, se avisa en el registro pero la pasada no se pierde
     for nombre, paso in (('estudio', lambda: aprender_y_estudiar(precios, seguidos, registro, condicion)),
                          ('analizador', lambda: exportar_analizador(precios)),
+                         ('ranking de modelos', lambda: ranking_modelos(activos)),
                          ('seguimiento de ventas', lambda: seguimiento(registro, seguidos, precios, temas)),
                          ('resumen diario', lambda: resumen_diario(activos, VENTAS, registro, est, temas))):
         try:
@@ -1162,6 +1169,75 @@ def ejecutar():
           f'{avisados} avisos · {bajadas} bajadas de precio · {len(vigilar)} vigilados · '
           f'mercado: {len(seguidos)} seguidos (+{barridos} del barrido), {cerrados} vendidos/retirados en esta pasada, {len(VENTAS)} ventas en memoria · '
           f'{sum(len(v) for v in precios.values())} precios de referencia en {len(precios)} modelos')
+
+
+def ranking_modelos(activos):
+    """Qué modelos dan más dinero por día con el dinero parado: chollos que salen × beneficio ÷ días que tarda en venderse."""
+    corte = ahora_ms() - 14 * 86400000
+    grupos = {}
+    for a in activos.values():
+        d = a.get('eval') or {}
+        if a.get('avisado_ms', 0) < corte or d.get('categoria') == 'trampa' or not d.get('beneficio_oferta'):
+            continue
+        grupos.setdefault((a['modelo'], d.get('tipo', 'listo')), []).append(d['beneficio_oferta'])
+    filas = []
+    for (m, t), bs in grupos.items():
+        if len(bs) < 3:              # con 1-2 chollos no se puede fiar
+            continue
+        ben = statistics.median(bs)
+        dias, nd = mercado.dias_venta(VENTAS, m, t)
+        dias_tot = (dias or 7) + (4 if t == 'reparar' else 1)       # + lo que se tarda en comprar (y reparar)
+        filas.append({'modelo': m, 'tipo': t, 'chollos': len(bs), 'beneficio': round(ben), 'dias': dias,
+                      'eur_dia': round(ben / dias_tot, 1), 'por_semana': round(len(bs) / 2, 1),
+                      'nota': round(ben / dias_tot, 2)})
+    filas.sort(key=lambda r: -r['nota'])
+    e = cargar('estudio.json', {})
+    e['ranking'] = filas[:15]
+    guardar('estudio.json', e)
+
+
+PAUSA_RAPIDA = 'pausa_rapida.json'
+
+
+def rapido():
+    """Pasada corta entre revisiones: solo la 1.ª página (lo más nuevo) de cada búsqueda y avisar.
+
+    Si Wallapop da cualquier error, se pausan las pasadas rápidas 1 hora: la revisión completa sigue igual."""
+    global VENTAS, PRECIOS
+    pausa = cargar(PAUSA_RAPIDA, {}).get('hasta', 0)
+    if ahora_ms() < pausa:
+        print('pasada rápida en pausa por un error reciente de Wallapop')
+        return
+    precios = cargar('precios.json', {})
+    PRECIOS = precios
+    vistos, activos, vigilar = cargar('vistos.json', {}), cargar('activos.json', {}), cargar('vigilar.json', {})
+    VENTAS = cargar_ventas()
+    mercado.aprender_condicion(VENTAS)
+    aprender_capacidades(precios)
+    DESCARTADOS.update(cargar('descartados.json', {}).get('items', {}))
+    global CAJA
+    CAJA = finanzas.resumen(cargar('registro.json', {}))
+    mercado.aprender(cargar('registro.json', {}), lambda m, c: estimar_venta(precios, m, c))
+    temas = telegram.preparar_temas(cargar('temas.json', {}))
+    wallapop.ERRORES = 0
+    nuevos, vistos_items = [], {}
+    for palabras, _, cat in [(p, n, 24200) for p, n in config.BUSQUEDAS]:
+        for it in wallapop.buscar(palabras, 1, categoria=cat):
+            if it['id'] in vistos_items:
+                continue
+            vistos_items[it['id']] = True
+            a = preparar(it)
+            if a and not (a['id'] in vistos or a['id'] in activos or a['id'] in vigilar):
+                nuevos.append(a)
+        if wallapop.ERRORES:
+            break
+    if wallapop.ERRORES:
+        guardar(PAUSA_RAPIDA, {'hasta': ahora_ms() + 3600000})
+        print('Wallapop dio error: pasadas rápidas en pausa 1 hora', file=sys.stderr)
+    avisados = evaluar_y_avisar(nuevos, precios, vistos, activos, vigilar, temas)
+    for nombre, datos in (('vistos.json', vistos), ('activos.json', activos), ('vigilar.json', vigilar), ('temas.json', temas)):
+        guardar(nombre, datos)
+    print(f'pasada rápida: {len(vistos_items)} anuncios, {len(nuevos)} nuevos, {avisados} avisos')
 
 
 def exportar_stock_va():
@@ -1196,4 +1272,4 @@ def solo_web():
 
 if __name__ == '__main__':
     print(cifrado.estado())
-    solo_web() if '--web' in sys.argv else ejecutar()
+    solo_web() if '--web' in sys.argv else rapido() if '--rapido' in sys.argv else ejecutar()

@@ -8,6 +8,7 @@ import urllib.parse
 import config
 
 API = 'https://api.wallapop.com/api/v3'
+ERRORES = 0            # respuestas que no son 200 (las pasadas rápidas se pausan si hay alguna)
 HEADERS = ['-H', 'X-DeviceOS: 0', '-H', 'Accept-Language: es-ES,es;q=0.9',
            '-H', 'User-Agent: Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/128 Mobile Safari/537.36']
 
@@ -34,6 +35,8 @@ def buscar(palabras, paginas, radio_km=None, orden='newest', precio_max=None, ca
     for _ in range(paginas):
         code, body = _get(url)
         if code != 200:
+            global ERRORES
+            ERRORES += 1
             print(f'aviso: Wallapop respondió {code} buscando "{palabras}"', file=sys.stderr)
             break
         try:

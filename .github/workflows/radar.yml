@@ -31,7 +31,7 @@ jobs:
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
-          git add *.json
+          git add -A -- '*.json' ventas
           git diff --cached --quiet && exit 0
           git commit -m "Radar: revisión $(date -u +%H:%M)"
           for i in 1 2 3 4; do

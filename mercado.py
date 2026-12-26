@@ -9,6 +9,7 @@ precio y cuántos días tardó. Con eso sabe:
 También aprende de vuestras compras y ventas reales (registro.json de la web).
 """
 import json
+import math
 import re
 import statistics
 import time
@@ -74,7 +75,8 @@ def aprender_condicion(ventas):
     """Calcula con las ventas reales cuánto vale de verdad cada tramo de batería, las marcas y la caja."""
     global F
     F = json.loads(json.dumps(CONDICION_DEFECTO))
-    listos = [v for v in ventas if v['t'] == 'listo' and v['como'] != 'no']
+    _TEND.clear()
+    listos = [v for v in ventas if v['t'] == 'listo' and real(v)]
     grupos = {}
     for v in listos:
         grupos.setdefault((v['m'], v.get('c')), []).append(v['p'])
@@ -105,6 +107,8 @@ def seguir(seguidos, a):
     est = a['est']
     if a['familia'] != 'iphone' or est['grave'] or est['roto_sin_precisar'] or a.get('tienda'):
         return
+    if str(a['id']).startswith('ma-'):           # Milanuncios no marca vendidos: solo ensuciaría el estudio
+        return
     x = seguidos.get(a['id'])
     if x:
         x['p'] = a['precio']
@@ -126,7 +130,7 @@ def seguir(seguidos, a):
 def _cerrar(seguidos, ventas, iid, como, fin):
     x = seguidos.pop(iid)
     fin = max(min(fin, _ahora()), x['vis'])
-    ventas.append({'id': iid, **{k: x.get(k) for k in ('m', 'f', 'g', 'c', 'b', 't', 'av', 'p', 'p0', 'pub', 'z', 'km')},
+    ventas.append({'id': iid, **{k: x.get(k) for k in ('m', 'f', 'g', 'c', 'b', 't', 'av', 'p', 'p0', 'pub', 'z', 'km', 'mk', 'cj')}, 'res': bool(x.get('res')),
                    'fin': fin, 'dias': round(max(0, fin - x['pub']) / DIA, 1), 'como': como})
 
 
@@ -162,15 +166,84 @@ def revisar(seguidos, ventas):
                 x['rev'] = ahora
         time.sleep(0.25)
     corte = ahora - config.MERCADO_DIAS_ESTUDIO * DIA
-    ventas[:] = [v for v in ventas if v['fin'] >= corte][-5000:]
+    ventas[:] = [v for v in ventas if v['fin'] >= corte][-80000:]
     return cerrados
 
 
 # ------------------------------------------------------------------ lo que se aprende
+VIDA_MEDIA = 21            # días: una venta de hace 3 semanas pesa la mitad que una de hoy
+TEND_DEFECTO = -0.006      # sin datos, un iPhone pierde ~0,6 % por semana (~27 % al año)
+_TEND = {}
+
+
+def real(v):
+    """¿Cuenta como venta de verdad? Vendido en Wallapop, o estuvo reservado y luego desapareció."""
+    if str(v.get('id', '')).startswith('ma-'):
+        return False
+    return v['como'] == 'vendido' or bool(v['como'] == 'retirado' and v.get('res') and v['dias'] >= 0.3)
+
+
+def _sin_duplicados(vs):
+    """El mismo móvil resubido (mismo modelo, capacidad, zona, batería y precio, cerrado en ±2 días) cuenta una vez."""
+    vistos, out = [], []
+    for v in sorted(vs, key=lambda v: -v['fin']):
+        k = (v['m'], v.get('c'), v.get('z'), v.get('b'), round(v['p']))
+        if any(k == k2 and abs(v['fin'] - f2) < 2 * DIA for k2, f2 in vistos):
+            continue
+        vistos.append((k, v['fin']))
+        out.append(v)
+    return out
+
+
 def _vendidos(ventas, modelo, tipo, dias, cap=None):
     desde = _ahora() - dias * DIA
-    return [v for v in ventas if v['m'] == modelo and v['t'] == tipo and v['fin'] >= desde and v['como'] != 'no'
-            and (cap is None or v.get('c') == cap)]
+    return _sin_duplicados([v for v in ventas if v['m'] == modelo and v['t'] == tipo and v['fin'] >= desde and real(v)
+                            and (cap is None or v.get('c') == cap)])
+
+
+def tendencia(ventas, modelo):
+    """Cuánto cambia el precio por semana (−0,01 = baja un 1 %/semana), con las ventas reales de 120 días."""
+    if modelo in _TEND:
+        return _TEND[modelo]
+    vs = _vendidos(ventas, modelo, 'listo', config.MERCADO_DIAS_ESTUDIO)
+    t = TEND_DEFECTO
+    if len(vs) >= 12 and (max(v['fin'] for v in vs) - min(v['fin'] for v in vs)) >= 21 * DIA:
+        por_cap = {}
+        for v in vs:
+            por_cap.setdefault(v.get('c'), []).append(math.log(v['p'] / _factor_v(v)))
+        med = {c: statistics.median(x) for c, x in por_cap.items()}
+        xs = [(v['fin'] - _ahora()) / (7 * DIA) for v in vs]
+        ys = [math.log(v['p'] / _factor_v(v)) - med[v.get('c')] for v in vs]
+        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+        den = sum((x - mx) ** 2 for x in xs)
+        if den:
+            t = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / den
+            peso = min(1, len(vs) / 40)             # con pocas ventas, se mezcla con el valor por defecto
+            t = max(-0.03, min(0.003, t * peso + TEND_DEFECTO * (1 - peso)))
+    _TEND[modelo] = t
+    return t
+
+
+def _hoy(v, t):
+    """Precio de esa venta llevado a hoy (los móviles se abaratan con el tiempo) y normalizado a estado normal."""
+    semanas = (_ahora() - v['fin']) / (7 * DIA)
+    return v['p'] / _factor_v(v) * math.exp(t * semanas)
+
+
+def _peso(v):
+    return 0.5 ** ((_ahora() - v['fin']) / DIA / VIDA_MEDIA)
+
+
+def _qp(pares, q):
+    """Cuantil ponderado de [(precio, peso)]."""
+    pares = sorted(pares)
+    tot = sum(w for _, w in pares)
+    acc = 0
+    for p, w in pares:
+        acc += w
+        if acc >= q * tot:
+            return p
+    return pares[-1][0]
 
 
 def _limpias(vs):
@@ -196,15 +269,23 @@ def rango(ventas, modelo, cap=None, tipo='listo'):
 
     Devuelve {'baja', 'media', 'alta', 'n', 'fiab', 'cap', 'dias'} o None si aún no hay bastantes ventas.
     Usa primero las ventas confirmadas de esa capacidad en 60 días y, si no llegan, amplía."""
-    for dias in (60, config.MERCADO_DIAS_ESTUDIO):
+    for dias in (45, config.MERCADO_DIAS_ESTUDIO):
         for c in ([cap, None] if cap else [None]):
             todos = _limpias(_vendidos(ventas, modelo, tipo, dias, c))
             seguros = [v for v in todos if v['como'] == 'vendido']
             for conj, minimo in ((seguros, config.MERCADO_MIN_VENTAS), (todos, config.MERCADO_MIN_VENTAS + 3)):
                 if len(conj) >= minimo:
-                    ps = [v['p'] / _factor_v(v) for v in conj]
-                    return {'baja': _q(ps, .25), 'media': statistics.median(ps), 'alta': _q(ps, .75), 'n': len(conj),
-                            'fiab': 'alta' if len(conj) >= 15 and dias == 60 else 'media', 'cap': c, 'dias': dias}
+                    t = tendencia(ventas, modelo)
+                    pares = [(_hoy(v, t), _peso(v)) for v in conj]
+                    baja, media, alta = _qp(pares, .25), _qp(pares, .5), _qp(pares, .75)
+                    w = [p for _, p in pares]
+                    n_ef = sum(w) ** 2 / sum(x * x for x in w)          # ventas «equivalentes» tras dar menos peso a las viejas
+                    mm = 1.25 * (alta - baja) / 2 / math.sqrt(max(1, n_ef))
+                    rap = [_hoy(v, t) for v in conj if v['como'] == 'vendido' and v['dias'] <= 1]
+                    return {'baja': baja, 'media': media, 'alta': alta, 'n': len(conj), 'n_ef': round(n_ef, 1),
+                            'mas_menos': round(mm), 'tend_semana': round(media * (math.exp(t) - 1), 1),
+                            'compra_rapida': statistics.median(rap) if len(rap) >= 4 else None, 'n_rapida': len(rap),
+                            'fiab': 'alta' if n_ef >= 12 and mm <= media * 0.04 else 'media', 'cap': c, 'dias': dias}
     return None
 
 
@@ -230,7 +311,8 @@ def velocidad(ventas, modelo, cap=None):
         vs = _limpias(_vendidos(ventas, modelo, 'listo', config.MERCADO_DIAS_ESTUDIO))
     if len(vs) < 8:
         return None
-    norm = [(v['p'] / _factor_v(v), v['dias']) for v in vs]
+    t = tendencia(ventas, modelo)
+    norm = [(_hoy(v, t), v['dias']) for v in vs]
     m = statistics.median(p for p, _ in norm)
     rap = [(p, d) for p, d in norm if p <= m * 0.97]
     pac = [(p, d) for p, d in norm if p >= m * 1.03]
@@ -285,7 +367,7 @@ def estudio(seguidos, ventas, venta_modelo, aprendido):
         en_venta.setdefault((x['m'], x['t']), []).append(x['p'])
     filas = []
     for (m, t, f, g), vs in grupos.items():
-        ok = _limpias([v for v in vs if v['como'] != 'no'])
+        ok = _limpias(_sin_duplicados([v for v in vs if real(v)]))
         if not ok:
             continue
         precios = [v['p'] for v in ok]
@@ -303,13 +385,15 @@ def estudio(seguidos, ventas, venta_modelo, aprendido):
         if t == 'listo':
             r = rango(ventas, m)
             if r:
-                fila.update({'precio': round(r['media']), 'p25': round(r['baja']), 'p75': round(r['alta']), 'fiab': r['fiab']})
+                fila.update({'precio': round(r['media']), 'p25': round(r['baja']), 'p75': round(r['alta']), 'fiab': r['fiab'],
+                             'mas_menos': r['mas_menos'], 'tend_semana': r['tend_semana'],
+                             'compra_rapida': round(r['compra_rapida']) if r['compra_rapida'] else None, 'n_rapida': r['n_rapida']})
             caps = sorted({v.get('c') for v in ok if v.get('c')}, key=lambda c: (len(c), c))
             fila['caps'] = []
             for c in caps:
                 rc = rango(ventas, m, c)
                 if rc and rc['cap'] == c:
-                    fila['caps'].append({'cap': c, 'n': rc['n'], 'baja': round(rc['baja']), 'media': round(rc['media']), 'alta': round(rc['alta'])})
+                    fila['caps'].append({'cap': c, 'n': rc['n'], 'baja': round(rc['baja']), 'media': round(rc['media']), 'alta': round(rc['alta']), 'mas_menos': rc['mas_menos']})
             fila['velocidad'] = velocidad(ventas, m)
         venta, fuente = venta_modelo(m, None)
         if venta:
@@ -333,7 +417,7 @@ def estudio(seguidos, ventas, venta_modelo, aprendido):
     filas.sort(key=lambda r: (-r['vendidos'], r['modelo']))
 
     ultimas = []
-    for v in sorted((v for v in ventas if v['como'] != 'no'), key=lambda v: -v['fin'])[:250]:
+    for v in sorted((v for v in ventas if real(v)), key=lambda v: -v['fin'])[:250]:
         piezas, _ = analisis.coste_piezas(v['f'], v['m'], v.get('g'))
         ultimas.append({'modelo': v['m'], 'cap': v.get('c'), 'tipo': v['t'], 'bateria': v.get('b'),
                         'averias': [{'pieza': a, 'coste': piezas.get(a)} for a in v.get('av') or []],

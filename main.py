@@ -31,6 +31,47 @@ def cargar(nombre, defecto):
         return defecto
 
 
+VENTAS_DIR = os.path.join(DATOS, 'ventas')
+
+
+def cargar_ventas():
+    """Memoria del mercado: un archivo por día en ventas/ (así cada pasada solo cambia el archivo de hoy)."""
+    if not os.path.isdir(VENTAS_DIR):
+        return cargar('ventas.json', [])
+    out = []
+    for n in sorted(os.listdir(VENTAS_DIR)):
+        if n.endswith('.json'):
+            try:
+                with open(os.path.join(VENTAS_DIR, n)) as f:
+                    out += json.load(f)
+            except Exception:
+                pass
+    return out
+
+
+def guardar_ventas(ventas):
+    dias = {}
+    for v in ventas:
+        dias.setdefault(datetime.fromtimestamp(v['fin'] / 1000, MADRID).strftime('%Y-%m-%d'), []).append(v)
+    os.makedirs(VENTAS_DIR, exist_ok=True)
+    for d, vs in dias.items():
+        vs.sort(key=lambda v: (v['fin'], v['id']))
+        ruta = os.path.join(VENTAS_DIR, d + '.json')
+        nuevo = json.dumps(vs, ensure_ascii=False, separators=(',', ':'))
+        try:
+            with open(ruta) as f:
+                if f.read() == nuevo:
+                    continue
+        except Exception:
+            pass
+        guardar(d + '.json', vs, VENTAS_DIR)
+    for n in os.listdir(VENTAS_DIR):            # días que ya salieron de la ventana de estudio
+        if n.endswith('.json') and n[:-5] not in dias:
+            os.remove(os.path.join(VENTAS_DIR, n))
+    if os.path.exists(os.path.join(DATOS, 'ventas.json')):
+        os.remove(os.path.join(DATOS, 'ventas.json'))
+
+
 def guardar(nombre, datos, carpeta=DATOS):
     os.makedirs(carpeta, exist_ok=True)
     tmp = os.path.join(carpeta, nombre + '.tmp')
@@ -1004,7 +1045,7 @@ def ejecutar():
     activos = {k: v for k, v in cargar('activos.json', {}).items() if not no_es_movil(v)}   # fuera carcasas y chasis ya avisados
     vigilar = cargar('vigilar.json', {})
     seguidos = cargar('mercado.json', {})
-    VENTAS = cargar('ventas.json', [])
+    VENTAS = cargar_ventas()
     condicion = mercado.aprender_condicion(VENTAS)
     aprender_capacidades(precios)
     global PRECIOS
@@ -1102,8 +1143,9 @@ def ejecutar():
     vistos = {k: v for k, v in vistos.items() if v >= corte}
     activos = {k: v for k, v in activos.items() if v['avisado_ms'] >= corte}
     for nombre, datos in (('precios.json', precios), ('vistos.json', vistos), ('activos.json', activos),
-                          ('vigilar.json', vigilar), ('temas.json', temas), ('mercado.json', seguidos), ('ventas.json', VENTAS)):
+                          ('vigilar.json', vigilar), ('temas.json', temas), ('mercado.json', seguidos)):
         guardar(nombre, datos)
+    guardar_ventas(VENTAS)
     exportar(activos, vigilar)
     # lo que viene ahora es extra: si algo falla, se avisa en el registro pero la pasada no se pierde
     for nombre, paso in (('estudio', lambda: aprender_y_estudiar(precios, seguidos, registro, condicion)),
@@ -1143,7 +1185,7 @@ def solo_web():
     """Lo que se ejecuta nada más guardar algo desde la web: avisar en Telegram y analizar enlaces."""
     global VENTAS
     precios = cargar('precios.json', {})
-    VENTAS = cargar('ventas.json', [])
+    VENTAS = cargar_ventas()
     mercado.aprender_condicion(VENTAS)
     temas = telegram.preparar_temas(cargar('temas.json', {}))
     mercado.aprender(cargar('registro.json', {}), lambda m, c: estimar_venta(precios, m, c))

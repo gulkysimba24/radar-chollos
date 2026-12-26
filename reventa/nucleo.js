@@ -12,11 +12,12 @@ const dias = d => d < 1.5 ? '1 día' : Math.round(d) + ' días';
 const DIA = 864e5, hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const hace = ms => { if (!ms) return 'sin revisar aún'; const m = Math.max(1, Math.round((Date.now() - ms) / 6e4)); return m < 60 ? `hace ${m} min` : m < 2880 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-let tt; const toast = t => { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 3200); };
-const copiar = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok); } catch { prompt('Copia esto:', t); } };
+let tt; const toast = t => { const e = $('#toast'); e.textContent = t; clearTimeout(tt); try { e.hidePopover(); e.showPopover(); } catch {} tt = setTimeout(() => { try { e.hidePopover(); } catch {} }, 3200); };   // popover: se ve también por encima de las hojas
+function copiaVieja(t) { const a = document.createElement('textarea'); a.value = t; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;opacity:0'; ($('#hoja')?.open ? $('#hoja') : document.body).append(a); a.select(); a.setSelectionRange(0, t.length); let ok = false; try { ok = document.execCommand('copy'); } catch {} a.remove(); return ok; }
+const copiar = async (t, ok) => { let bien = false; try { await navigator.clipboard.writeText(t); bien = true; } catch { bien = copiaVieja(t); } toast(bien ? ok : 'Este navegador no deja copiar. Mantén pulsado el texto'); return bien; };
 
 let CH = { chollos: [] }, RA = { cerca: [] }, PR = { productos: [], familias: {}, reglas: {} }, C = null, sha = null, estadoC = 'cargando';
-const F = Object.assign({ fam: '', orden: 'eur_dia', km: 25 }, leer('reventa-filtros2', {})), ocultos = new Set(leer('reventa-ocultos', []));
+const F = Object.assign({ fam: '', orden: 'eur_dia', km: 25, max: 0 }, leer('reventa-filtros2', {})), ocultos = new Set(leer('reventa-ocultos', [])), guardados = leer('reventa-guardados', {});
 const token = () => leer('radar-ajustes', {}).token || '', clave = () => leer('reventa-clave', '');
 const prod = id => PR.productos.find(p => p.id === id), nom = p => p.nombre + (p.cap ? ' ' + p.cap : ''), fam = f => PR.familias[f] || { nombre: f, mirar: [], arreglo: {} };
 
@@ -31,7 +32,7 @@ async function traerCuentas() {
   if (!token()) return void (estadoC = 'sin-token');
   const r = await gh('GET').catch(() => null);
   if (!r) return void (estadoC = C ? 'ok' : 'error');
-  if (r.status === 404) return void (estadoC = clave() ? 'ok' : 'nueva', C = C || { aportes: [], cosas: [] }, sha = null);
+  if (r.status === 404) return void (estadoC = clave() ? 'ok' : 'nueva', C = C || { aportes: [], cosas: [], gastos: [] }, sha = null);
   if (r.status === 401) return void (estadoC = 'sin-token');
   if (!r.ok) return void (estadoC = 'error');
   const j = await r.json(), t = atob(j.content.replace(/\s/g, ''));

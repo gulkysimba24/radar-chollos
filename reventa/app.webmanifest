@@ -1,1 +1,1 @@
-{"name":"Mi reventa","short_name":"Mi reventa","start_url":"./","scope":"./","display":"standalone","background_color":"#eef1f7","theme_color":"#eef1f7","icons":[{"src":"icono.png","sizes":"512x512","type":"image/png"},{"src":"icono.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name":"Mi reventa","short_name":"Mi reventa","start_url":"./","scope":"./","display":"standalone","background_color":"#0a1311","theme_color":"#0a1311","icons":[{"src":"icono.png","sizes":"512x512","type":"image/png"},{"src":"icono.svg","sizes":"any","type":"image/svg+xml"}]}

@@ -46,13 +46,17 @@ def guardar(n, x):
         json.dump(x, f, ensure_ascii=False, separators=(',', ':'))
 
 
+def usa_cap(m):
+    return catalogo.FAMILIAS[m['fam']]['cap'] and not m['id'].startswith('quest')
+
+
 def clasificado(tit, desc, tienda, p):
     m, clase, fallos, cap, motivo = filtros.clasificar(tit, desc, tienda)
     if not m:
         return None
     if clase in ('limpio', 'extras', 'facil', 'nuevo') and not m['min'] * .6 <= p <= m['max'] * 1.3:
         clase, motivo = 'dudoso', 'precio que no cuadra con ese modelo'
-    return {'m': m['id'], 'cap': (cap if cap != '?' else None) if catalogo.FAMILIAS[m['fam']]['cap'] else None, 'c': clase, 'mo': motivo, 'ff': fallos}
+    return {'m': m['id'], 'cap': (cap if cap != '?' else None) if usa_cap(m) else None, 'c': clase, 'mo': motivo, 'ff': fallos}
 
 
 def repasar(est):
@@ -142,7 +146,7 @@ def buscar(est, wp):
 def revisar(est):
     """Mira si los anuncios seguidos se han vendido. Solo «vendido» confirmado cuenta para los precios."""
     S = est['seguidos']
-    lote = [i for i, x in sorted(S.items(), key=lambda kv: kv[1]['rev']) if ahora - x['rev'] > 2 * 3600000][:REVISAR]
+    lote = [i for i, x in sorted(S.items(), key=lambda kv: kv[1]['rev']) if ahora - x['rev'] > int(os.environ.get('MINUTOS', 60)) * 60000][:REVISAR]
     with ThreadPoolExecutor(4) as ex:
         dets = list(ex.map(lambda i: (i, wallapop.detalle(i)), lote))
     n = defaultdict(int)
@@ -201,9 +205,11 @@ def estudiar(est):
         if not m:
             continue
         fam = catalogo.FAMILIAS[m['fam']]
-        if fam['cap'] and not cap:
+        if usa_cap(m) and not cap:
             continue                              # sin saber la capacidad no se puede comparar
         prods[k] = E.producto(m, cap or None, fam, ce[k], ac[k], ahora)
+        if fam.get('veto') and prods[k].get('venta'):
+            prods[k]['fiab'] = 'poca'
     return prods
 
 
@@ -214,7 +220,7 @@ def valorar(a, prods):
     m = catalogo.MODELOS[a['m']]
     fam = catalogo.FAMILIAS[m['fam']]
     k, nota = clave(a), ''
-    if fam['cap'] and not a.get('cap'):          # no dice la capacidad: se calcula con la más barata y se avisa
+    if usa_cap(m) and not a.get('cap'):          # no dice la capacidad: se calcula con la más barata y se avisa
         op = [p for p in prods.values() if p['modelo'] == a['m'] and p.get('venta')]
         if not op:
             return None
@@ -222,7 +228,7 @@ def valorar(a, prods):
         nota = f"No dice la capacidad: calculado como {pr['cap']}. Pregúntala."
     else:
         pr = prods.get(k)
-    if not pr or not pr.get('venta'):
+    if not pr or not pr.get('venta') or fam.get('veto'):
         return None
     traer, como = E.coste_compra(a, fam)
     if traer is None:
@@ -331,7 +337,7 @@ def main():
     guardar('estado.json', est)
     lista = sorted(prods.values(), key=lambda p: (p.get('fiab') in (None, 'estudiando', 'poca'), -(p.get('eur_dia') or 0), -p['ventas']))
     guardar('productos.json', {'ms': ahora, 'ms_wallapop': ultima, 'inicio': est['inicio'], 'seguidos': len(S), 'cerrados': len(est['cerrados']), 'confirmadas': sum(x['como'] == 'vendido' for x in est['cerrados']),
-                              'familias': {k: {'nombre': f['nombre'], 'mirar': f['mirar'], 'arreglo': f['arreglo'], 'envio': f['envio'], 'falsos': bool(f.get('falsos'))} for k, f in catalogo.FAMILIAS.items()},
+                              'familias': {k: {'nombre': f['nombre'], 'mirar': f['mirar'], 'arreglo': f['arreglo'], 'envio': f['envio'], 'falsos': bool(f.get('falsos')), 'veto': f.get('veto', '')} for k, f in catalogo.FAMILIAS.items()},
                               'reglas': {'tope': E.TOPE, 'min_eur': E.MIN_EUR, 'min_pct': E.MIN_PCT, 'min_ventas': E.MIN_VENTAS, 'regateo': E.REGATEO, 'envio': E.ENVIO, 'km': E.KM_MANO}, 'productos': lista})
     guardar('chollos.json', {'ms': ahora, 'ms_wallapop': ultima, 'chollos': ch[:250]})
     # muestra para revisar a mano que los filtros aciertan

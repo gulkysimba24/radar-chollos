@@ -37,6 +37,7 @@ jobs:
       - name: Buscar y estudiar
         env:
           DISCORD_REVENTA: ${{ secrets.DISCORD_REVENTA }}
+          MINUTOS: ${{ github.event_name == 'push' && 5 || 60 }}
         run: python3 reventa/prueba_filtros.py && python3 reventa/radar.py
       - name: Guardar
         run: |

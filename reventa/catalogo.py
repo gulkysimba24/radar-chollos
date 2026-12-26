@@ -7,11 +7,11 @@ import re
 
 # familia: nombre, búsquedas, envío (S/M/L), arreglos fáciles con coste estimado, si la capacidad cambia el precio, falsificaciones, qué mirar
 FAMILIAS = {
-    'ipad': dict(nombre='iPad', busca=['ipad', 'ipad air', 'ipad mini', 'ipad pro 11'], envio='S', cap=True,
+    'ipad': dict(nombre='iPad', busca=['ipad', 'ipad 9', 'ipad 10', 'ipad a16', 'ipad air', 'ipad air 5', 'ipad mini', 'ipad pro 11'], envio='S', cap=True,
                  arreglo={'cargador': 15}, mirar=['Que cierre su iCloud y lo restaure delante de ti', 'Que al encenderlo no diga que lo gestiona una empresa o un colegio', 'Toca toda la pantalla y prueba carga, wifi, cámaras y altavoces']),
-    'watch': dict(nombre='Apple Watch', busca=['apple watch', 'apple watch se', 'apple watch ultra'], envio='S', cap=False,
+    'watch': dict(nombre='Apple Watch', busca=['apple watch', 'apple watch se', 'apple watch ultra', 'apple watch series 7', 'apple watch series 8', 'apple watch series 9', 'apple watch series 10'], envio='S', cap=False,
                   arreglo={'cargador': 12, 'correa': 8}, mirar=['Que lo desenlace de su iPhone delante de ti', 'Batería: Ajustes › Batería › Salud, mejor por encima del 85 %', 'Mira que el cristal trasero no esté levantado']),
-    'airpods': dict(nombre='AirPods', busca=['airpods pro', 'airpods max', 'airpods 3', 'airpods 4'], envio='S', cap=False, falsos=True,
+    'airpods': dict(nombre='AirPods', busca=['airpods pro', 'airpods max', 'airpods 3', 'airpods 4'], envio='S', cap=False, falsos=True, veto='El mercado está lleno de copias que se venden como originales: ni el precio de compra ni el de venta son de fiar.',
                     arreglo={}, mirar=['Hay muchísimos falsos: conéctalos a un iPhone y mira el número de serie en la web de Apple', 'Prueba la cancelación de ruido y los dos auriculares', 'Que los quite de su iCloud (Buscar)']),
     'ps': dict(nombre='PlayStation', busca=['ps5', 'ps5 slim', 'ps4 pro', 'ps4 slim', 'playstation portal'], envio='L', cap=False,
                arreglo={'mando': 40, 'cable': 8, 'drift': 12}, mirar=['Enciéndela y juega cinco minutos: que no pite ni se apague', 'Que entre en la tienda online (si está baneada, no entra)', 'Prueba el lector con un disco']),
@@ -23,7 +23,7 @@ FAMILIAS = {
                        arreglo={'cargador': 20}, mirar=['Que quite su cuenta y la restaure', 'Prueba los mandos o joysticks', 'Mira que las lentes o la pantalla no tengan arañazos']),
     'mandos': dict(nombre='Mandos', busca=['mando ps5', 'dualsense edge', 'mando xbox elite'], envio='S', cap=False, falsos=True,
                    arreglo={'drift': 12, 'bateria': 12}, mirar=['Conéctalo y suelta los joysticks: el personaje no debe moverse', 'Prueba gatillos, vibración y carga']),
-    'gopro': dict(nombre='GoPro y cámaras de acción', busca=['gopro hero', 'dji osmo pocket 3', 'dji osmo action', 'insta360'], envio='S', cap=False,
+    'gopro': dict(nombre='GoPro y cámaras de acción', busca=['gopro hero', 'gopro hero 11', 'gopro hero 12', 'dji osmo pocket 3', 'dji osmo action', 'insta360'], envio='S', cap=False,
                   arreglo={'bateria': 18, 'cargador': 10}, mirar=['Graba un vídeo y míralo', 'Que no tenga la lente rayada ni restos de agua', 'Que quite su cuenta']),
     'drones': dict(nombre='Drones DJI', busca=['dji mini'], envio='M', cap=False, arreglo={'helices': 12},
                    mirar=['Que lo desvincule de su cuenta de DJI', 'Hazlo volar un minuto y mira la imagen', 'Pregunta cuántas baterías trae y si se ha caído']),
@@ -31,7 +31,7 @@ FAMILIAS = {
                    arreglo={'cargador': 10, 'correa': 12}, mirar=['Que quite su cuenta de Garmin Connect', 'Pregunta cuántos días le dura la batería', 'Prueba el pulso y el GPS']),
     'dyson': dict(nombre='Dyson', busca=['dyson v8', 'dyson v10', 'dyson v11', 'dyson v15', 'dyson airwrap', 'dyson supersonic'], envio='L', cap=False, falsos=True,
                   arreglo={'bateria': 45, 'cargador': 25}, mirar=['Úsala dos minutos seguidos en potencia máxima', 'Airwrap y Supersonic: hay muchos falsos, pide la factura', 'Mira que el cepillo gire y no huela a quemado']),
-    'altavoces': dict(nombre='Altavoces', busca=['jbl charge', 'jbl flip', 'jbl boombox', 'jbl xtreme', 'marshall altavoz', 'sonos', 'bose soundlink'], envio='M', cap=False, falsos=True,
+    'altavoces': dict(nombre='Altavoces', busca=['jbl charge 5', 'jbl flip 6', 'jbl charge', 'jbl flip', 'jbl boombox', 'jbl xtreme', 'marshall altavoz', 'sonos', 'bose soundlink'], envio='M', cap=False, falsos=True,
                       arreglo={'cargador': 10}, mirar=['Ponlo alto: que no vibre ni se corte', 'JBL: hay falsos, conéctalo a la app JBL Portable', 'Que aguante sin el cargador puesto']),
     'cascos': dict(nombre='Auriculares', busca=['sony wh-1000xm4', 'sony wh-1000xm5', 'bose quietcomfort'], envio='S', cap=False, falsos=True,
                    arreglo={'almohadillas': 15}, mirar=['Conéctalos a la app de la marca: los falsos no aparecen', 'Prueba la cancelación de ruido y el micrófono', 'Mira que las bisagras no estén rajadas']),
@@ -91,12 +91,12 @@ M = {
         ('airpods-3', 'AirPods 3', r'air ?pods?.*(\b3(a|gen\w*|rd)?\b|tercera)', 35, 160),
     ],
     'ps': [
+        ('ps-portal', 'PlayStation Portal', r'(play ?station|ps ?5?) portal', 110, 280),
         ('ps5-pro', 'PS5 Pro', r'(ps ?5|play ?station ?5) pro\b', 450, 1300),
         ('ps5-slim-dig', 'PS5 Slim digital', r'(?=.*\bslim\b)(?=.*digital)(ps ?5|play ?station ?5)|(ps ?5|play ?station ?5)(?=.*\bslim\b)(?=.*digital)', 230, 800),
         ('ps5-slim', 'PS5 Slim con lector', r'(ps ?5|play ?station ?5).*\bslim\b|\bslim\b.*(ps ?5|play ?station ?5)', 260, 1000),
         ('ps5-dig', 'PS5 digital', r'(ps ?5|play ?station ?5).*digital|digital.*(ps ?5|play ?station ?5)', 200, 750),
         ('ps5-disco', 'PS5 con lector (primera)', r'(ps ?5|play ?station ?5)\b', 220, 900),
-        ('ps-portal', 'PlayStation Portal', r'(play ?station|ps ?5?) portal', 110, 280),
         ('ps4-pro', 'PS4 Pro', r'(ps ?4|play ?station ?4).*\bpro\b', 100, 380),
         ('ps4-slim', 'PS4 Slim', r'(ps ?4|play ?station ?4).*\bslim\b', 75, 300),
         ('ps4', 'PS4', r'(ps ?4|play ?station ?4)\b', 65, 260),
@@ -145,7 +145,7 @@ M = {
         ('instinct-2', 'Garmin Instinct 2', r'instinct ?2 ?s?\b', 110, 330),
     ],
     'dyson': [
-        ('airwrap', 'Dyson Airwrap', r'air ?wrap', 180, 550), ('supersonic', 'Dyson Supersonic', r'supersonic(?!.*(nural|\br\b))', 120, 380),
+        ('airwrap-id', 'Dyson Airwrap i.d.', r'air ?wrap.*\bi ?d\b', 220, 600), ('airwrap', 'Dyson Airwrap', r'air ?wrap', 180, 550), ('supersonic', 'Dyson Supersonic', r'supersonic(?!.*(nural|\br\b))', 120, 380),
         ('dyson-v15', 'Dyson V15', r'dyson.*\bv ?15\b', 220, 650), ('dyson-v12', 'Dyson V12', r'dyson.*\bv ?12\b', 170, 500),
         ('dyson-v11', 'Dyson V11', r'dyson.*\bv ?11\b', 130, 430), ('dyson-v10', 'Dyson V10', r'dyson.*\bv ?10\b', 90, 350),
         ('dyson-v8', 'Dyson V8', r'dyson.*\bv ?8\b', 60, 280),
@@ -169,7 +169,7 @@ M = {
         ('instax-12', 'Instax Mini 12', r'instax.*\b12\b', 35, 100), ('instax-11', 'Instax Mini 11', r'instax.*\b11\b', 28, 85),
     ],
     'lectores': [
-        ('oasis', 'Kindle Oasis', r'kindle oasis', 70, 260), ('paperwhite', 'Kindle Paperwhite', r'paper ?white', 35, 170), ('kobo-libra', 'Kobo Libra', r'kobo libra', 65, 210), ('kobo-clara', 'Kobo Clara', r'kobo clara', 45, 160),
+        ('oasis', 'Kindle Oasis', r'kindle oasis', 70, 260), ('paperwhite-12', 'Kindle Paperwhite 12 (2024)', r'paper ?white.*(\b12(a|gen\w*)?\b|2024|2025)', 80, 230), ('paperwhite-11', 'Kindle Paperwhite 11 (2021)', r'paper ?white.*(\b11(a|gen\w*)?\b|2021|2022|6p8)', 55, 170), ('paperwhite', 'Kindle Paperwhite (anteriores)', r'paper ?white', 30, 130), ('kobo-libra', 'Kobo Libra', r'kobo libra', 65, 210), ('kobo-clara', 'Kobo Clara', r'kobo clara', 45, 160),
     ],
     'cocina': [
         ('tm5', 'Thermomix TM5', r'\btm ?5\b', 300, 800), ('tm31', 'Thermomix TM31', r'\btm ?31\b', 110, 400), ('kitchenaid', 'KitchenAid Artisan', r'kitchen ?aid.*artisan|artisan.*kitchen ?aid', 150, 500),

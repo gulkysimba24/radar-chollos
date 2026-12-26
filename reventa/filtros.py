@@ -97,6 +97,8 @@ def clasificar(titulo, desc, tienda=False):
     raro = catalogo.algo_delante(t, fam)
     if raro:
         return sale('accesorio', f'puede ser un juego o accesorio («{raro}»)')
+    if re.search(r'(?<!con )(?<!y )(?<!mas )(?<!\+ )(?<!incluye )\b(soportes?|support|fundas?|case|skins?|carcasas?|organizador|recambios?)\b', t):
+        return sale('accesorio', 'es un accesorio')
     if PARA.search(t):
         return sale('accesorio', 'es un accesorio')
     if REPLICA.search(todo):
@@ -126,6 +128,7 @@ def clasificar(titulo, desc, tienda=False):
         return sale('facil', ', '.join(faciles), faciles)
     if cap == '?' and catalogo.FAMILIAS[fam]['cap']:
         return sale('dudoso', 'pone varias capacidades')
+    todo = re.sub(r'\b(todos )?(sus|los|con sus) accesorios( originales)?\b|\baccesorios originales\b', ' ', todo)
     e = None if m['id'].startswith('aw-ultra') else EXTRAS[fam].search(todo)
     if e:
         return sale('extras', f'lleva «{e.group(0).strip()}»')

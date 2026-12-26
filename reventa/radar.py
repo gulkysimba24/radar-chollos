@@ -104,7 +104,7 @@ def cercanos(est, prods):
         if b is None and pueblos.get(a.get('z')):
             b = rumbo(*pueblos[a['z']])
         p = prods.get(clave(a)) or {}
-        ref = p.get('venta') or (p.get('prov') or {}).get('media')
+        ref = p.get('venta') or (p.get('prov') or {}).get('media') or (p.get('prov') or {}).get('venta')
         if b is None or not ref or catalogo.FAMILIAS[catalogo.MODELOS[a['m']]['fam']].get('veto') or a['p'] < .4 * ref:
             continue
         out.append({'id': a['id'], 'prod': p['id'], 'fam': p['fam'], 'nombre': p['nombre'], 'cap': p.get('cap'), 't': a['t'], 'p': a['p'], 'km': a['km'], 'b': b, 'z': a['z'], 'pub': a['pub'],
@@ -225,14 +225,23 @@ def clave(x):
     return x['m'] + ('|' + x['cap'] if x.get('cap') else '')
 
 
+def tienda():
+    """Precios de CeX (los refresca cex.py una vez al día). Con más de 10 días no se usan."""
+    try:
+        j = json.load(open(os.path.join(AQUI, 'cex.json')))
+        return j['precios'] if ahora - j['ms'] < 10 * E.DIA else {}
+    except Exception:
+        return {}
+
+
 def estudiar(est):
     ce, ac = defaultdict(list), defaultdict(list)
     for x in est['cerrados']:
         ce[clave(x)].append(x)
     for x in est['seguidos'].values():
         ac[clave(x)].append(x)
-    prods = {}
-    for k in set(ce) | set(ac):
+    prods, cex = {}, tienda()
+    for k in set(ce) | set(ac) | {k for k in cex if ':' not in k}:
         mid, _, cap = k.partition('|')
         m = catalogo.MODELOS.get(mid)
         if not m:
@@ -240,7 +249,7 @@ def estudiar(est):
         fam = catalogo.FAMILIAS[m['fam']]
         if usa_cap(m) and not cap:
             continue                              # sin saber la capacidad no se puede comparar
-        prods[k] = E.producto(m, cap or None, fam, ce[k], ac[k], ahora)
+        prods[k] = E.producto(m, cap or None, fam, ce[k], ac[k], ahora, cex.get(k) or cex.get(m['id']))
         con_foto = [x['foto'] for x in ac[k] if x['c'] == 'limpio' and x.get('foto')]
         prods[k]['foto'] = con_foto[len(con_foto) // 2] if con_foto else ''
         if fam.get('veto') and prods[k].get('venta'):
@@ -371,7 +380,7 @@ def main():
     ultima = max((x[0] for x in est['pasadas'] if x[1]), default=None)
     guardar('estado.json', est)
     lista = sorted(prods.values(), key=lambda p: (p.get('fiab') in (None, 'estudiando', 'poca'), -(p.get('eur_dia') or 0), -p['ventas']))
-    guardar('productos.json', {'ms': ahora, 'ms_wallapop': ultima, 'inicio': est['inicio'], 'seguidos': len(S), 'cerrados': len(est['cerrados']), 'confirmadas': sum(x['como'] == 'vendido' for x in est['cerrados']),
+    guardar('productos.json', {'ms': ahora, 'ms_wallapop': ultima, 'inicio': est['inicio'], 'tiendas': {k: v for k, v in tienda().items() if ':' in k}, 'seguidos': len(S), 'cerrados': len(est['cerrados']), 'confirmadas': sum(x['como'] == 'vendido' for x in est['cerrados']),
                               'familias': {k: {'nombre': f['nombre'], 'mirar': f['mirar'], 'arreglo': f['arreglo'], 'envio': f['envio'], 'falsos': bool(f.get('falsos')), 'veto': f.get('veto', '')} for k, f in catalogo.FAMILIAS.items()},
                               'reglas': {'tope': E.TOPE, 'min_eur': E.MIN_EUR, 'min_pct': E.MIN_PCT, 'min_ventas': E.MIN_VENTAS, 'regateo': E.REGATEO, 'envio': E.ENVIO, 'km': E.KM_MANO}, 'productos': lista})
     guardar('chollos.json', {'ms': ahora, 'ms_wallapop': ultima, 'chollos': ch[:250]})

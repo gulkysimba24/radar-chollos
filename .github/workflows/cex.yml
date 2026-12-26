@@ -1,14 +1,27 @@
 name: Precios de tienda (CeX)
+# Unas 40 fichas sueltas una vez al día. Si la web dice que no, para y se queda lo de ayer.
 on:
-  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch: {}
   push:
     branches: [main]
     paths: ['reventa/cex.py']
 permissions:
   contents: write
+concurrency:
+  group: cex
 jobs:
   cex:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - run: python reventa/cex.py
+        with:
+          ref: main
+      - run: python3 reventa/cex.py
+      - name: Guardar
+        run: |
+          git add reventa/cex.json && git diff --cached --quiet && exit 0
+          git -c user.name=radar-bot -c user.email=radar-bot@users.noreply.github.com commit -qm "Reventa: precios de tienda"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 4; done; exit 1

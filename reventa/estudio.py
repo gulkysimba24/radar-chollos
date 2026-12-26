@@ -16,6 +16,7 @@ TOPE = 300                  # lo que quiere gastar como máximo en una sola comp
 CONSUMO, LITRO, CARRETERA = 6.5, 1.77, 1.3
 KM_MANO = 25                # más lejos, solo con envío
 ENVIO = {'S': 4, 'M': 6, 'L': 11}
+TECHO = 0.90                # un particular vende sin garantía: como mucho, un 10 % menos que la tienda (CeX)
 
 
 def cuantil(xs, q):
@@ -85,7 +86,21 @@ def coste_compra(a, fam):
     return None, None
 
 
-def producto(m, cap, fam, cerrados, activos, ahora):
+def a_tiro(anuncios, fam, venta):
+    """De los anuncios de ahora, cuántos dejarían el beneficio mínimo contando traerlo y arreglarlo."""
+    vistos = bien = 0
+    for a in anuncios:
+        if a['c'] not in ('limpio', 'extras', 'facil') or a.get('res') or a['p'] < 0.45 * venta:
+            continue
+        c, _ = coste_compra(a, fam)
+        if c is None:
+            continue
+        vistos += 1
+        bien += a['p'] <= maximo(venta * REGATEO, c + sum(fam['arreglo'].get(f, 0) for f in a.get('ff') or []))
+    return vistos, bien
+
+
+def producto(m, cap, fam, cerrados, activos, ahora, tienda=None):
     """Resumen de un modelo exacto. cerrados/activos: anuncios seguidos de ese modelo y capacidad."""
     conf = sin_raros(sin_repetidos([v for v in cerrados if v['como'] == 'vendido' and v['c'] == 'limpio']))
     ps = [v['p'] for v in conf]
@@ -93,10 +108,16 @@ def producto(m, cap, fam, cerrados, activos, ahora):
     r = {'id': m['id'] + ('|' + cap if cap else ''), 'modelo': m['id'], 'nombre': m['nombre'], 'cap': cap, 'fam': m['fam'],
          'ventas': len(conf), 'activos': len(act), 'pedido': round(st.median(v['p'] for v in act)) if act else None,
          'apartados': {}}
-    if len(act) >= 6:                              # mientras no haya ventas: orientación por lo que piden (se suele vender un 10 % por debajo)
-        pp = [v['p'] for v in act]
-        v0 = st.median(pp) * 0.90
-        r['prov'] = {'n': len(act), 'media': round(st.median(pp)), 'venta': round(v0), 'max': maximo(v0 * REGATEO, 4), 'precios': sorted(round(p) for p in pp)[:130]}
+    if tienda:
+        r['tienda'] = {k: tienda[k] for k in ('vende', 'paga', 'nombre', 'id')}
+    # Mientras no haya ventas: lo que sigue anunciado es justo lo que NO se ha vendido, así que la media engaña. Para vender
+    # rápido hay que ponerse entre los baratos (1 de cada 4 pide menos) y por debajo de la tienda que da garantía.
+    pp = [v['p'] for v in act]
+    techo = tienda['vende'] * TECHO if tienda else None
+    if len(act) >= 6 or techo:
+        v0 = min(x for x in (cuantil(pp, .25) if len(pp) >= 6 else st.median(pp) if len(pp) >= 3 else None, techo) if x)
+        r['prov'] = {'n': len(act), 'media': round(st.median(pp)) if pp else None, 'baja': round(cuantil(pp, .25)) if len(pp) >= 6 else None, 'venta': round(v0), 'max': maximo(v0 * REGATEO, 4), 'precios': sorted(round(p) for p in pp)[:130]}
+        r['vistos'], r['a_tiro'] = a_tiro(activos, fam, v0)
     for v in cerrados + activos:
         if v['c'] != 'limpio':
             r['apartados'][v['c']] = r['apartados'].get(v['c'], 0) + 1
@@ -126,6 +147,7 @@ def producto(m, cap, fam, cerrados, activos, ahora):
     fin_n = sum(1 for v in cerrados if v['c'] == 'limpio' and v['como'] == 'no')
     n = len(conf)
     disp = (cuantil(ps, .75) - cuantil(ps, .25)) / st.median(ps)
+    r['vistos'], r['a_tiro'] = a_tiro(activos, fam, venta)
     r.update({
         'venta': round(venta), 'media': round(st.median(ps)), 'baja': round(cuantil(ps, .25)), 'alta': round(cuantil(ps, .75)),
         'dias': round(d, 1), 'dias_seguro': dias is not None, 'dias_vendidos': round(st.median(rapidos), 1),

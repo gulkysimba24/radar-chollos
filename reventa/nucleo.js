@@ -57,6 +57,16 @@ const maximo = (n, coste) => Math.floor(Math.max(0, Math.min(n - coste - 30, (n 
 function cuentas(c) { const n = neta(c.venta), coste = c.traer + c.arreglo, max = maximo(n, coste), paga = Math.min(c.p, max), ben = n - coste - paga; return { n, coste, max, paga, ben, ed: ben / (c.dias + 1), tipo: c.tipo === 'sospecha' ? 'sospecha' : c.p <= max ? 'chollo' : 'regatear' }; }
 
 // precio de referencia: ventas confirmadas si las hay; si no, orientativo según lo que piden
-const ref = p => !p ? null : p.venta ? { venta: p.venta, max: p.max, dias: p.dias, real: true, precios: p.precios, n: p.ventas } : p.prov ? { venta: p.prov.venta, max: p.prov.max, media: p.prov.media, dias: null, real: false, precios: p.prov.precios, n: p.prov.n } : null;
+const ref = p => !p ? null : p.venta ? { venta: p.venta, max: p.max, media: p.media, dias: p.dias, real: true, precios: p.precios, n: p.ventas } : p.prov ? { venta: p.prov.venta, max: p.prov.max, media: p.prov.media, dias: null, real: false, precios: p.prov.precios, n: p.prov.n } : null;
+// cuánto deja un anuncio concreto. La misma cuenta en el radar, la ficha, la calculadora y el asistente
+const MIN_SALIDA = 20;
+function tiendaDe(c, p) { const g = Object.keys(PR.tiendas || {}).find(k => k.split(':')[0] === p.modelo && new RegExp(`\\b${k.split(':')[1]} ?(gb|mm)?\\b`, 'i').test(c.t || '')); return g ? PR.tiendas[g] : p.tienda; }
+function cuentaDe(c) {
+  const p = prod(c.prod), r = ref(p); if (!r) return null; const t = tiendaDe(c, p), venta = !r.real && t && t !== p.tienda ? Math.round(Math.min(p.prov.baja || 1e9, t.vende * .9)) : r.venta;
+  const gas = 2 * c.km * 1.3 * .065 * 1.77, arr = arregloDe(c), n = neta(venta), max = maximo(n, gas + arr), ben = n - gas - arr - c.p, salida = t?.paga ? t.paga - gas - arr - c.p : -999;
+  const tipo = fam(p.fam).veto ? 'no' : c.p < .5 * (r.media || venta) || c.p < .6 * (t?.paga || 0) ? 'raro' : salida >= MIN_SALIDA ? 'segura' : c.p <= max ? 'buena' : ben > 0 ? 'justo' : 'no';
+  return { venta, media: r.media, real: r.real, gas, arr, max, ben, salida, t, tipo, p };
+}
+const ORDT = { segura: 0, buena: 1, justo: 2, no: 3, raro: 4 };
 const portes = (como, p, km, f) => como === 'mano' ? 2 * km * 6.5 / 100 * 1.77 : (PR.reglas.envio?.[f.envio] ?? 5) + (como === 'vinted' ? .7 + .05 * p : .69 + .075 * p);
 const costeT = x => x.compra + (x.traer || 0) + (x.arreglo || 0);

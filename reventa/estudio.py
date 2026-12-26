@@ -115,7 +115,7 @@ def producto(m, cap, fam, cerrados, activos, ahora, tienda=None):
     pp = [v['p'] for v in act]
     techo = tienda['vende'] * TECHO if tienda else None
     if len(act) >= 6 or techo:
-        v0 = min(x for x in (cuantil(pp, .25) if len(pp) >= 6 else st.median(pp) if len(pp) >= 3 else None, techo) if x)
+        v0 = min(x for x in (cuantil(pp, .25) if len(pp) >= 6 else st.median(pp) if pp else None, techo) if x)
         r['prov'] = {'n': len(act), 'media': round(st.median(pp)) if pp else None, 'baja': round(cuantil(pp, .25)) if len(pp) >= 6 else None, 'venta': round(v0), 'max': maximo(v0 * REGATEO, 4), 'precios': sorted(round(p) for p in pp)[:130]}
         r['vistos'], r['a_tiro'] = a_tiro(activos, fam, v0)
     for v in cerrados + activos:

@@ -1,0 +1,285 @@
+{
+ "ms": 1798317046575,
+ "precios": {
+  "ps5-slim": {
+   "id": "SPS5S1TBW002",
+   "nombre": "Playstation 5 Slim, 1TB, Blanca, Sin Caja",
+   "vende": 710,
+   "paga": 497,
+   "cambio": "2026-11-23"
+  },
+  "ps5-slim-dig": {
+   "id": "SPS5SD1TBW002",
+   "nombre": "Playstation 5 Slim Edición Digital, 1TB, Blanca, Sin Caja",
+   "vende": 680,
+   "paga": 476,
+   "cambio": "2026-11-23"
+  },
+  "ps5-disco": {
+   "id": "SPS5825GBW002",
+   "nombre": "Playstation 5, 825GB, Blanca, Sin Caja",
+   "vende": 660,
+   "paga": 462,
+   "cambio": "2026-11-21"
+  },
+  "ps5-dig": {
+   "id": "SPS5D825GBW002",
+   "nombre": "Playstation 5 Edición Digital, 825GB, Blanca, Sin Caja",
+   "vende": 650,
+   "paga": 455,
+   "cambio": "2026-11-23"
+  },
+  "ps5-pro": {
+   "id": "SPS5P2TBW002",
+   "nombre": "Playstation 5 Pro, 2TB, Blanco, Sin Caja",
+   "vende": 1000,
+   "paga": 740,
+   "cambio": "2026-11-23"
+  },
+  "ps4-pro": {
+   "id": "SPS4P1TB002",
+   "nombre": "Playstation 4 Pro 1TB Negro, Sin Caja",
+   "vende": 200,
+   "paga": 88,
+   "cambio": "2026-12-12"
+  },
+  "ps4-slim": {
+   "id": "SPS4S500GB002",
+   "nombre": "Playstation 4 Slim 500GB Negro, Sin Caja",
+   "vende": 135,
+   "paga": 59,
+   "cambio": "2026-12-12"
+  },
+  "ps4": {
+   "id": "SPS4500GB002",
+   "nombre": "Playstation 4 500GB Negro, Sin Caja",
+   "vende": 110,
+   "paga": 48,
+   "cambio": "2026-11-28"
+  },
+  "xbox-s": {
+   "id": "SXSS512GBW002",
+   "nombre": "Xbox Series S, 512GB, Blanca, Sin Caja",
+   "vende": 490,
+   "paga": 269,
+   "cambio": "2026-11-23"
+  },
+  "xbox-x": {
+   "id": "SXSX1TBB002",
+   "nombre": "Xbox Series X, 1TB, Negro, Sin Caja",
+   "vende": 820,
+   "paga": 508,
+   "cambio": "2026-11-23"
+  },
+  "switch-oled": {
+   "id": "0454964NS64V3WH02",
+   "nombre": "Nintendo Switch, OLED 64GB + Joy-Con Blanca, Sin Caja",
+   "vende": 215,
+   "paga": 94,
+   "cambio": "2026-11-05"
+  },
+  "switch-lite": {
+   "id": "0454964NSL32GR02",
+   "nombre": "Nintendo Switch Lite, 32GB Gris, Sin Caja",
+   "vende": 140,
+   "paga": 61,
+   "cambio": "2026-11-28"
+  },
+  "switch": {
+   "id": "0454964NS32V2NE02",
+   "nombre": "Nintendo Switch, HAC-001-01 32GB + Joy-Con Azul/Rojo Neon, Sin Caja",
+   "vende": 165,
+   "paga": 72,
+   "cambio": "2026-12-12"
+  },
+  "switch-2": {
+   "id": "0454963NS2256B002",
+   "nombre": "Switch 2 Consola, 256GB + Joy-Con 2 Negro, (Sin DLC) Sin Caja",
+   "vende": 450,
+   "paga": 279,
+   "cambio": "2026-11-10"
+  },
+  "quest-2": {
+   "id": "SVROCUQUE2128GBB",
+   "nombre": "Gafas de realidad virtual Meta/Oculus Quest 2(Con Controladores)- 128GB, B",
+   "vende": 160,
+   "paga": 70,
+   "cambio": "2026-10-29"
+  },
+  "quest-2:256": {
+   "id": "SVROCUQUE2256GBB",
+   "nombre": "Gafas de realidad virtual Meta/Oculus Quest 2(Con Controladores)- 256GB, B",
+   "vende": 175,
+   "paga": 77,
+   "cambio": "2026-10-29"
+  },
+  "quest-3": {
+   "id": "SVRMETQUE3128GBB",
+   "nombre": "Gafas de realidad virtual Meta Quest 3 (Con Controladores) - 128GB, B",
+   "vende": 395,
+   "paga": 244,
+   "cambio": "2026-10-01"
+  },
+  "quest-3:512": {
+   "id": "SVRMETQUE3512GBB",
+   "nombre": "Gafas de realidad virtual Meta Quest 3 (Con Controladores) - 512GB, B",
+   "vende": 455,
+   "paga": 282,
+   "cambio": "2026-07-16"
+  },
+  "quest-3s": {
+   "id": "SVRMETQUE3S128GBB",
+   "nombre": "Meta Quest 3S VR Headset (Con Controladores) - 128GB, B",
+   "vende": 240,
+   "paga": 132,
+   "cambio": "2026-10-29"
+  },
+  "deck-oled": {
+   "id": "SHGPVSDO512GNB",
+   "nombre": "Valve Steam Deck OLED 512GB - Negro, B",
+   "vende": 620,
+   "paga": 384,
+   "cambio": "2026-11-21"
+  },
+  "deck-lcd|512 GB": {
+   "id": "SHGPVSD512GNB",
+   "nombre": "Valve Steam Deck 512GB - Negro, B",
+   "vende": 420,
+   "paga": 260,
+   "cambio": "2026-11-21"
+  },
+  "deck-lcd|64 GB": {
+   "id": "SHGPVSD64GNB",
+   "nombre": "Valve Steam Deck 64GB - Negro, B",
+   "vende": 350,
+   "paga": 217,
+   "cambio": "2026-09-24"
+  },
+  "deck-lcd|256 GB": {
+   "id": "SHGPVSD256GNB",
+   "nombre": "Valve Steam Deck 256GB - Negro, B",
+   "vende": 380,
+   "paga": 235,
+   "cambio": "2026-11-21"
+  },
+  "ipad-10|64 GB": {
+   "id": "SAPPA269664GAZUWIFB",
+   "nombre": "Apple iPad 10.ª Gen (A2696) 10.9\" 64GB - Azul, Wifi B",
+   "vende": 330,
+   "paga": 211,
+   "cambio": "2026-11-27"
+  },
+  "ipad-9|64 GB": {
+   "id": "SAPPA260264GGEWIFIB",
+   "nombre": "Apple iPad 9.ª Gen (A2602) 10.2\" 64GB - Gris Espacial, WiFi B",
+   "vende": 210,
+   "paga": 134,
+   "cambio": "2026-11-27"
+  },
+  "ipad-air5|64 GB": {
+   "id": "SAPPA258864GAZB",
+   "nombre": "Apple iPad Air 5.ª Gen (A2588) 10.9\" 64GB - Azul, WiFi B",
+   "vende": 380,
+   "paga": 243,
+   "cambio": "2026-11-27"
+  },
+  "ipad-11|128 GB": {
+   "id": "SAPPA3354128GAZWIFB",
+   "nombre": "Apple iPad A16 (A3354) 11\" 128GB Azul, WiFi B",
+   "vende": 390,
+   "paga": 230,
+   "cambio": "2026-11-27"
+  },
+  "ipad-6|128 GB": {
+   "id": "SAPPIPA18128GPWIFB",
+   "nombre": "Apple iPad 6.ª Gen (A1893) 9.7\" 128GB - Plata, WiFi B",
+   "vende": 120,
+   "paga": 58,
+   "cambio": "2026-11-27"
+  },
+  "ipad-air3|64 GB": {
+   "id": "SAPPA215264GSGWIFB",
+   "nombre": "Apple iPad Air 3.ª Gen (A2152) 10.5\" 64GB - Gris Espacial, WiFi B",
+   "vende": 150,
+   "paga": 73,
+   "cambio": "2026-11-27"
+  },
+  "aw-ultra2": {
+   "id": "SAWATU2CTI49B",
+   "nombre": "Watch Ultra 2 (Cel) SIN CORREA, Titanio, 49mm, B",
+   "vende": 335,
+   "paga": 184,
+   "cambio": "2026-12-09"
+  },
+  "aw-ultra1": {
+   "id": "SAWATUCTI49B",
+   "nombre": "Watch Ultra (Cel) SIN CORREA, Titanio, 49mm, B",
+   "vende": 255,
+   "paga": 140,
+   "cambio": "2026-12-09"
+  },
+  "aw-s9": {
+   "id": "SAWAT9GMEAL41B",
+   "nombre": "Watch Series 9 (GPS) SIN CORREA, Aluminio Medianoche, 41mm, B",
+   "vende": 150,
+   "paga": 82,
+   "cambio": "2026-12-09"
+  },
+  "aw-s8": {
+   "id": "SAWAT8GMEAL41B",
+   "nombre": "Watch Series 8 (GPS) SIN CORREA, Aluminio Medianoche, 41mm, B",
+   "vende": 115,
+   "paga": 63,
+   "cambio": "2026-12-09"
+  },
+  "aw-s8:45": {
+   "id": "SAWAT8GMEAL45B",
+   "nombre": "Watch Series 8 (GPS) SIN CORREA, Aluminio Medianoche, 45mm, B",
+   "vende": 130,
+   "paga": 71,
+   "cambio": "2026-12-09"
+  },
+  "aw-se2": {
+   "id": "SAWATSE2GGPLAL40B",
+   "nombre": "Watch SE 2.ª gen GPS SIN CORREA, Aluminio Plata, 40mm, B",
+   "vende": 90,
+   "paga": 39,
+   "cambio": "2026-11-14"
+  },
+  "aw-se2:44": {
+   "id": "SAWATSE2GGPLAL44B",
+   "nombre": "Watch SE 2.ª gen GPS SIN CORREA, Aluminio Plata, 44mm, B",
+   "vende": 105,
+   "paga": 46,
+   "cambio": "2026-11-14"
+  },
+  "aw-se1": {
+   "id": "SAWATSEGALP40B",
+   "nombre": "Watch SE (GPS) SIN CORREA, Aluminio En Plata, 40mm, B",
+   "vende": 70,
+   "paga": 30,
+   "cambio": "2026-11-14"
+  },
+  "xm4": {
+   "id": "4548736112117B",
+   "nombre": "Sony WH-1000XM4 Wireless Noise-Canceling Over-Ear Headphones - Negro, B",
+   "vende": 100,
+   "paga": 62,
+   "cambio": "2026-08-28"
+  },
+  "xm5": {
+   "id": "4548736132580B",
+   "nombre": "Sony WH-1000XM5 Wireless Noise-Canceling Over-Ears - Negro, B",
+   "vende": 135,
+   "paga": 83,
+   "cambio": "2026-09-26"
+  },
+  "gopro-10": {
+   "id": "SDVCGOPHER10BB",
+   "nombre": "GoPro Hero10 Black 5.3K Action Camera, B",
+   "vende": 180,
+   "paga": 99,
+   "cambio": "2026-12-16"
+  }
+ }
+}

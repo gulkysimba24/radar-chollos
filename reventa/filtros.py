@@ -27,7 +27,7 @@ ROTO = re.compile(
     r'\b(hay|habria) que (arreglar|reparar|cambiarle (la pantalla|el cristal))|\bnecesita (reparacion|arreglo)|\bno le funciona|\bdejo de (funcionar|cargar|encender)|\bse (apaga|calienta|reinicia|sobrecalienta)\b|'
     r'\bfalla\b|\btiene (un |algun )?(fallo|problema|defecto)|\bsolo funciona\b|\bfunciona a veces\b|\bpita\b|\bhuele a quemado\b|\btactil (no|falla)|\baltavoz (roto|no)|\bun (auricular|lado) no\b')
 BLOQ = re.compile(r'\bbloquead[oa]\b|\bicloud (bloqueado|activo|puesto)|\bbloqueo de activacion\b|\bcon icloud\b|\bmdm\b|\bbanead[oa]\b|\bbaneo\b|\bno (se|recuerdo|tengo) la (contrasena|clave|cuenta)\b|\bgestionado por\b|\badministrado por\b')
-REPLICA = re.compile(r'\breplicas?\b|\bclon(es|ico|icos)?\b|\bimitacion\b|\bcalidad (aaa|1 1|premium original)\b|\b1 1\b(?= (original|calidad|replica))|\bno (son|es) original(es)?\b|\btipo (airpods|dyson|jbl|apple)\b|\bestilo (airwrap|dyson|airpods)\b|\bcompatible con (apple|dyson)\b|\bgeneric[oa]s?\b|\bfals[oa]s?\b|\bal por mayor\b')
+REPLICA = re.compile(r'\breplicas?\b|\bclon(es|ico|icos)?\b|\bimitacion\b|\bcalidad (aaa|1 1|premium original)\b|\bno (son|es) original(es)?\b|\btipo (airpods|dyson|jbl|apple)\b|\bestilo (airwrap|dyson|airpods)\b|\bcompatible con (apple|dyson)\b(?! (pencil|music|tv|watch|home|carplay|fitness))|\bfals[oa]s?\b|\bal por mayor\b')
 BUSCO = re.compile(r'^(busco|compro|se busca|se compra|necesito|cambio|intercambio|se cambia|alquilo|alquiler|se alquila|reparo|reparamos|reparacion)\b|\b(compramos|compro) (tu|tus|consolas|moviles|ipads?|playstation|todo)\b|\bservicio de (reparacion|alquiler)\b|\bse alquila\b|\bsolo cambio\b')
 ACCES = re.compile(r'^(\d+ )?(fundas?|carcasas?|cases?|correas?|cargador(es)?|cajas?|teclados?|lapiz|pencil|soportes?|cables?|baterias?|bolsas?|maletas?|maletin|filtros?|cepillos?|protector(es)?|cristal(es)?|adaptador(es)?|base|dock|tapas?|'
                    r'placas?|pantallas?|ventilador|fuente|lector|juegos?|almohadillas?|volante|helices?|vaso|cuchillas?|accesorios?|joycons?|joy cons?|cabezal|tubo|peine|difusor|estuche|vinilos?|skins?|pegatinas?|repuestos?|recambios?|carga|kit de|objetivo|tarjetas?|figuras?|amiibo|manual|estacion|magic keyboard|smart (folio|keyboard|cover)|apple pencil)\b|'
@@ -75,6 +75,16 @@ def clasificar(titulo, desc, tienda=False):
     if not m:
         return None, 'otro', [], None, ''
     fam, todo = m['fam'], (t + ' . ' + d)
+    # título genérico («PlayStation 5», «Nintendo Switch») pero la descripción dice que es otro modelo
+    if m['id'] == 'ps5-disco':
+        dig, slim = re.search(r'\b(digital edition|edicion digital|version digital|sin lector|modelo digital|es (la )?digital)\b', d), re.search(r'\bslim\b', d)
+        m = catalogo.MODELOS['ps5-slim-dig' if dig and slim else 'ps5-dig' if dig else 'ps5-slim' if slim else 'ps5-disco']
+    elif m['id'] == 'ps5-slim' and re.search(r'\b(digital edition|edicion digital|version digital|sin lector|modelo digital)\b', d):
+        m = catalogo.MODELOS['ps5-slim-dig']
+    elif m['id'] == 'switch' and re.search(r'\b(oled|lite)\b', d):
+        m = catalogo.MODELOS['switch-oled' if 'oled' in d else 'switch-lite']
+    elif m['id'] == 'airpods-4' and re.search(r'\bcon cancelacion|\banc\b', d):
+        m = catalogo.MODELOS['airpods-4-anc']
     cap = capacidad(t) or capacidad(d)
     def sale(clase, motivo, f=()):
         return m, clase, list(f), cap, motivo
@@ -82,12 +92,17 @@ def clasificar(titulo, desc, tienda=False):
         return sale('busco', 'busca o cambia, no vende')
     if ACCES.search(t) and not re.match(r'(caja|kit|pack) .*(incluye|con) ', t):
         return sale('accesorio', 'es un accesorio')
+    if re.search(r'\b(izquierd[oa]|derech[oa]|left|right)\b', t) and fam in ('airpods', 'switch', 'portatiles', 'cascos'):
+        return sale('accesorio', 'solo es una pieza')
+    raro = catalogo.algo_delante(t, fam)
+    if raro:
+        return sale('accesorio', f'puede ser un juego o accesorio («{raro}»)')
     if PARA.search(t):
         return sale('accesorio', 'es un accesorio')
     if REPLICA.search(todo):
-        return sale('replica', 'parece una réplica')
+        return sale('replica', f'dice «{REPLICA.search(todo).group(0)}»')
     if BLOQ.search(_NEG.sub(' ', todo)):
-        return sale('bloqueado', 'bloqueado o con cuenta puesta')
+        return sale('bloqueado', f'dice «{BLOQ.search(_NEG.sub(chr(32), todo)).group(0)}»')
     if re.search(r'\b(reservad[oa]|vendid[oa])\b', t):
         return sale('dudoso', 'pone reservado o vendido')
     limpio = _NEG.sub(' ', todo)                  # «sin drift» no es drift; «sin cargador» sí es que falta
@@ -111,7 +126,7 @@ def clasificar(titulo, desc, tienda=False):
         return sale('facil', ', '.join(faciles), faciles)
     if cap == '?' and catalogo.FAMILIAS[fam]['cap']:
         return sale('dudoso', 'pone varias capacidades')
-    e = EXTRAS[fam].search(todo)
+    e = None if m['id'].startswith('aw-ultra') else EXTRAS[fam].search(todo)
     if e:
         return sale('extras', f'lleva «{e.group(0).strip()}»')
     return sale('limpio', '')

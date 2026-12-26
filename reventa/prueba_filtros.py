@@ -16,7 +16,9 @@ C=[('iPad 9 64GB','Funciona perfectamente, sin golpes ni arañazos. Siempre con 
 ('Compro PS5 averiada','','ps5-disco','busco'),('GoPro Hero 11 Black','sin golpes, sin problemas','gopro-11','limpio'),('Garmin Forerunner 255','','fr-255','limpio'),('Garmin Fenix 7 Solar','','fenix-7','extras'),
 ('iPad 9 64GB','Reacondicionado, 2 años de garantía','ipad-9','tienda'),('Meta Quest 3S 128GB','','quest-3s','limpio'),('Steam Deck 256GB','','deck-lcd','limpio'),('Thermomix TM5','no enciende','tm5','roto'),('Kindle Paperwhite','','paperwhite','limpio'),
 ('iPad 10 64GB azul','Pequeño arañazo en la esquina, no afecta','ipad-10','limpio'),('iPad 9 64GB','No funciona el botón home','ipad-9','roto'),('PS4 Pro 1TB','','ps4-pro','limpio'),('Xbox Series S 512GB','sin mando','xbox-s','facil'),
-('iPad 2022 64gb 10.9 pulgadas','','ipad-10','limpio'),('iPad (10ª Gen) Wi-Fi 64GB','','ipad-10','limpio'),('iPad 11 pulgadas','',None,'otro'),('Ipad 10gen 256 gb','','ipad-10','limpio'),('iPad 7 pantalla 10,2','','ipad-7','limpio')]
+('iPad 2022 64gb 10.9 pulgadas','','ipad-10','limpio'),('iPad (10ª Gen) Wi-Fi 64GB','','ipad-10','limpio'),('iPad 11 pulgadas','',None,'otro'),('Ipad 10gen 256 gb','','ipad-10','limpio'),('Xenoblade Chronicles 2 (Nintendo Switch)','','switch','accesorio'),('JSAUX Dock Steam Deck','','deck-lcd','accesorio'),('iPad mini 5 64GB','Compatible con Apple Pencil','ipad-mini5','extras'),('PlayStation 5','Es la digital edition, poco uso','ps5-dig','limpio'),
+('Secador de pelo Dyson Supersonic','','supersonic','limpio'),('Robot Aspirador y Fregasuelos Roborock S7','','roborock-s7','limpio'),('Apple Watch Ultra 2 49mm Titanio','','aw-ultra2','limpio'),('AirPods Max USB-C Midnight','','airpods-max-c','limpio'),('Gafas de Realidad Virtual Meta Quest 3','','quest-3','limpio'),('AirPod 3 Generación Izquierdo Nuevo','','airpods-3','accesorio'),
+('iPad 7 pantalla 10,2','','ipad-7','limpio')]
 mal=0
 for ti,de,mo,cl in C:
     m,c,f,cap,mot=filtros.clasificar(ti,de)

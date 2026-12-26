@@ -127,7 +127,7 @@ def producto(m, cap, fam, cerrados, activos, ahora):
         'dias': round(d, 1), 'dias_seguro': dias is not None, 'dias_vendidos': round(st.median(rapidos), 1),
         'no_vendidos': fin_n, 'max': maxp, 'compra': compra, 'beneficio': round(ben), 'eur_dia': round(ben / (d + 1), 2),
         'chollos_semana': round(len(buenos) / semanas, 1), 'dispersion': round(disp, 2),
-        'fiab': 'alta' if n >= 40 and disp < .3 else 'buena' if n >= MIN_VENTAS else 'poca',
+        'fiab': 'alta' if n >= 40 and disp < .3 else 'buena' if n >= MIN_VENTAS and disp < .45 else 'poca',
         'precios': sorted(round(p) for p in ps)[-200:],
         'ultimas': [{'p': round(v['p']), 'p0': round(v['p0']), 'd': round((v['fin'] - v['pub']) / DIA, 1), 'z': v.get('z'), 'f': v['fin'], 't': v.get('t', '')[:70], 'url': v.get('url')} for v in sorted(conf, key=lambda v: -v['fin'])[:12]],
     })

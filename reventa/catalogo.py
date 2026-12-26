@@ -14,9 +14,9 @@ FAMILIAS = {
     'airpods': dict(nombre='AirPods', busca=['airpods pro', 'airpods max', 'airpods 3', 'airpods 4'], envio='S', cap=False, falsos=True,
                     arreglo={}, mirar=['Hay muchísimos falsos: conéctalos a un iPhone y mira el número de serie en la web de Apple', 'Prueba la cancelación de ruido y los dos auriculares', 'Que los quite de su iCloud (Buscar)']),
     'ps': dict(nombre='PlayStation', busca=['ps5', 'ps5 slim', 'ps4 pro', 'ps4 slim', 'playstation portal'], envio='L', cap=False,
-               arreglo={'mando': 40, 'cable': 8}, mirar=['Enciéndela y juega cinco minutos: que no pite ni se apague', 'Que entre en la tienda online (si está baneada, no entra)', 'Prueba el lector con un disco']),
+               arreglo={'mando': 40, 'cable': 8, 'drift': 12}, mirar=['Enciéndela y juega cinco minutos: que no pite ni se apague', 'Que entre en la tienda online (si está baneada, no entra)', 'Prueba el lector con un disco']),
     'xbox': dict(nombre='Xbox', busca=['xbox series s', 'xbox series x'], envio='L', cap=False,
-                 arreglo={'mando': 40, 'cable': 8}, mirar=['Que cierre su cuenta y la restaure', 'Que entre en la tienda online', 'En la Series X, prueba el lector con un disco']),
+                 arreglo={'mando': 40, 'cable': 8, 'drift': 12}, mirar=['Que cierre su cuenta y la restaure', 'Que entre en la tienda online', 'En la Series X, prueba el lector con un disco']),
     'switch': dict(nombre='Nintendo Switch', busca=['nintendo switch', 'nintendo switch oled', 'nintendo switch lite', 'nintendo switch 2'], envio='M', cap=False,
                    arreglo={'drift': 20, 'cargador': 15, 'cable': 8, 'mando': 55}, mirar=['Que entre en la eShop (si está baneada, no entra)', 'Mueve los joysticks en Ajustes › Mandos para ver si tienen drift', 'Prueba el dock en una tele si lo incluye']),
     'portatiles': dict(nombre='Consolas portátiles y realidad virtual', busca=['steam deck', 'meta quest 2', 'meta quest 3'], envio='M', cap=True,
@@ -69,8 +69,9 @@ M = {
         ('ipad-6', 'iPad 6', _ipad('6|sexta|2018'), 35, 200),
     ],
     'watch': [
+        ('aw-ultra3', 'Apple Watch Ultra 3', r'watch.*ultra ?3\b', 450, 1100),
         ('aw-ultra2', 'Apple Watch Ultra 2', r'watch.*ultra ?2\b', 300, 900),
-        ('aw-ultra1', 'Apple Watch Ultra', r'watch.*ultra(?! ?3)', 230, 750),
+        ('aw-ultra1', 'Apple Watch Ultra', r'watch.*ultra(?! ?[2-9])', 230, 750),
         ('aw-se2', 'Apple Watch SE 2', r'watch.*\bse\b.*(\b2(a|nd|gen\w*)?\b|segunda|2022|2023|2024)', 70, 300),
         ('aw-se1', 'Apple Watch SE 1', r'watch.*\bse\b(?!.*\b3\b)', 45, 220),
         ('aw-s10', 'Apple Watch 10', r'watch.*(\b10\b|\bs10\b)', 170, 550),
@@ -81,10 +82,11 @@ M = {
         ('aw-s5', 'Apple Watch 5', r'watch.*(\b5\b|\bs5\b)', 40, 200),
     ],
     'airpods': [
-        ('airpods-max', 'AirPods Max', r'air ?pods? max', 150, 550),
+        ('airpods-max-c', 'AirPods Max USB-C', r'air ?pods? max.*(usb ?c|2024)', 170, 600), ('airpods-max', 'AirPods Max', r'air ?pods? max(?!.*\b2\b)', 150, 550),
         ('airpods-pro3', 'AirPods Pro 3', r'air ?pods? pro.*(\b3(a|gen\w*|rd)?\b|tercera)', 110, 270),
         ('airpods-pro2', 'AirPods Pro 2', r'air ?pods? pro.*(\b2(a|gen\w*|nd)?\b|segunda|usb ?c)', 60, 240),
         ('airpods-pro1', 'AirPods Pro 1', r'air ?pods? pro.*(\b1(a|gen\w*|st)?\b|primera)', 35, 150),
+        ('airpods-4-anc', 'AirPods 4 con cancelación', r'air ?pods?.*\b4(a|gen\w*|th)?\b.*(\banc\b|cancelacion)', 60, 220),
         ('airpods-4', 'AirPods 4', r'air ?pods?.*\b4(a|gen\w*|th)?\b', 50, 190),
         ('airpods-3', 'AirPods 3', r'air ?pods?.*(\b3(a|gen\w*|rd)?\b|tercera)', 35, 160),
     ],
@@ -100,8 +102,8 @@ M = {
         ('ps4', 'PS4', r'(ps ?4|play ?station ?4)\b', 65, 260),
     ],
     'xbox': [
-        ('xbox-x', 'Xbox Series X', r'xbox series x(?! ?s)|xbox.*\bseries x\b(?! ?s)', 200, 700),
-        ('xbox-s', 'Xbox Series S', r'xbox series s\b|xbox.*\bseries s\b', 110, 400),
+        ('xbox-x', 'Xbox Series X', r'xbox series x(?! ?s)|xbox.*\bseries x\b(?! ?s)', 200, 1000),
+        ('xbox-s', 'Xbox Series S', r'xbox series s\b|xbox.*\bseries s\b', 110, 620),
     ],
     'switch': [
         ('switch-2', 'Nintendo Switch 2', r'switch ?2\b', 280, 650),
@@ -132,18 +134,18 @@ M = {
     ],
     'drones': [
         ('dji-mini4', 'DJI Mini 4 Pro', r'mini ?4 pro', 400, 1200), ('dji-mini3pro', 'DJI Mini 3 Pro', r'mini ?3 pro', 280, 850),
-        ('dji-mini3', 'DJI Mini 3', r'dji.*mini ?3\b', 200, 600), ('dji-mini4k', 'DJI Mini 4K', r'mini ?4k', 140, 400),
-        ('dji-mini2se', 'DJI Mini 2 SE', r'mini ?2 se', 120, 380), ('dji-mini2', 'DJI Mini 2', r'dji.*mini ?2\b', 150, 450),
+        ('dji-mini3', 'DJI Mini 3', r'dji(?!.*\bmic\b).*mini ?3\b', 200, 600), ('dji-mini4k', 'DJI Mini 4K', r'mini ?4k', 140, 400),
+        ('dji-mini2se', 'DJI Mini 2 SE', r'mini ?2 se', 120, 380), ('dji-mini2', 'DJI Mini 2', r'dji(?!.*\bmic\b).*mini ?2\b', 150, 450),
     ],
     'garmin': [
-        ('fenix-8', 'Garmin Fenix 8', r'fenix ?8', 420, 1100), ('fenix-7', 'Garmin Fenix 7', r'fenix ?7', 210, 750), ('fenix-6', 'Garmin Fenix 6', r'fenix ?6', 120, 450),
+        ('fenix-8', 'Garmin Fenix 8', r'fenix ?8', 420, 1100), ('fenix-7x', 'Garmin Fenix 7X', r'fenix ?7 ?x', 230, 800), ('fenix-7', 'Garmin Fenix 7', r'fenix ?7 ?s?\b', 210, 750), ('fenix-6x', 'Garmin Fenix 6X', r'fenix ?6 ?x', 130, 480), ('fenix-6', 'Garmin Fenix 6', r'fenix ?6 ?s?\b', 120, 450),
         *[(f'fr-{n}', f'Garmin Forerunner {n}', rf'(forerunner|fr|garmin).*\b{n}\b', a, b) for n, a, b in
           ((965, 280, 600), (955, 200, 480), (945, 120, 350), (265, 210, 430), (255, 120, 320), (245, 70, 230), (165, 130, 270), (55, 70, 190))],
         ('venu-3', 'Garmin Venu 3', r'venu ?3', 190, 430), ('venu-2', 'Garmin Venu 2', r'venu ?2', 90, 300),
-        ('instinct-2', 'Garmin Instinct 2', r'instinct ?2', 110, 330),
+        ('instinct-2', 'Garmin Instinct 2', r'instinct ?2 ?s?\b', 110, 330),
     ],
     'dyson': [
-        ('airwrap', 'Dyson Airwrap', r'air ?wrap', 180, 550), ('supersonic', 'Dyson Supersonic', r'supersonic', 120, 380),
+        ('airwrap', 'Dyson Airwrap', r'air ?wrap', 180, 550), ('supersonic', 'Dyson Supersonic', r'supersonic(?!.*(nural|\br\b))', 120, 380),
         ('dyson-v15', 'Dyson V15', r'dyson.*\bv ?15\b', 220, 650), ('dyson-v12', 'Dyson V12', r'dyson.*\bv ?12\b', 170, 500),
         ('dyson-v11', 'Dyson V11', r'dyson.*\bv ?11\b', 130, 430), ('dyson-v10', 'Dyson V10', r'dyson.*\bv ?10\b', 90, 350),
         ('dyson-v8', 'Dyson V8', r'dyson.*\bv ?8\b', 60, 280),
@@ -180,6 +182,25 @@ MODELOS = {}
 for fam, xs in M.items():
     for mid, nombre, rx, lo, hi in xs:
         MODELOS[mid] = dict(id=mid, nombre=nombre, fam=fam, rx=re.compile(rx), min=lo, max=hi)
+
+
+# palabras normales delante de la marca; con otra cosa delante suele ser un juego o un accesorio
+MARCA = {'ipad': r'\bipad', 'watch': r'\bapple ?watch|\bwatch', 'airpods': r'\bair ?pods?', 'ps': r'\bps ?[45]|\bplay ?station', 'xbox': r'\bxbox', 'switch': r'\bnintendo|\bswitch',
+         'portatiles': r'\bsteam|\bmeta|\bquest|\boculus', 'mandos': r'\bmando|\bdual ?sense|\belite|\bxbox|\bps ?5', 'gopro': r'\bgo ?pro|\bdji|\bosmo|\binsta|\bpocket', 'drones': r'\bdji|\bmini', 'garmin': r'\bgarmin|\bfenix|\bforerunner|\bvenu|\binstinct',
+         'dyson': r'\bdyson|\bair ?wrap|\bsupersonic', 'altavoces': r'\bjbl|\bmarshall|\bsonos|\bbose|\bflip|\bcharge|\bxtreme|\bboombox|\bemberton|\bstanmore|\bacton|\bkilburn', 'cascos': r'\bsony|\bbose|\bwh', 'camaras': r'\bsony|\bcanon|\bfuji\w*|\binstax|\ba ?6[04]00|\bzv',
+         'lectores': r'\bkindle|\bkobo|\bamazon|\bpaper', 'cocina': r'\bthermomix|\bvorwerk|\btm ?\d|\bkitchen|\broborock|\broomba|\birobot|\bxiaomi'}
+DELANTE = set('''vendo se vende venta mi un una unos unas el la los las de del con y en para e o por oferta urgente super nuevo nueva nuevos nuevas como casi seminuevo seminueva usado usada impecable perfecto perfecta estado buen buena gran ocasion chollo rebajado rebajada
+ original originales autentico autentica apple sony microsoft nintendo samsung amazon google bose canon fujifilm meta oculus dji consola consolas videoconsola video tablet tableta reloj relojes inteligente smartwatch deportivo gps auriculares cascos inalambricos inalambrico bluetooth diadema altavoz altavoces portatil speaker
+ camara camaras fotos digital accion deportiva instantanea mirrorless evil reflex dron drone aspirador aspiradora aspirapolvo inalambrica sin cable escoba vertical robot fregasuelos friegasuelos secador pelo moldeador rizador plancha set gafas vr realidad virtual lector libro libros electronico electronicos ebook ereader e-reader
+ amasadora batidora cocina procesador mando controller controlador mandos 1 pack blanco blanca negro negra gris azul rojo rosa verde dorado plata version edicion edition 2 3 dos tres par juego de auricular noise cancelling cancelacion ruido alpha estabilizador gimbal modelo marca producto smart'''.split())
+
+
+def algo_delante(t, fam):
+    m = re.search(MARCA[fam], t)
+    if not m:
+        return ''
+    raras = [w for w in t[:m.start()].split() if w not in DELANTE and len(w) > 1 and not w.isdigit()]
+    return raras[0] if raras else ''
 
 
 def reconocer(t, fam=None):

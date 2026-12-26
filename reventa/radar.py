@@ -46,6 +46,35 @@ def guardar(n, x):
         json.dump(x, f, ensure_ascii=False, separators=(',', ':'))
 
 
+def clasificado(tit, desc, tienda, p):
+    m, clase, fallos, cap, motivo = filtros.clasificar(tit, desc, tienda)
+    if not m:
+        return None
+    if clase in ('limpio', 'extras', 'facil', 'nuevo') and not m['min'] * .6 <= p <= m['max'] * 1.3:
+        clase, motivo = 'dudoso', 'precio que no cuadra con ese modelo'
+    return {'m': m['id'], 'cap': (cap if cap != '?' else None) if catalogo.FAMILIAS[m['fam']]['cap'] else None, 'c': clase, 'mo': motivo, 'ff': fallos}
+
+
+def repasar(est):
+    """Si han cambiado los filtros, se vuelve a leer todo lo guardado con las reglas nuevas."""
+    import hashlib
+    v = hashlib.sha256(b''.join(open(os.path.join(AQUI, f), 'rb').read() for f in ('filtros.py', 'catalogo.py'))).hexdigest()[:12]
+    if est.get('reglas') == v:
+        return
+    def otra(x):
+        k = clasificado(x['t'], x['de'], x.get('ti'), x['p']) if 'de' in x else None
+        if k:
+            if x.get('est') in ('has_given_it_all', 'un_opened', 'unopened') and k['c'] == 'limpio':
+                k['c'] = 'roto' if x['est'] == 'has_given_it_all' else 'nuevo'
+            x.update(k)
+        return bool(k)
+    est['seguidos'] = {i: x for i, x in est['seguidos'].items() if otra(x)}
+    est['sueltos'] = {i: x for i, x in est.get('sueltos', {}).items() if otra(x)}
+    est['cerrados'] = [x for x in est['cerrados'] if otra(x)]
+    est['reglas'] = v
+    print('filtros nuevos: repasado todo, quedan', len(est['seguidos']), 'seguidos')
+
+
 def preparar(it):
     try:
         p = float(it['price']['amount'])
@@ -54,17 +83,14 @@ def preparar(it):
     loc, sh = it.get('location') or {}, it.get('shipping') or {}
     tit, desc = it.get('title') or '', it.get('description') or ''
     tienda = wallapop.flag(it.get('is_top_profile')) or wallapop.flag(it.get('is_refurbished')) or wallapop.flag(it.get('has_warranty'))
-    m, clase, fallos, cap, motivo = filtros.clasificar(tit, desc, tienda)
-    if not m:
+    k = clasificado(tit, desc, tienda, p)
+    if not k:
         return None
-    fam = catalogo.FAMILIAS[m['fam']]
-    if clase in ('limpio', 'extras', 'facil', 'nuevo') and not m['min'] * .6 <= p <= m['max']:
-        clase, motivo = 'dudoso', 'precio que no cuadra con ese modelo'
     fotos = [((x.get('urls') or {}).get('medium') or '') for x in (it.get('images') or [])[:1]]
-    return {'id': it['id'], 'm': m['id'], 'cap': (cap if cap != '?' else None) if fam['cap'] else None, 'c': clase, 'mo': motivo, 'ff': fallos,
+    return {'id': it['id'], **k, 'de': desc[:900], 'ti': tienda,
             'p': p, 'p0': p, 'pub': int(it.get('created_at') or ahora), 'vis': ahora, 'rev': ahora, 'z': loc.get('city'),
             'km': analisis.km(loc.get('latitude'), loc.get('longitude')), 'u': it.get('user_id'),
-            'envio': bool(sh.get('user_allows_shipping', sh.get('item_is_shippable'))), 't': tit[:90], 'foto': fotos[0] if fotos else '',
+            'envio': bool(sh.get('user_allows_shipping', sh.get('item_is_shippable'))), 't': tit[:120], 'foto': fotos[0] if fotos else '',
             'url': it.get('url') or f"https://es.wallapop.com/item/{it.get('web_slug')}", 'res': wallapop.flag(it.get('reserved'))}
 
 
@@ -127,7 +153,7 @@ def revisar(est):
     def cerrar(i, como, fin):
         x = S.pop(i)
         x.update(como=como, fin=max(min(fin, ahora), x['vis']))
-        for k in ('foto', 'rev', 'mo', 'ff', 'envio', 'res'):
+        for k in ('foto', 'rev', 'envio', 'res'):
             x.pop(k, None)
         est['cerrados'].append(x)
         n[como] += 1
@@ -249,6 +275,7 @@ def avisar(ch, est):
 
 def main():
     est = cargar('estado.json', {'seguidos': {}, 'cerrados': [], 'inicio': ahora})
+    repasar(est)
     S, cerr = est['seguidos'], {x['id'] for x in est['cerrados']}
     primera = not S
     wp = deja_entrar()
@@ -267,7 +294,7 @@ def main():
         clases[a['c']] += 1
         if a['id'] in S:
             v = S[a['id']]
-            v.update(p=a['p'], res=a['res'], c=a['c'] if not v.get('est') else v['c'], mo=a['mo'], ff=a['ff'], envio=a['envio'])
+            v.update(p=a['p'], res=a['res'], c=a['c'] if not v.get('est') else v['c'], mo=a['mo'], ff=a['ff'], m=a['m'], cap=a['cap'], de=a['de'], ti=a['ti'], envio=a['envio'])
             continue
         if a['id'].startswith('ma-'):              # Milanuncios no dice si algo se ha vendido: sirve para comprar, no para el estudio
             if a['c'] in ('limpio', 'extras', 'facil'):
@@ -310,7 +337,7 @@ def main():
     # muestra para revisar a mano que los filtros aciertan
     muestra = defaultdict(list)
     for x in random.sample(list(S.values()), min(len(S), 900)) or list(sueltos.values()) + vistos:
-        if len(muestra[x['c']]) < 14:
+        if len(muestra[x['c']]) < 40:
             muestra[x['c']].append([x['m'], x.get('cap'), x['p'], x['t'], x['mo']])
     guardar('muestra.json', muestra)
     print('productos', len(prods), '· con precio', sum('venta' in p for p in prods.values()), '· chollos', len(ch), '· vendidos', sum(x['como'] == 'vendido' for x in est['cerrados']))

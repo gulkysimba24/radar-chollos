@@ -90,6 +90,12 @@ def rumbo(lat, lng):
     return round(math.degrees(math.atan2(y, x))) % 360
 
 
+def sin_mando(a, p):
+    """Una consola que en ningún sitio dice que lleve mando: se cuenta como que falta hasta que lo aclare."""
+    t = (a['t'] + ' ' + (a.get('de') or '')).lower()
+    return p['fam'] in ('ps', 'xbox') and p['modelo'] != 'ps-portal' and 'mando' not in a['ff'] and not any(w in t for w in ('mando', 'dualsense', 'dualshock', 'controlador', 'controller', 'gamepad', 'completa'))
+
+
 def cercanos(est, prods):
     """Lo que hay a la venta cerca de casa, para el radar de la web. No son recomendaciones: solo se compara con lo que suelen pedir."""
     try:
@@ -108,7 +114,7 @@ def cercanos(est, prods):
         if b is None or not ref or catalogo.FAMILIAS[catalogo.MODELOS[a['m']]['fam']].get('veto') or a['p'] < .4 * ref:
             continue
         out.append({'id': a['id'], 'prod': p['id'], 'fam': p['fam'], 'nombre': p['nombre'], 'cap': p.get('cap'), 't': a['t'], 'p': a['p'], 'km': a['km'], 'b': b, 'z': a['z'], 'pub': a['pub'],
-                    'foto': a.get('foto', ''), 'url': a['url'], 'r': round(a['p'] / ref, 2), 'c': a['c'], 'mo': a['mo'], 'ff': a['ff']})
+                    'foto': a.get('foto', ''), 'url': a['url'], 'r': round(a['p'] / ref, 2), 'c': a['c'], 'mo': a['mo'], 'ff': a['ff'] + (['mando'] if sin_mando(a, p) else []), 'sm': sin_mando(a, p)})
     return sorted(out, key=lambda x: x['r'])[:260]
 
 

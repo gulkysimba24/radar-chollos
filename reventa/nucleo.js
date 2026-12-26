@@ -64,7 +64,7 @@ function tiendaDe(c, p) { const g = Object.keys(PR.tiendas || {}).find(k => k.sp
 function cuentaDe(c) {
   const p = prod(c.prod), r = ref(p); if (!r) return null; const t = tiendaDe(c, p), venta = !r.real && t && t !== p.tienda ? Math.round(Math.min(p.prov.baja || 1e9, t.vende * .9)) : r.venta;
   const gas = 2 * c.km * 1.3 * .065 * 1.77, arr = arregloDe(c), n = neta(venta), max = maximo(n, gas + arr), ben = n - gas - arr - c.p, salida = t?.paga ? t.paga - gas - arr - c.p : -999;
-  const tipo = fam(p.fam).veto ? 'no' : c.p < .5 * (r.media || venta) || c.p < .6 * (t?.paga || 0) ? 'raro' : salida >= MIN_SALIDA ? 'segura' : c.p <= max ? 'buena' : ben > 0 ? 'justo' : 'no';
+  const tipo = fam(p.fam).veto ? 'no' : c.p < .5 * (r.media || venta) || c.p < .6 * (t?.paga || 0) ? 'raro' : salida >= MIN_SALIDA ? c.c === 'extras' ? 'raro' : 'segura' : c.p <= max ? 'buena' : ben > 0 ? 'justo' : 'no';
   return { venta, media: r.media, real: r.real, gas, arr, max, ben, salida, t, tipo, p };
 }
 const ORDT = { segura: 0, buena: 1, justo: 2, no: 3, raro: 4 };

@@ -1,6 +1,6 @@
 name: Radar de reventa
 
-# Una pasada justo después de cada pasada del radar de móviles (cada 15 minutos).
+# Se lanza al acabar cada pasada del radar de móviles (cada 15 minutos) y hace tres pasadas: a los 0, 5 y 10 minutos.
 # Los datos van en la rama reventa-datos, con un solo commit, para que el repositorio no engorde.
 on:
   workflow_run:
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   reventa:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,10 +38,18 @@ jobs:
         env:
           DISCORD_REVENTA: ${{ secrets.DISCORD_REVENTA }}
           MINUTOS: ${{ github.event_name == 'push' && 5 || 60 }}
-        run: python3 reventa/prueba_filtros.py && python3 reventa/radar.py
-      - name: Guardar
         run: |
-          mkdir /tmp/d && cp reventa/datos/{productos,chollos,radar,muestra}.json /tmp/d/ && gzip -9c reventa/datos/estado.json > /tmp/d/estado.json.gz
-          cd /tmp/d && git init -q -b reventa-datos && git add -A
-          git -c user.name=radar-bot -c user.email=radar-bot@users.noreply.github.com commit -qm "Datos $(date -u +%d/%m\ %H:%M)"
-          cd "$GITHUB_WORKSPACE" && git fetch -q /tmp/d reventa-datos && git push -qf origin FETCH_HEAD:refs/heads/reventa-datos
+          echo "INICIO=$(date +%s)" >> "$GITHUB_ENV"
+          python3 reventa/prueba_filtros.py && python3 reventa/radar.py && bash reventa/guardar.sh
+      # Dos pasadas cortas más, a los 5 y a los 10 minutos, hasta que llegue la siguiente completa.
+      - name: Pasadas cortas
+        if: github.event_name != 'push'
+        env:
+          DISCORD_REVENTA: ${{ secrets.DISCORD_REVENTA }}
+        run: |
+          for objetivo in 300 600; do
+            falta=$(( INICIO + objetivo - $(date +%s) ))
+            [ "$falta" -lt -60 ] && continue
+            [ "$falta" -gt 0 ] && sleep "$falta"
+            timeout 150 python3 reventa/radar.py --rapido && bash reventa/guardar.sh || echo "pasada corta fallida, se sigue"
+          done

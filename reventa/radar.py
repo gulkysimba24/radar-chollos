@@ -32,6 +32,8 @@ REVISAR = int(os.environ.get('REVISAR', 700))
 DIAS_SEGUIR, DIAS_ESTUDIO = 30, 75
 AVISOS_DIA, SILENCIO = 10, (0, 8)
 ahora = int(time.time() * 1000)
+RAPIDO = '--rapido' in sys.argv         # pasada corta entre dos completas: solo lo más nuevo
+MA_PASADA = 16                          # búsquedas de Milanuncios por pasada, por turnos
 
 
 def cargar(n, d):
@@ -150,12 +152,12 @@ def buscar(est, wp):
     consultas = []
     for f in catalogo.FAMILIAS.values():
         for q in f['busca']:
-            consultas.append((q, 5 if primera else 2, 700, 'newest'))
+            consultas.append((q, 5 if primera else 1 if RAPIDO else 2, 700, 'newest'))
     # cerca de casa también, para no perder ningún chollo que se pueda recoger en mano (por turnos)
     todas = [q for f in catalogo.FAMILIAS.values() for q in f['busca']]
     k = est.get('turno', 0)
     consultas += [(todas[(k + i) % len(todas)], 1, 30, 'newest') for i in range(14)]
-    est['turno'] = (k + 14) % len(todas)
+    est['turno'] = (k + MA_PASADA) % len(todas)
 
     def uno(c):
         time.sleep(random.random())
@@ -163,7 +165,7 @@ def buscar(est, wp):
     with ThreadPoolExecutor(2) as ex:
         res = [x for l in ex.map(uno, consultas) for x in l] if wp else []
     ma = []
-    for q in [todas[(k + i) % len(todas)] for i in range(8)]:
+    for q in [todas[(k + i) % len(todas)] for i in range(MA_PASADA)]:
         try:
             code, j = milanuncios._get(milanuncios.API + '?' + urllib.parse.urlencode({'text': q, 'province': 28, 'sort': 'date', 'limit': 60, 'offset': 0}))
             ads = (j.get('ads') or []) if isinstance(j, dict) else []
@@ -171,7 +173,7 @@ def buscar(est, wp):
             if code != 200:
                 print('aviso: Milanuncios respondió', code, file=sys.stderr)
                 break
-            time.sleep(0.4)
+            time.sleep(0.8)
         except Exception as e:
             print('aviso: Milanuncios', q, e, file=sys.stderr)
     unicos = {x['id']: x for x in res + ma if x.get('id')}
@@ -334,8 +336,12 @@ def main():
     repasar(est)
     S, cerr = est['seguidos'], {x['id'] for x in est['cerrados']}
     primera = not S
-    wp = deja_entrar()
-    est.setdefault('pasadas', []).append([ahora, int(wp)])
+    pas = est.setdefault('pasadas', [])
+    if RAPIDO:                                    # si Wallapop ha dicho que no en la completa, aquí no se vuelve a llamar
+        wp = bool(pas and pas[-1][1] and ahora - pas[-1][0] < 9 * 60000) and deja_entrar()
+    else:
+        wp = deja_entrar()
+    pas.append([ahora, int(wp)])
     est['pasadas'] = est['pasadas'][-200:]
     items = buscar(est, wp)
     cuenta, clases = defaultdict(int), defaultdict(int)
@@ -366,7 +372,7 @@ def main():
             sueltos[a['id']] = a
     vistos = [a for a in map(preparar, items) if a]
     print('clases', dict(clases), '· seguidos', len(S))
-    if wp and not primera:
+    if wp and not primera and not RAPIDO:
         revisar(est)
     prods = estudiar(est)
     ch = [c for a in list(S.values()) + list(sueltos.values()) if a['pub'] > ahora - 12 * E.DIA for c in [valorar(a, prods)] if c]

@@ -25,6 +25,7 @@ jobs:
       - name: Publicar catálogo
         env:
           VAPELAB_TOKEN: ${{ secrets.VAPELAB_TOKEN }}
+          CLAVE_DATOS: ${{ secrets.CLAVE_DATOS }}
         run: |
           if [ -z "$VAPELAB_TOKEN" ]; then echo "Falta el secreto VAPELAB_TOKEN"; exit 0; fi
           python3 -c "import main; main.exportar_stock_va()"

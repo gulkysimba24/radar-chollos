@@ -9,6 +9,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+import cifrado
+
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 ESTADO = os.path.join(RAIZ, 'ventas_avisadas.json')
 REPO = os.environ.get('GITHUB_REPOSITORY', 'gulkysimba24/radar-chollos')
@@ -60,7 +62,7 @@ def enviar(embed, estado):
 
 
 def main():
-    reg = json.load(open(os.path.join(RAIZ, 'registro.json')))
+    reg = cifrado.leer(os.path.join(RAIZ, 'registro.json'))
     va = reg.get('va') or {}
     try:
         estado = json.load(open(ESTADO))

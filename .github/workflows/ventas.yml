@@ -24,6 +24,7 @@ jobs:
       - name: Avisar de las ventas nuevas
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          CLAVE_DATOS: ${{ secrets.CLAVE_DATOS }}
         run: python3 ventas_discord.py
       - name: Guardar qué ventas se han avisado
         run: |

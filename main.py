@@ -10,7 +10,7 @@ import urllib.parse
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-import analisis, config, finanzas, mercado, milanuncios, telegram, wallapop
+import analisis, cifrado, config, finanzas, mercado, milanuncios, telegram, wallapop
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 DATOS = RAIZ   # todo va en la carpeta principal del repositorio
@@ -21,6 +21,9 @@ CONDICION = {'new': 'nuevo', 'as_good_as_new': 'como nuevo', 'good': 'buen estad
 
 
 def cargar(nombre, defecto):
+    if nombre == 'registro.json':          # va cifrado; si no se puede abrir, error (nunca «vacío»)
+        ruta = os.path.join(DATOS, nombre)
+        return cifrado.leer(ruta) if os.path.exists(ruta) else defecto
     try:
         with open(os.path.join(DATOS, nombre)) as f:
             return json.load(f)
@@ -1150,4 +1153,5 @@ def solo_web():
 
 
 if __name__ == '__main__':
+    print(cifrado.estado())
     solo_web() if '--web' in sys.argv else ejecutar()

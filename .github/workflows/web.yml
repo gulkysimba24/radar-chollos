@@ -30,9 +30,12 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           MAPA_URL: ${{ vars.MAPA_URL }}
+          CLAVE_DATOS: ${{ secrets.CLAVE_DATOS }}
         run: python3 main.py --web
 
       - name: Catálogo de reserva (GitHub Pages)
+        env:
+          CLAVE_DATOS: ${{ secrets.CLAVE_DATOS }}
         run: python3 -c "import main; main.exportar_stock_va()"
 
       - name: Guardar estado

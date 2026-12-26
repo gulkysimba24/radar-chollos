@@ -25,7 +25,7 @@ import wallapop
 DATOS = os.path.join(AQUI, 'datos')
 WEB = 'https://gulkysimba24.github.io/radar-chollos/reventa/'
 MAX_POR_PRODUCTO = 130       # anuncios seguidos a la vez de cada modelo: de sobra para el estudio
-REVISAR = int(os.environ.get('REVISAR', 420))
+REVISAR = int(os.environ.get('REVISAR', 700))
 DIAS_SEGUIR, DIAS_ESTUDIO = 30, 75
 AVISOS_DIA, SILENCIO = 10, (0, 8)
 ahora = int(time.time() * 1000)
@@ -67,13 +67,20 @@ def preparar(it):
             'url': it.get('url') or f"https://es.wallapop.com/item/{it.get('web_slug')}", 'res': wallapop.flag(it.get('reserved'))}
 
 
-def buscar(est):
+def deja_entrar():
+    """Wallapop rechaza muchas pasadas (403). Se prueba una vez: si dice que no, esta pasada no se insiste."""
+    code, _ = wallapop._get(wallapop.API + '/search?source=search_box&keywords=ipad&latitude=40.2842&longitude=-3.7942&order_by=newest')
+    print('Wallapop responde', code)
+    return code == 200
+
+
+def buscar(est, wp):
     """Lo más nuevo de cada producto en toda España; la primera vez, varias páginas para arrancar con datos."""
     primera = not est['seguidos']
     consultas = []
     for f in catalogo.FAMILIAS.values():
         for q in f['busca']:
-            consultas.append((q, 5 if primera else 1, 700, 'newest'))
+            consultas.append((q, 5 if primera else 2, 700, 'newest'))
     # cerca de casa también, para no perder ningún chollo que se pueda recoger en mano (por turnos)
     todas = [q for f in catalogo.FAMILIAS.values() for q in f['busca']]
     k = est.get('turno', 0)
@@ -83,8 +90,8 @@ def buscar(est):
     def uno(c):
         time.sleep(random.random())
         return wallapop.buscar(c[0], c[1], radio_km=c[2], orden=c[3], precio_max=1300, precio_min=18, categoria=None)
-    with ThreadPoolExecutor(3) as ex:
-        res = [x for l in ex.map(uno, consultas) for x in l]
+    with ThreadPoolExecutor(2) as ex:
+        res = [x for l in ex.map(uno, consultas) for x in l] if wp else []
     ma = []
     for q in [todas[(k + i) % len(todas)] for i in range(8)]:
         try:
@@ -106,6 +113,9 @@ def revisar(est):
     with ThreadPoolExecutor(4) as ex:
         dets = list(ex.map(lambda i: (i, wallapop.detalle(i)), lote))
     n = defaultdict(int)
+    if dets and sum(d == 'error' for _, d in dets) > len(dets) * .5:
+        print('aviso: demasiados errores al revisar; esta pasada no se toca nada')
+        return
 
     def cerrar(i, como, fin):
         x = S.pop(i)
@@ -234,10 +244,12 @@ def main():
     est = cargar('estado.json', {'seguidos': {}, 'cerrados': [], 'inicio': ahora})
     S, cerr = est['seguidos'], {x['id'] for x in est['cerrados']}
     primera = not S
-    items = buscar(est)
-    if not items:
-        sys.exit('Wallapop no ha devuelto nada: no se toca lo guardado')
-    cuenta, clases, sueltos = defaultdict(int), defaultdict(int), {}
+    wp = deja_entrar()
+    est.setdefault('pasadas', []).append([ahora, int(wp)])
+    est['pasadas'] = est['pasadas'][-200:]
+    items = buscar(est, wp)
+    cuenta, clases = defaultdict(int), defaultdict(int)
+    sueltos = est.setdefault('sueltos', {})       # posibles chollos que no hace falta seguir para el estudio
     for x in S.values():
         cuenta[clave(x)] += 1
     for it in items:
@@ -251,7 +263,8 @@ def main():
             v.update(p=a['p'], res=a['res'], c=a['c'] if not v.get('est') else v['c'], mo=a['mo'], ff=a['ff'], envio=a['envio'])
             continue
         if a['id'].startswith('ma-'):              # Milanuncios no dice si algo se ha vendido: sirve para comprar, no para el estudio
-            sueltos[a['id']] = a
+            if a['c'] in ('limpio', 'extras', 'facil'):
+                sueltos[a['id']] = a
             continue
         if a['id'] in cerr or ahora - a['pub'] > 25 * E.DIA or a['c'] in ('accesorio', 'busco'):
             continue
@@ -262,18 +275,30 @@ def main():
         elif interesa:
             sueltos[a['id']] = a
     print('clases', dict(clases), '· seguidos', len(S))
-    if not primera:
+    if wp and not primera:
         revisar(est)
     prods = estudiar(est)
     ch = [c for a in list(S.values()) + list(sueltos.values()) if a['pub'] > ahora - 12 * E.DIA for c in [valorar(a, prods)] if c]
     ch.sort(key=lambda c: ({'chollo': 0, 'regatear': 1, 'sospecha': 2}[c['tipo']], -c['eur_dia']))
+    # los sueltos solo se guardan si son chollo y tienen menos de 3 días; se comprueba que sigan a la venta
+    vivos = {c['id'] for c in ch}
+    for i in [i for i, a in sueltos.items() if i not in vivos or a['pub'] < ahora - 3 * E.DIA]:
+        if est['cerrados'] and (sueltos[i]['pub'] < ahora - 3 * E.DIA or any('venta' in p for p in prods.values())):
+            del sueltos[i]
+    if wp:
+        for c in [c for c in ch if c['id'] in sueltos and not c['id'].startswith('ma-')][:40]:
+            d = wallapop.detalle(c['id'])
+            if d is None or (isinstance(d, dict) and (wallapop.flag(d.get('sold')) or wallapop.flag(d.get('reserved')))):
+                del sueltos[c['id']]
+                ch.remove(c)
     avisar(ch, est)
+    ultima = max((x[0] for x in est['pasadas'] if x[1]), default=None)
     guardar('estado.json', est)
     lista = sorted(prods.values(), key=lambda p: (p.get('fiab') in (None, 'estudiando', 'poca'), -(p.get('eur_dia') or 0), -p['ventas']))
-    guardar('productos.json', {'ms': ahora, 'inicio': est['inicio'], 'seguidos': len(S), 'cerrados': len(est['cerrados']), 'confirmadas': sum(x['como'] == 'vendido' for x in est['cerrados']),
+    guardar('productos.json', {'ms': ahora, 'ms_wallapop': ultima, 'inicio': est['inicio'], 'seguidos': len(S), 'cerrados': len(est['cerrados']), 'confirmadas': sum(x['como'] == 'vendido' for x in est['cerrados']),
                               'familias': {k: {'nombre': f['nombre'], 'mirar': f['mirar'], 'arreglo': f['arreglo'], 'envio': f['envio'], 'falsos': bool(f.get('falsos'))} for k, f in catalogo.FAMILIAS.items()},
                               'reglas': {'tope': E.TOPE, 'min_eur': E.MIN_EUR, 'min_pct': E.MIN_PCT, 'min_ventas': E.MIN_VENTAS, 'regateo': E.REGATEO, 'envio': E.ENVIO, 'km': E.KM_MANO}, 'productos': lista})
-    guardar('chollos.json', {'ms': ahora, 'chollos': ch[:250]})
+    guardar('chollos.json', {'ms': ahora, 'ms_wallapop': ultima, 'chollos': ch[:250]})
     # muestra para revisar a mano que los filtros aciertan
     muestra = defaultdict(list)
     for x in random.sample(list(S.values()), min(len(S), 900)):

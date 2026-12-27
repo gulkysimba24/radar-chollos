@@ -7,6 +7,7 @@ Reglas:
     venderse también pesan. Mirar solo los vendidos haría parecer que todo vuela.
 """
 import statistics as st
+import filtros
 
 DIA = 86400000
 REGATEO = 0.96              # al vender suelen pedir rebaja: se cuenta un 4 % menos (la web lo afina con sus ventas)
@@ -96,7 +97,7 @@ def a_tiro(anuncios, fam, venta):
         if c is None:
             continue
         vistos += 1
-        bien += a['p'] <= maximo(venta * REGATEO, c + sum(fam['arreglo'].get(f, 0) for f in a.get('ff') or []))
+        bien += a['p'] <= maximo(venta * REGATEO, c + sum(fam['arreglo'].get(f, 0) for f in (a.get('ff') or []) + (['mando'] if filtros.sin_mando(a) else [])))
     return vistos, bien
 
 

@@ -77,7 +77,7 @@ def clasificar(titulo, desc, tienda=False):
     fam, todo = m['fam'], (t + ' . ' + d)
     # título genérico («PlayStation 5», «Nintendo Switch») pero la descripción dice que es otro modelo
     if m['id'] == 'ps5-disco':
-        dig, slim = re.search(r'\b(digital edition|edicion digital|version digital|sin lector|modelo digital|es (la )?digital)\b', d), re.search(r'\bslim\b', d)
+        dig, slim = re.search(r'\b(digital edition|edicion digital|version digital|sin lector|modelo digital|es (la )?digital|(ps ?5|play ?station ?5)\)? (blanca |slim )?digital|digital (de )?(chasis|825))\b', d), re.search(r'\bslim\b', d)
         m = catalogo.MODELOS['ps5-slim-dig' if dig and slim else 'ps5-dig' if dig else 'ps5-slim' if slim else 'ps5-disco']
     elif m['id'] == 'ps5-slim' and re.search(r'\b(digital edition|edicion digital|version digital|sin lector|modelo digital)\b', d):
         m = catalogo.MODELOS['ps5-slim-dig']
@@ -99,6 +99,8 @@ def clasificar(titulo, desc, tienda=False):
         return sale('accesorio', f'puede ser un juego o accesorio («{raro}»)')
     if re.search(r'(?<!con )(?<!y )(?<!mas )(?<!\+ )(?<!incluye )\b(soportes?|support|fundas?|case|skins?|carcasas?|organizador|recambios?)\b', t):
         return sale('accesorio', 'es un accesorio')
+    if fam == 'ps' and re.search(r'\b(ps ?)?vr ?2?\b|\bpsvr ?2?\b|\brealidad virtual\b', t) and not re.search(r'\bconsola\b|\bslim\b|\bpro\b|\b(1 ?tb|825|500) ?gb\b|\+', t):
+        return sale('accesorio', 'son las gafas, no la consola')
     if PARA.search(t):
         return sale('accesorio', 'es un accesorio')
     if REPLICA.search(todo):
@@ -110,6 +112,8 @@ def clasificar(titulo, desc, tienda=False):
     limpio = _NEG.sub(' ', todo)                  # «sin drift» no es drift; «sin cargador» sí es que falta
     faciles = [k for k in catalogo.FAMILIAS[fam]['arreglo'] if k in FACIL and FACIL[k].search(limpio if k in ('drift', 'bateria') else todo)]
     otros = [k for k in FACIL if k not in catalogo.FAMILIAS[fam]['arreglo'] and k != 'cable' and FACIL[k].search(limpio)]
+    if re.search(r'\bsolo (la )?consola\b|\bsin (ningun )?accesorios?\b', todo) and fam in ('switch', 'ps', 'xbox') and m['id'] != 'ps-portal':
+        faciles = [k for k in catalogo.FAMILIAS[fam]['arreglo'] if k in faciles or k in ('cargador', 'cable') or (k == 'mando' and m['id'] != 'switch-lite')]
     for k in faciles:
         limpio = FACIL[k].sub(' ', limpio)
     limpio = re.sub(r'\b(cristal|vidrio) templado\b|\bfunda (rota|gastada)|\bcaja (rota|abierta|golpeada)', ' ', limpio)
@@ -133,3 +137,12 @@ def clasificar(titulo, desc, tienda=False):
     if e:
         return sale('extras', f'lleva «{e.group(0).strip()}»')
     return sale('limpio', '')
+
+
+def sin_mando(a):
+    """Una consola que en ningún sitio dice que lleve mando: se cuenta como que falta hasta que lo aclare."""
+    fam = catalogo.MODELOS[a['m']]['fam'] if a['m'] in catalogo.MODELOS else ''
+    if fam not in ('ps', 'xbox', 'switch') or a['m'] in ('ps-portal', 'switch-lite') or 'mando' in (a.get('ff') or []):
+        return False
+    t = (a['t'] + ' ' + (a.get('de') or '')).lower()
+    return not re.search(r'mando|dual ?sense|dual ?shock|controlador|controller|gamepad|complet[ao]|joy|todo incluido|todos sus accesorios', t)

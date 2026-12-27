@@ -41,6 +41,10 @@ jobs:
         run: |
           echo "INICIO=$(date +%s)" >> "$GITHUB_ENV"
           python3 reventa/prueba_filtros.py && python3 reventa/radar.py && bash reventa/guardar.sh
+      - name: Precios de tienda (una vez al día)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: timeout 150 bash reventa/refrescar_cex.sh
       # Dos pasadas cortas más, a los 5 y a los 10 minutos, hasta que llegue la siguiente completa.
       - name: Pasadas cortas
         if: github.event_name != 'push'

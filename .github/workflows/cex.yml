@@ -1,8 +1,6 @@
 name: Precios de tienda (CeX)
 # Unas 40 fichas sueltas una vez al día. Si la web dice que no, para y se queda lo de ayer.
 on:
-  schedule:
-    - cron: '17 6 * * *'
   workflow_dispatch: {}
   push:
     branches: [main]

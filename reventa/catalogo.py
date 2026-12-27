@@ -129,7 +129,7 @@ M = {
         ('osmo-pocket3', 'DJI Osmo Pocket 3', r'(osmo )?pocket ?3', 270, 750),
         ('osmo-action5', 'DJI Osmo Action 5 Pro', r'action ?5', 170, 450),
         ('osmo-action4', 'DJI Osmo Action 4', r'action ?4', 110, 350),
-        ('insta-x4', 'Insta360 X4', r'insta ?360.*\bx4\b', 230, 550),
+        ('insta-x4', 'Insta360 X4', r'insta ?360.*\bx4\b(?! ?air)', 230, 550),
         ('insta-x3', 'Insta360 X3', r'insta ?360.*\bx3\b', 150, 420),
     ],
     'drones': [

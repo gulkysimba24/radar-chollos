@@ -25,7 +25,7 @@ ROTO = re.compile(
     r'\b(averiad|estropead|defectuos|danad|rajad|reventad|partid|mojad|oxidad|quemad)[oa]s?\b|\brot[oa]s?\b|\brotura\b|\bcristal (roto|rajado|partido|astillado|picado)|\bpantalla (rota|rajada|partida|picada|quemada|negra|danada)|'
     r'\bpixel(es)? (muerto|quemado)|\b(linea|raya|franja|mancha|punto)s? (blanc\w+ |verde\w* |negr\w+ |vertical\w* )?en (la )?pantalla|\bburn ?in\b|\bsin imagen\b|\bplaca base\b|\bpara (arreglar|reparar)\b|'
     r'\b(hay|habria) que (arreglar|reparar|cambiarle (la pantalla|el cristal))|\bnecesita (reparacion|arreglo)|\bno le funciona|\bdejo de (funcionar|cargar|encender)|\bse (apaga|calienta|reinicia|sobrecalienta)\b|'
-    r'\bfalla\b|\btiene (un |algun )?(fallo|problema|defecto)|\bsolo funciona\b|\bfunciona a veces\b|\bpita\b|\bhuele a quemado\b|\btactil (no|falla)|\baltavoz (roto|no)|\bun (auricular|lado) no\b')
+    r'\b(tuvo|tiene|lleva|con) un arreglo\b|\bcinta (aislante|gris|americana)\b|\bfalla\b|\btiene (un |algun )?(fallo|problema|defecto)|\bsolo funciona\b|\bfunciona a veces\b|\bpita\b|\bhuele a quemado\b|\btactil (no|falla)|\baltavoz (roto|no)|\bun (auricular|lado) no\b')
 BLOQ = re.compile(r'\bbloquead[oa]\b|\bicloud (bloqueado|activo|puesto)|\bbloqueo de activacion\b|\bcon icloud\b|\bmdm\b|\bbanead[oa]\b|\bbaneo\b|\bno (se|recuerdo|tengo) la (contrasena|clave|cuenta)\b|\bgestionado por\b|\badministrado por\b')
 REPLICA = re.compile(r'\breplicas?\b|\bclon(es|ico|icos)?\b|\bimitacion\b|\bcalidad (aaa|1 1|premium original)\b|\bno (son|es) original(es)?\b|\btipo (airpods|dyson|jbl|apple)\b|\bestilo (airwrap|dyson|airpods)\b|\bcompatible con (apple|dyson)\b(?! (pencil|music|tv|watch|home|carplay|fitness))|\bfals[oa]s?\b|\bal por mayor\b')
 BUSCO = re.compile(r'^(busco|compro|se busca|se compra|necesito|cambio|intercambio|se cambia|alquilo|alquiler|se alquila|reparo|reparamos|reparacion)\b|\b(compramos|compro) (tu|tus|consolas|moviles|ipads?|playstation|todo)\b|\bservicio de (reparacion|alquiler)\b|\bse alquila\b|\bsolo cambio\b')
@@ -40,7 +40,7 @@ EXTRAS = {
     'ipad': r'\b(apple |con )?pencil\b|\blapiz\b|\bteclado\b|\bkeyboard\b|\bcellular\b|\b[45]g\b|\blte\b|\bsim\b',
     'airpods': r'$^',
     'watch': r'\bcellular\b|\blte\b|\b4g\b|\bcorreas\b|\bacero\b|\btitanio\b|\bhermes\b|\bnike\b',
-    'ps': r'\b\d* ?juegos\b|\bcon (el )?juego|\b(2|dos|3|tres) mandos\b|\bvr ?2?\b|\bauriculares\b|\bvolante\b|\b[248] ?tb\b|\bedicion\b|\bgta\b|\bfifa\b|\bfc ?2\d\b',
+    'ps': r'\b\d* ?juegos\b|\bcon (el )?juego|\b(2|dos|3|tres) mandos\b|\b(ps ?)?vr ?2?\b|\brealidad virtual\b|\bauriculares\b|\bvolante\b|\b[248] ?tb\b|\bedicion\b|\bgta\b|\bfifa\b|\bfc ?2\d\b',
     'xbox': r'\b\d* ?juegos\b|\b(2|dos) mandos\b|\b2 ?tb\b|\bvolante\b|\bedicion\b', 'switch': r'\b\d* ?juegos\b|\bcon (el )?juego|\b(2|dos) mandos\b|\bpro controller\b|\bmando pro\b|\bedicion\b|\bzelda\b|\bpokemon\b|\bmario\b|\banimal crossing\b|\bpirat\w+|\bchip\b',
     'portatiles': r'\bjuegos\b|\bestacion\b|\bdock\b|\belite strap\b|\bcorrea elite\b', 'mandos': r'\b(2|dos|3|tres) mandos\b|\bestacion\b|\bbase de carga\b|\bedicion\b',
     'gopro': r'\b(muchos |varios |todos los )?accesorios\b|\bcreator\b|\bcombo\b|\b(2|3|dos|tres) baterias\b|\bmedia mod\b|\bpalo\b|\bkit\b', 'drones': r'\bcombo\b|\bfly more\b|\b(2|3|dos|tres) baterias\b|\brc\b',

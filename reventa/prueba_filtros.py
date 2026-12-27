@@ -20,7 +20,7 @@ C=[('iPad 9 64GB','Funciona perfectamente, sin golpes ni arañazos. Siempre con 
 ('Secador de pelo Dyson Supersonic','','supersonic','limpio'),('Robot Aspirador y Fregasuelos Roborock S7','','roborock-s7','limpio'),('Apple Watch Ultra 2 49mm Titanio','','aw-ultra2','limpio'),('AirPods Max USB-C Midnight','','airpods-max-c','limpio'),('Gafas de Realidad Virtual Meta Quest 3','','quest-3','limpio'),('AirPod 3 Generación Izquierdo Nuevo','','airpods-3','accesorio'),
 ('PlayStation Portal (PS5)','','ps-portal','limpio'),('PS5 pro support','','ps5-pro','accesorio'),('GoPro Hero 11','con todos sus accesorios originales','gopro-11','limpio'),
 ('iPad 7 pantalla 10,2','','ipad-7','limpio'),('PlayStation VR2 (PS VR2) para PS5','Incluye los dos mandos de control','ps5-disco','accesorio'),('Nintendo Switch V1 Solo Consola','Solo consola, sin accesorios','switch','facil'),('Cámara Insta360 X4 Air 8K','',None,'otro'),('Insta360 X4','','insta-x4','limpio'),
-('Consola Sony PlayStation 5 (PS5)','PlayStation 5 digital chasis E 825gb. Mando como nuevo','ps5-dig','limpio'),('PS5 con mando','Los juegos digitales de mi cuenta no entran','ps5-disco','extras')]
+('Consola Sony PlayStation 5 (PS5)','PlayStation 5 digital chasis E 825gb. Mando como nuevo','ps5-dig','limpio'),('Dyson Airwrap HS05','El cable tuvo un arreglo externo con cinta gris junto al mango','airwrap','roto'),('PS5 Pro 2TB','junto con PSVR2','ps5-pro','extras'),('PS5 con mando','Los juegos digitales de mi cuenta no entran','ps5-disco','extras')]
 mal=0
 for ti,de,mo,cl in C:
     m,c,f,cap,mot=filtros.clasificar(ti,de)

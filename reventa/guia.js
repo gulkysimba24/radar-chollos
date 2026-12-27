@@ -125,6 +125,33 @@ const GUIA = {
     ['Ruido y olor', 'Déjalo en marcha cinco minutos.', 'Huele a quemado o hace un ruido metálico.', 'no'],
     ['Accesorios', 'Cuéntalos con la lista del fabricante en el móvil.', 'Falta alguno principal.', 40]],
     extra: [[/Thermomix/, [['Calienta y pesa', 'Pon agua, súbela a 100 grados y prueba la báscula con un paquete de un kilo.', 'No calienta, salta un error o pesa mal.', 'no'], ['Cuchillas y vaso', 'Sube la velocidad poco a poco con agua dentro.', 'Vibra mucho, pierde agua o las cuchillas bailan.', 70], ['Cierre de la tapa', 'Abre y cierra varias veces.', 'No cierra a la primera: es un tema de seguridad.', 'no'], ['Junta de la tapa', 'Mira la goma verde o gris.', 'Está rajada o cedida. Cámbiala siempre antes de venderlo.', 15]]], [/Roomba|Roborock/i, [['Que limpie y vuelva', 'Que limpie cinco minutos y pulsa volver a la base.', 'Da vueltas, se para o no encuentra la base.', 'no'], ['Batería', 'Mira cuánto baja en esos cinco minutos.', 'Se apaga pronto.', 'bateria'], ['Que lo quite de su cuenta', 'Que lo borre de su app y enlázalo con tu móvil.', 'No deja enlazarlo.', 'no']]], [/Kitchen/i, [['Todas las velocidades', 'Pruébala de la 1 a la 10 con el cabezal bajado.', 'Se para, da tirones o el cabezal sube solo.', 'no'], ['Aceite', 'Mira debajo del cabezal.', 'Gotea aceite: hay que abrirla y engrasarla.', 45]]]] },
+  retro: { min: 10, lleva: 'un juego de esa consola si tienes', pide: 'un vídeo con un juego funcionando y una foto de la etiqueta de abajo', pasos: [
+    ['Que lea juegos', 'Mete un juego y juega cinco minutos.', 'No lo lee, se cuelga o hay que moverlo para que arranque.', 'no'],
+    ['Pantallas', 'Mira cada pantalla con el brillo al máximo.', 'Hay líneas, manchas amarillas o puntos muertos.', 35],
+    ['Botones y palancas', 'Pulsa todos, también los de arriba, y mueve la palanca en círculo.', 'Alguno falla o el personaje se mueve solo.', 20],
+    ['Bisagra', 'Abre y cierra despacio, mirando las esquinas.', 'Está rajada o la tapa cae sola.', 35],
+    ['Carga y batería', 'Enchúfala y mira que se encienda la luz. Mira si la tapa de atrás está abombada.', 'No carga o la batería está hinchada.', 'bateria'],
+    ['Que sea original', 'Mira la etiqueta de abajo y los tornillos.', 'Carcasa cambiada o etiqueta borrosa: vale bastante menos.', 30]] },
+  cafe: { min: 12, lleva: 'un paquete de café en grano', pide: 'un vídeo haciendo un café y una foto del contador de cafés si lo tiene', pasos: [
+    ['Hace café', 'Que haga dos cafés seguidos delante de ti.', 'Sale frío, muy lento o salta un aviso.', 'no'],
+    ['Molinillo', 'Escúchalo mientras muele, si lleva.', 'Chirría o muele en vacío.', 60],
+    ['Vaporizador', 'Saca vapor durante veinte segundos.', 'No sale o sale solo agua.', 35],
+    ['Fugas', 'Seca la mesa y mírala después de los dos cafés.', 'Hay agua debajo.', 40],
+    ['Cal y limpieza', 'Saca el grupo y el depósito.', 'Hay moho o mucha cal: hay que limpiarla a fondo.', 15],
+    ['Piezas', 'Cuenta depósito, bandeja, cajón de posos y cazos.', 'Falta alguna.', 25]] },
+  dj: { min: 12, lleva: 'un portátil con el programa instalado', pide: 'un vídeo con las luces encendidas y conectada al ordenador', pasos: [
+    ['Que la reconozca', 'Conéctala al portátil y abre el programa.', 'No aparece o se desconecta al mover el cable.', 'no'],
+    ['Deslizadores', 'Mueve cada uno despacio de punta a punta mirando la pantalla.', 'El valor salta o no llega al final.', 30],
+    ['Ruedas y botones', 'Toca los platos y pulsa todos los botones.', 'Alguno no responde.', 40],
+    ['Sonido', 'Pon música y prueba la salida y los auriculares.', 'Suena por un solo lado o con ruido.', 'no'],
+    ['Que quite su licencia', 'Pregunta si el programa va unido a su cuenta.', 'La clave ya está usada: avísalo al venderla.', 0]] },
+  bebe: { min: 8, lleva: 'nada', pide: 'una foto de la etiqueta con el número de serie y otra de las ruedas', pasos: [
+    ['Plegado', 'Pliégalo y despliégalo tres veces.', 'Se atasca o no queda bloqueado.', 'no'],
+    ['Freno', 'Ponlo y empuja con fuerza.', 'Se mueve.', 'no'],
+    ['Arnés', 'Cierra y abre todos los enganches y tira de ellos.', 'Alguno se suelta: es un tema de seguridad.', 'no'],
+    ['Ruedas', 'Empújalo diez metros y suéltalo.', 'Se va a un lado o las ruedas bailan.', 45],
+    ['Telas', 'Mira la capota, el asiento y las costuras.', 'Hay roturas o manchas que no salen.', 35],
+    ['Retiradas del fabricante', 'Busca el modelo y el número de serie en la web de la marca.', 'Está en una lista de piezas retiradas y no se ha cambiado.', 'no']] },
 };
 const pasosDe = p => { const g = GUIA[p.fam]; return g ? [...(g.extra || []).filter(e => e[0].test(p.nombre)).flatMap(e => e[1]), ...g.pasos] : []; };
 const costeP = (p, e) => typeof e === 'string' && e !== 'no' ? fam(p.fam).arreglo?.[e] || 15 : e;

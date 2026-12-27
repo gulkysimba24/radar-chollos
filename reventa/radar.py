@@ -6,6 +6,7 @@ import json
 import math
 import os
 import random
+import re
 import subprocess
 import sys
 import time
@@ -27,7 +28,7 @@ import wallapop
 
 DATOS = os.path.join(AQUI, 'datos')
 WEB = 'https://gulkysimba24.github.io/radar-chollos/reventa/'
-MAX_POR_PRODUCTO = 130       # anuncios seguidos a la vez de cada modelo: de sobra para el estudio
+MAX_POR_PRODUCTO = 260       # anuncios seguidos a la vez de cada modelo; si se llenara de viejos, no se verían los que vuelan
 REVISAR = int(os.environ.get('REVISAR', 700))
 DIAS_SEGUIR, DIAS_ESTUDIO = 30, 75
 AVISOS_DIA, SILENCIO = 10, (0, 8)
@@ -143,10 +144,10 @@ def deja_entrar():
 def buscar(est, wp):
     """Lo más nuevo de cada producto en toda España; la primera vez, varias páginas para arrancar con datos."""
     primera = not est['seguidos']
-    consultas = []
-    for f in catalogo.FAMILIAS.values():
+    consultas, con = [], {catalogo.MODELOS[x['m']]['fam'] for x in est['seguidos'].values() if x['m'] in catalogo.MODELOS}
+    for k, f in catalogo.FAMILIAS.items():
         for q in f['busca']:
-            consultas.append((q, 5 if primera else 1 if RAPIDO else 2, 700, 'newest'))
+            consultas.append((q, 5 if primera or k not in con and not RAPIDO else 1 if RAPIDO else 2, 700, 'newest'))
     # cerca de casa también, para no perder ningún chollo que se pueda recoger en mano (por turnos)
     todas = [q for f in catalogo.FAMILIAS.values() for q in f['busca']]
     k = est.get('turno', 0)
@@ -337,6 +338,9 @@ def main():
         wp = deja_entrar()
     pas.append([ahora, int(wp)])
     est['pasadas'] = est['pasadas'][-200:]
+    hoy = datetime.now(ZoneInfo('Europe/Madrid')).strftime('%Y-%m-%d')
+    ac = est.setdefault('acceso', {}).setdefault(hoy, [0, 0])   # pasadas del día y cuántas ha dejado Wallapop
+    ac[0], ac[1] = ac[0] + 1, ac[1] + int(wp)
     items = buscar(est, wp)
     cuenta, clases = defaultdict(int), defaultdict(int)
     sueltos = est.setdefault('sueltos', {})       # posibles chollos que no hace falta seguir para el estudio
@@ -369,6 +373,9 @@ def main():
     if wp and not primera and not RAPIDO:
         revisar(est)
     prods = estudiar(est)
+    if wp and hoy not in est.setdefault('historia', {}):          # foto diaria de lo que se pide, para ver si suben o bajan los precios
+        est['historia'][hoy] = {k: [p['activos'], p['pedido'], p['ventas']] for k, p in prods.items() if p.get('pedido')}
+        est['historia'] = dict(sorted(est['historia'].items())[-75:])
     ch = [c for a in list(S.values()) + list(sueltos.values()) if a['pub'] > ahora - 12 * E.DIA for c in [valorar(a, prods)] if c]
     ch.sort(key=lambda c: ({'chollo': 0, 'regatear': 1, 'sospecha': 2}[c['tipo']], -c['eur_dia']))
     # los sueltos solo se guardan si son chollo y tienen menos de 3 días; se comprueba que sigan a la venta
@@ -396,6 +403,8 @@ def main():
     for x in random.sample(list(S.values()), min(len(S), 900)) or list(sueltos.values()) + vistos:
         if len(muestra[x['c']]) < 40:
             muestra[x['c']].append([x['m'], x.get('cap'), x['p'], x['t'], x['mo']])
+    marcas = [re.compile(x) for x in catalogo.MARCA.values()]      # de estas marcas, pero sin modelo reconocido: para ampliar el catálogo
+    muestra['sin_reconocer'] = [[x['p'], x['t']] for x in ({'p': (i.get('price') or {}).get('amount'), 't': (i.get('title') or '')[:90]} for i in items) if not catalogo.reconocer(filtros.norm(x['t'])) and any(m.search(filtros.norm(x['t'])) for m in marcas)][:250]
     guardar('muestra.json', muestra)
     print('productos', len(prods), '· con precio', sum('venta' in p for p in prods.values()), '· chollos', len(ch), '· vendidos', sum(x['como'] == 'vendido' for x in est['cerrados']))
 

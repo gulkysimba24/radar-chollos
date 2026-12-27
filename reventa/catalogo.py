@@ -41,6 +41,14 @@ FAMILIAS = {
                      arreglo={'cable': 6}, mirar=['Que quite su cuenta', 'Pasa varias páginas: que no queden rayas en la pantalla']),
     'cocina': dict(nombre='Cocina y robots', busca=['thermomix tm5', 'thermomix tm31', 'kitchenaid', 'roborock', 'roomba'], envio='L', cap=False,
                    arreglo={'bateria': 35}, mirar=['Enciéndelo y prueba todas las velocidades', 'Que incluya los accesorios principales', 'Robots: que limpie cinco minutos y vuelva solo a la base']),
+    'retro': dict(nombre='Consolas retro', busca=['nintendo 3ds', 'new 3ds xl', 'nintendo 2ds', 'ps vita', 'psp', 'game boy advance', 'gamecube', 'nintendo 64', 'wii u'], envio='S', cap=False,
+                  arreglo={'cargador': 10, 'bateria': 12}, mirar=['Mete un juego y juega cinco minutos', 'Prueba todos los botones y las dos pantallas', 'Mira que las bisagras no estén rajadas']),
+    'cafe': dict(nombre='Cafeteras', busca=['cafetera delonghi magnifica', 'sage barista express', 'delonghi dedica', 'delonghi dinamica'], envio='L', cap=False,
+                 arreglo={}, mirar=['Que haga dos cafés delante de ti', 'Que el vaporizador saque vapor', 'Mira debajo: que no pierda agua']),
+    'dj': dict(nombre='Música y DJ', busca=['pioneer ddj', 'pioneer ddj 400', 'pioneer flx4', 'focusrite scarlett'], envio='M', cap=False,
+               arreglo={'cable': 6}, mirar=['Conéctala a un portátil: que la reconozca', 'Mueve todos los controles', 'Que los deslizadores no salten solos']),
+    'bebe': dict(nombre='Carritos de bebé', busca=['babyzen yoyo', 'bugaboo fox', 'bugaboo bee', 'bugaboo butterfly'], envio='L', cap=False,
+                 arreglo={}, mirar=['Pliégalo y despliégalo tres veces', 'Prueba el freno y mira que las ruedas no bailen', 'Que los arneses cierren bien']),
 }
 
 
@@ -176,6 +184,28 @@ M = {
         *[(f'roborock-{n}', f'Roborock {n.upper()}', rf'roborock.*\b{n}\b(?! ?(max|pro|ultra|plus))', a, b) for n, a, b in (('s8', 180, 600), ('s7', 120, 450), ('s5', 80, 280))],
         ('roomba-i7', 'Roomba i7', r'roomba i ?7', 90, 350),
     ],
+    'retro': [
+        ('new-3ds-xl', 'New Nintendo 3DS XL', r'\bnew\b.*\b3 ?ds ?xl', 120, 420), ('new-2ds-xl', 'New Nintendo 2DS XL', r'\b2 ?ds ?xl', 90, 330), ('3ds-xl', 'Nintendo 3DS XL', r'\b3 ?ds ?xl', 70, 290),
+        ('new-3ds', 'New Nintendo 3DS', r'\bnew\b.*\b3 ?ds\b', 90, 330), ('3ds', 'Nintendo 3DS', r'\b3 ?ds\b', 55, 230), ('2ds', 'Nintendo 2DS', r'\b2 ?ds\b', 40, 170),
+        ('vita', 'PS Vita', r'\b(ps|play ?station) ?vita\b', 60, 270), ('psp', 'PSP', r'\bpsp\b', 30, 180),
+        ('gba-sp', 'Game Boy Advance SP', r'\b(advance|gba) ?sp\b', 50, 210), ('gba', 'Game Boy Advance', r'game ?boy advance|\bgba\b', 35, 170),
+        ('gamecube', 'GameCube', r'game ?cube', 45, 230), ('n64', 'Nintendo 64', r'nintendo 64\b(?! ?gb)|\bn ?64\b', 45, 230), ('wii-u', 'Wii U', r'\bwii ?u\b', 50, 230),
+    ],
+    'cafe': [
+        ('magnifica-evo', "De'Longhi Magnifica Evo", r'magnifica evo', 150, 450), ('magnifica', "De'Longhi Magnifica S", r'(longhi|cafetera|ecam).*magnifica|magnifica.*(longhi|cafetera|ecam)', 90, 350),
+        ('dinamica', "De'Longhi Dinamica", r'(longhi|cafetera).*dinamica', 180, 650), ('dedica', "De'Longhi Dedica", r'(longhi|cafetera).*dedica\b', 45, 200),
+        ('barista-express', 'Sage Barista Express', r'barista express', 220, 650),
+    ],
+    'dj': [
+        ('ddj-400', 'Pioneer DDJ-400', r'ddj ?400\b', 120, 330), ('ddj-flx4', 'Pioneer DDJ-FLX4', r'flx ?4\b', 160, 390), ('ddj-flx6', 'Pioneer DDJ-FLX6', r'flx ?6\b', 280, 700),
+        ('ddj-200', 'Pioneer DDJ-200', r'ddj ?200\b', 55, 180), ('ddj-sb3', 'Pioneer DDJ-SB3', r'ddj ?sb ?3\b', 90, 270), ('ddj-sb2', 'Pioneer DDJ-SB2', r'ddj ?sb ?2\b', 70, 210),
+        ('scarlett-2i2', 'Focusrite Scarlett 2i2', r'scarlett.*\b2i2\b', 55, 200), ('scarlett-solo', 'Focusrite Scarlett Solo', r'scarlett.*\bsolo\b', 40, 150),
+    ],
+    'bebe': [
+        ('yoyo', 'Babyzen Yoyo', r'(babyzen|stokke).*yoyo|yoyo.*(babyzen|stokke)', 120, 480),
+        *[(f'fox-{n}', f'Bugaboo Fox {n}', rf'bugaboo fox ?{n}\b', a, b) for n, a, b in ((5, 380, 1100), (3, 230, 800), (2, 170, 600))],
+        ('bee-6', 'Bugaboo Bee 6', r'bugaboo bee ?6\b', 180, 600), ('bee-5', 'Bugaboo Bee 5', r'bugaboo bee ?5\b', 110, 450), ('butterfly', 'Bugaboo Butterfly', r'bugaboo butterfly', 180, 450),
+    ],
 }
 
 MODELOS = {}
@@ -188,11 +218,14 @@ for fam, xs in M.items():
 MARCA = {'ipad': r'\bipad', 'watch': r'\bapple ?watch|\bwatch', 'airpods': r'\bair ?pods?', 'ps': r'\bps ?[45]|\bplay ?station', 'xbox': r'\bxbox', 'switch': r'\bnintendo|\bswitch',
          'portatiles': r'\bsteam|\bmeta|\bquest|\boculus', 'mandos': r'\bmando|\bdual ?sense|\belite|\bxbox|\bps ?5', 'gopro': r'\bgo ?pro|\bdji|\bosmo|\binsta|\bpocket', 'drones': r'\bdji|\bmini', 'garmin': r'\bgarmin|\bfenix|\bforerunner|\bvenu|\binstinct',
          'dyson': r'\bdyson|\bair ?wrap|\bsupersonic', 'altavoces': r'\bjbl|\bmarshall|\bsonos|\bbose|\bflip|\bcharge|\bxtreme|\bboombox|\bemberton|\bstanmore|\bacton|\bkilburn', 'cascos': r'\bsony|\bbose|\bwh', 'camaras': r'\bsony|\bcanon|\bfuji\w*|\binstax|\ba ?6[04]00|\bzv',
-         'lectores': r'\bkindle|\bkobo|\bamazon|\bpaper', 'cocina': r'\bthermomix|\bvorwerk|\btm ?\d|\bkitchen|\broborock|\broomba|\birobot|\bxiaomi'}
+         'lectores': r'\bkindle|\bkobo|\bamazon|\bpaper', 'cocina': r'\bthermomix|\bvorwerk|\btm ?\d|\bkitchen|\broborock|\broomba|\birobot|\bxiaomi',
+         'retro': r'\bnintendo|\bnew (nintendo )?[23] ?ds|\b[23] ?ds|\bps ?vita|\bplay ?station|\bpsp|\bgame ?(boy|cube)|\bgba|\bn ?64|\bwii', 'cafe': r'\bcafetera|\bde ?longhi|\bsage|\bbreville|\bmagnifica',
+         'dj': r'\bpioneer|\bddj|\bfocusrite|\bscarlett', 'bebe': r'\bbugaboo|\bbabyzen|\bstokke|\byoyo'}
 DELANTE = set('''vendo se vende venta mi un una unos unas el la los las de del con y en para e o por oferta urgente super nuevo nueva nuevos nuevas como casi seminuevo seminueva usado usada impecable perfecto perfecta estado buen buena gran ocasion chollo rebajado rebajada
  original originales autentico autentica apple sony microsoft nintendo samsung amazon google bose canon fujifilm meta oculus dji consola consolas videoconsola video tablet tableta reloj relojes inteligente smartwatch deportivo gps auriculares cascos inalambricos inalambrico bluetooth diadema altavoz altavoces portatil speaker
  camara camaras fotos digital accion deportiva instantanea mirrorless evil reflex dron drone aspirador aspiradora aspirapolvo inalambrica sin cable escoba vertical robot fregasuelos friegasuelos secador pelo moldeador rizador plancha set gafas vr realidad virtual lector libro libros electronico electronicos ebook ereader e-reader
- amasadora batidora cocina procesador mando controller controlador mandos 1 pack blanco blanca negro negra gris azul rojo rosa verde dorado plata version edicion edition 2 3 dos tres par juego de auricular noise cancelling cancelacion ruido alpha estabilizador gimbal modelo marca producto smart'''.split())
+ amasadora batidora cocina procesador mando controller controlador mandos 1 pack blanco blanca negro negra gris azul rojo rosa verde dorado plata version edicion edition 2 3 dos tres par juego de auricular noise cancelling cancelacion ruido alpha estabilizador gimbal modelo marca producto smart
+ new controladora mesa mezclas interfaz tarjeta sonido superautomatica espresso automatica silla paseo carrito carro cochecito bebe retro clasica'''.split())
 
 
 def algo_delante(t, fam):

@@ -48,6 +48,9 @@ EXTRAS = {
     'altavoces': r'\bpareja\b|\b(2|dos)\b (unidades|altavoces|sonos)|\bpar de\b', 'cascos': r'$^',
     'camaras': r'\bobjetivos\b|\b(2|dos|varios) objetivos\b|\b(50|35|55 210|16 50|18 55|15 45|sigma|tamron)\b.{0,20}\b(y|\+|mas)\b|\bkit\b|\btripode\b|\baccesorios\b|\bcarretes?\b|\bfilm\b|\bsolo cuerpo\b',
     'lectores': r'\bsignature\b|\b(32|64) ?gb\b', 'cocina': r'\bcook ?key\b|\bvarom\b.*\bextra\b|\b(2|dos) vasos\b|\baccesorios\b',
+    'retro': r'\b\d* ?juegos?\b|\b(2|dos|3|tres|4) mandos\b|\bedicion\b|\bzelda\b|\bpokemon\b|\bmario\b|\banimal crossing\b|\bpirat\w+|\bluma\b|\bchip\b|\br4\b|\bflashcard\b|\bips\b|\bliberada\b|\bhack\w*|\bcfw\b',
+    'cafe': r'\bmolinillo aparte\b|\baccesorios extra\b', 'dj': r'\bflightcase\b|\bmaleta\b|\baltavoces\b|\bcascos\b|\bauriculares\b|\bmicro\w*|\bstudio\b|\bpack\b',
+    'bebe': r'\bcapazo\b|\bhuevo\b|\bmaxi ?cosi\b|\bgrupo 0\b|\bturtle\b|\btrio\b|\bduo\b|\bpatinete\b|\bnewborn\b|\b0 ?\+',
 }
 EXTRAS = {k: re.compile(v) for k, v in EXTRAS.items()}
 FACIL = {

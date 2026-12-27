@@ -29,11 +29,10 @@ jobs:
       - name: Traer lo estudiado
         run: |
           mkdir -p reventa/datos
-          if git ls-remote --exit-code origin refs/heads/reventa-datos >/dev/null; then
-            git fetch -q --depth 1 origin reventa-datos
-            git archive FETCH_HEAD | tar -x -C reventa/datos
-            gunzip -f reventa/datos/estado.json.gz
-          fi
+          # Si no se puede traer, se para: seguir desde cero borraría todo el estudio.
+          for i in 1 2 3 4; do git fetch -q --depth 1 origin reventa-datos && break; [ $i = 4 ] && exit 1; sleep 5; done
+          git archive FETCH_HEAD | tar -x -C reventa/datos
+          gunzip -f reventa/datos/estado.json.gz
       - name: Buscar y estudiar
         env:
           DISCORD_REVENTA: ${{ secrets.DISCORD_REVENTA }}

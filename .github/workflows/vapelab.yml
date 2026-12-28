@@ -9,6 +9,8 @@ on:
     paths:
       - registro.json
       - stock.html
+  schedule:
+    - cron: '7 23 * * *'          # una vez al día, para que cambien hoy/semana/mes del resumen
   workflow_dispatch: {}
 
 concurrency:
@@ -29,11 +31,13 @@ jobs:
         run: |
           if [ -z "$VAPELAB_TOKEN" ]; then echo "Falta el secreto VAPELAB_TOKEN"; exit 0; fi
           python3 -c "import main; main.exportar_stock_va()"
+          python3 resumen_va.py --plano > /tmp/resumen_va.json || echo '{}' > /tmp/resumen_va.json
           git clone -q --depth 1 "https://x-access-token:${VAPELAB_TOKEN}@github.com/${{ github.repository_owner }}/vapelab.git" /tmp/vl
           cd /tmp/vl
           git checkout -q -B main
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          mkdir -p public
+          mkdir -p public resumen
+          cp /tmp/resumen_va.json resumen/resumen_va.json   # solo totales para el plan de vida; fuera de public/, no se publica
           cp "$GITHUB_WORKSPACE/stock.html" public/index.html
           printf '{\n  "name": "vapelab",\n  "compatibility_date": "2026-11-01",\n  "assets": { "directory": "./public" }\n}\n' > wrangler.jsonc
           python3 - "$GITHUB_WORKSPACE" <<'PY'

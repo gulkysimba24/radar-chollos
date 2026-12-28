@@ -1,7 +1,8 @@
 """Totales de VapeLab para el plan de vida de Ibrahim, sin clientes ni ventas sueltas.
 
 Lee registro.json (cifrado con CLAVE_DATOS) y guarda resumen_va.enc cifrado con otra clave,
-RESUMEN_CLAVE, porque el repositorio es público. Solo totales: dinero movido, beneficio por mes,
+RESUMEN_CLAVE, porque el repositorio es público. Con --plano lo escribe sin cifrar para el repo
+privado «vapelab» (lo usa el flujo «Catálogo VapeLab»). Solo totales: dinero movido, beneficio por mes,
 ventas por día, semana y mes, y el sabor que más se vende.
 
   python3 resumen_va.py            # crea resumen_va.enc (necesita CLAVE_DATOS y RESUMEN_CLAVE)
@@ -90,7 +91,10 @@ def leer(ruta=SALIDA):
 
 
 if __name__ == '__main__':
-    if '--leer' in sys.argv:
+    if '--plano' in sys.argv:          # para el repo privado vapelab: sin cifrar, solo totales
+        hoy = datetime.now(ZoneInfo('Europe/Madrid')).date()
+        print(json.dumps(resumen(cifrado.leer('registro.json'), hoy), ensure_ascii=False))
+    elif '--leer' in sys.argv:
         print(json.dumps(leer(), ensure_ascii=False))
     else:
         hoy = datetime.now(ZoneInfo('Europe/Madrid')).date()

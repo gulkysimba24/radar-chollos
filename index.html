@@ -569,6 +569,8 @@ table { font-variant-numeric: tabular-nums; }
     <h2>📊 Estudio VA</h2>
     <p class="sub" id="ev-resumen"></p>
     <div class="tiles t2" id="ev-kpis"></div>
+    <h3>👥 Ventas de cada uno</h3>
+    <div class="scroll"><table id="ev-socios"></table></div>
     <h3>🎯 Meta a 30 de abril</h3>
     <div id="ev-plan"></div>
     <h3>Metas de esta semana y este mes</h3>
@@ -2367,6 +2369,12 @@ function renderEstVA() {
   const proyMes = benMes + benDia14 * (finM - dM);
   const tend = r7 - prev7, flecha = tend > 0.3 ? '📈 subiendo' : tend < -0.3 ? '📉 bajando' : '➡️ estable';
   $('#ev-resumen').textContent = `Ritmo actual: ${r7.toFixed(1).replace('.', ',')} uds/día (${flecha} frente a la semana anterior). A este ritmo, el mes acabaría con ${eur(proyMes)} de beneficio.`;
+  { const so = {}, tot = vend.reduce((s, x) => s + x.unidades, 0) || 1;
+    vend.forEach(x => { const q = (x.quien || '¿?').trim(), o = so[q] = so[q] || { v: 0, u: 0, f: 0, b: 0, um: 0, bm: 0 };
+      const b = x.unidades * (num(x.precio) - (c.cu[x.producto] || 7));
+      o.v++; o.u += x.unidades; o.f += x.unidades * num(x.precio); o.b += b; if (x.fecha.startsWith(mesI)) { o.um += x.unidades; o.bm += b; } });
+    $('#ev-socios').innerHTML = `<tr><th>Quién</th><th class="n">Ventas</th><th class="n">Uds</th><th class="n">Facturado</th><th class="n">Beneficio</th><th class="n">Este mes</th></tr>` +
+      Object.entries(so).sort((a, b) => b[1].u - a[1].u).map(([q, o]) => `<tr><td><b>${esc(q)}</b> <span style="color:var(--muted)">${Math.round(o.u / tot * 100)} %</span></td><td class="n">${o.v}</td><td class="n">${o.u}</td><td class="n">${eur(o.f)}</td><td class="n pos">${signo(Math.round(o.b))}</td><td class="n">${o.um} uds · ${signo(Math.round(o.bm))}</td></tr>`).join(''); }
   $('#ev-kpis').innerHTML = `<div class="tile verde"><b>${eur(benMes)}</b><span>Beneficio este mes</span></div><div class="tile azul"><b>${r7.toFixed(1).replace('.', ',')}/día</b><span>Ritmo 7 días (14 d: ${r14.toFixed(1).replace('.', ',')})</span></div>
     <div class="tile"><b>${eur(proyMes)}</b><span>Previsión fin de mes</span></div><div class="tile ambar"><b>${c.uds - c.res}</b><span>Uds. libres (${Math.round((c.uds - c.res) / Math.max(r14, 0.1))} días)</span></div>`;
   const barra = (t, v, m, f) => `<div class="ev-meta"><b>${t}</b> · ${f(v)} de ${f(m)} <span style="float:right;color:var(--muted)">${Math.round(v / m * 100)} %</span><div class="b"><i style="width:${Math.min(100, v / m * 100)}%;${v >= m ? '' : 'background:var(--ofrece)'}"></i></div></div>`;

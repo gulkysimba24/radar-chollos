@@ -20,6 +20,8 @@ concurrency:
 jobs:
   publicar:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -28,10 +30,24 @@ jobs:
         env:
           VAPELAB_TOKEN: ${{ secrets.VAPELAB_TOKEN }}
           CLAVE_DATOS: ${{ secrets.CLAVE_DATOS }}
+          GH_TOKEN_REPO: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -z "$VAPELAB_TOKEN" ]; then echo "Falta el secreto VAPELAB_TOKEN"; exit 0; fi
           python3 -c "import main; main.exportar_stock_va()"
           python3 resumen_va.py --plano > /tmp/resumen_va.json || echo '{}' > /tmp/resumen_va.json
+          # Copia cifrada del resumen en la rama «resumen-va» para el plan de vida.
+          # Se cifra con la clave pública resumen_va.pub.pem: solo quien tiene la privada puede leerla.
+          if [ -s /tmp/resumen_va.json ] && [ "$(cat /tmp/resumen_va.json)" != "{}" ]; then
+            ( set -e
+              mkdir -p /tmp/rv && openssl rand -hex 32 > /tmp/k.txt
+              openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/resumen_va.json -out /tmp/rv/resumen_va.enc -pass file:/tmp/k.txt
+              openssl pkeyutl -encrypt -pubin -inkey resumen_va.pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.txt -out /tmp/rv/clave.enc
+              rm -f /tmp/k.txt
+              cd /tmp/rv && git init -q && git checkout -q -b resumen-va && git add . \
+                && git -c user.name=vapelab-bot -c user.email=vapelab-bot@users.noreply.github.com commit -qm "Resumen VA $(date -u +%d/%m\ %H:%M)" \
+                && git push -qf "https://x-access-token:${GH_TOKEN_REPO}@github.com/${{ github.repository }}.git" resumen-va
+            ) || echo "No se pudo subir el resumen cifrado"
+          fi
           git clone -q --depth 1 "https://x-access-token:${VAPELAB_TOKEN}@github.com/${{ github.repository_owner }}/vapelab.git" /tmp/vl
           cd /tmp/vl
           git checkout -q -B main
